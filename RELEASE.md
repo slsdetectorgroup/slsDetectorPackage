@@ -45,11 +45,17 @@ This document describes the differences between v10.1.0 and v10.0.1
 
 ### 1.1 General
 
+- Added 
+
 - Removed
   - unnecessary build dependency on `expat-devel` 
   - redundant linking against the Posix `librt` library, but linked for glibc < 2.34.
   - GUI: unpacking `qwt` using `cmake` built-in tools, removing dependency on `tar` and `bzip2`
   
+- Python
+  - Added conda pkgs and PyPI wheels for `python 3.15`
+  - Updated minimum build requirement for `skicit-build-core` to v1.1 in pyproject.toml.
+
 - Threads:
   - Use `find_package(Threads)`instead of directly linking against `pthread` for improved portability, while still requiring pthread compatibility due to internal pthread calls.
   
@@ -109,7 +115,7 @@ This document describes the differences between v10.1.0 and v10.0.1
 - ZMQ<br>
   Changing `zmqhwm` now destroys and recreates the ZMQ sockets to apply the new high-water mark, instead of unbinding and rebinding them, as the previous approach did not work reliably on some systems.
 
-- `dacs` in `python`:<br>
+- `dacs` in `(python)`:<br>
   <mark>TODO: issue #1441 and PR #1446 into 10.1.0.rc!!!!!!!!!!!</mark><br>
   Fixed python error in setting dacs due to deprecated np.int.<br>
   dacs now return an int numpy array instead of a float array.
@@ -119,7 +125,7 @@ This document describes the differences between v10.1.0 and v10.0.1
 - [Eiger] ROI and Disabled Port<br>
   Throws if user sets an ROI to a disabled port or disable a port that has a restrictive ROI (not complete detector).
 
-- [Mythen3] Python `pattern` command:<br>
+- [Mythen3] Command: `pattern` in `(python)`:<br>
   Now accepts `Pattern` objects directly, rather than being restricted to pattern files.
 
 
@@ -222,7 +228,7 @@ This document describes the differences between v10.1.0 and v10.0.1
  
 #### 4.2 Client
 
-- Added following `python` commands, only the detector class API was exposed.
+- Added following `(python)` commands, only the detector class API was exposed.
   - Command: `patternstart`, C++ API: `startPattern`
   - Command: `rx_roi`, C++ API: `setRxROI`
   - Command: `rx_clearroi`, C++ API: `clearRxROI`
@@ -283,8 +289,8 @@ Instructions available at
 | Detector  | Firmware Date | Version          | Updated in |
 |-----------|---------------|------------------|------------|
 | Eiger     | 02.10.2023    | v32              | 7.0.3      |
-| Jungfrau  | <mark>14.08.2026?</mark>    | <mark>v1.7?, HW v1.0</mark>    | 10.1.0     |
-| Jungfrau  | <mark>13.08.2026?</mark>    | <mark>v2.7?, HW v2.0</mark>    | 10.1.0     |
+| Jungfrau  | 14.08.2026    | v1.7, HW v1.0    | 10.1.0     |
+| Jungfrau  | 13.08.2026    | v2.7, HW v2.0    | 10.1.0     |
 | Mythen3   | 13.11.2024    | v2.0             | 9.0.0      |
 | Gotthard2 | 03.10.2024    | v1.0             | 9.0.0      |
 | Moench    | 26.10.2023    | v2.0             | 8.0.2      |

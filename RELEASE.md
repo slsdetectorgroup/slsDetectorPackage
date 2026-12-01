@@ -65,10 +65,10 @@ This document describes the differences between v10.1.0 and v10.0.1
   - System: <br>
     Added the `SLS_USE_SYSTEM_ZMQ` CMake option (default `OFF`) to use the host system's libzmq instead of the bundled version.
 
-
 - Python 
   - Added Conda packages for Python 3.15.
   - Added Python 3.15 wheels to PyPI.
+  - pyproject.toml requires skicit-build-core>=1.1
 
 ### 1.2 Detector Server
 

@@ -19,6 +19,7 @@ This document describes the differences between v10.1.0 and v10.0.1
     - [3.1 Detector Server](#31-detector-server)
     - [3.2 Client](#32-client)
     - [3.3 Receiver](#33-receiver)
+    - [3.4 GUI](#34-gui)
 - [4 New Features](#4-new-features)
     - [4.1 Detector Server](#41-detector-server)
     - [4.2 Client](#42-client)
@@ -44,22 +45,25 @@ This document describes the differences between v10.1.0 and v10.0.1
 
 ### 1.1 General
 
-- Removed dependency on `libexpat` and redundant linking to Posix `librt` library
+- Removed
+  - unnecessary build dependency on `expat-devel` 
+  - redundant linking against the Posix `librt` library, but linked for glibc < 2.34.
+  - GUI: unpacking `qwt` using `cmake` built-in tools, removing dependency on `tar` and `bzip2`
   
-- Added `Threads::Threads` as a public dependency on `slsDetectorSupport` which means it will propagate to the other libraries and executables
+- Threads:
+  - Use `find_package(Threads)`instead of directly linking against `pthread` for improved portability, while still requiring pthread compatibility due to internal pthread calls.
   
-- Shared Lib:<br>
-  Building shared libraries is disabled by default and libraries are **compiled statically**. To build the `libSls*.so` libraries for dynamic linking, enable them by passing `-DSLS_BUILD_SHARED_LIBRARIES=ON` to CMake.
-
-
-
-- Using `find_package(Threads)`instead of directly linking to `pthread` to be more portable.
-(Still check that the found library is pthread compatible since we use direct calls to pthread internally.)
-
-- Upgraded the bundled libzmq from version 4.3.4 to 4.3.5 (Version 4.3.4 has a bug that cause segfaults on platforms that use x86-64-v3)
+  - Added `Threads::Threads` as a public dependency on `slsSupport`, which will propagate to dependent libaries and executables.
   
-- Option to use sytem libzmq:<br>
-  Added `SLS_USE_SYSTEM_ZMQ` option (default `OFF`) to use the libzmq of the host instead of the one included in the repo.
+- Shared libraries:<br>
+  - Building shared libaries is not disabled by default, as the executables are linked against the   static SLS libraries. To build the `libSls*.so` libraries for dynamic linking, enable them by passing `-DSLS_BUILD_SHARED_LIBRARIES=ON` to CMake.
+
+- libzmq:
+  - Bundled: <br>
+    Upgraded the bundled libzmq from version 4.3.5 to 4.3.4 to address segmentaion faults on platforms using the x86-64-v3 architecture.
+  
+  - System: <br>
+    Added the `SLS_USE_SYSTEM_ZMQ` CMake option (default `OFF`) to use the host system's libzmq instead of the bundled version.
 
 
 ### 1.2 Detector Server
@@ -84,14 +88,14 @@ This document describes the differences between v10.1.0 and v10.0.1
 ### 2.1 Detector Server
 
 - Mythen3
-  - Kernel Version<br> 
-    Downgrading required minimum kernel version for Nios to (Mon Jan 18 14:24:30 CET 2021) - as latest Nios kernel not required
+  - `kernelversion`, `updatekernelversion`<br> 
+    As latest kernel not required, minimum kernel version required downgraded to `Mon Jan 18 14:24:30 CET 2021`.
 
-  - Remove excessive debug printing (only log in debug mode) speeding up setting trimval
+  - Logging on the server:
+    - Removed excessive debug printing speeding up setting trimval.
+    - Fixed info about bad channel when setting trimbits.
 
-  - Fixed log info about bad channel when setting trimbits
-
-  - Fixed `patwaittime` in intervals, which is hardly used. `patwaittime` in clocks stays the same and working.
+  - Fixed `patwaittime` in intervals, which is hardly used. <br>`patwaittime` in clocks stays the same and is working.
 
 - [Jungfrau] Maximum loops in `pedestalmode`:<br>
   Fixed a software limitation that restricted the maximum number of loops in pedestal mode to 8 bits, despite firmware v9.1.0 supporting 16-bit values.
@@ -100,10 +104,10 @@ This document describes the differences between v10.1.0 and v10.0.1
 ### 2.2 Client
 
 - Version comparison from v10.0.0<br>
-  Fixed. Previously lexicographic comparison on semantic version string was used (e.g. 9.0.0 > 10.0.0)
+  Fixed. Previously, lexicographic comparison on semantic version string was used (e.g. 9.0.0 > 10.0.0)
 
 - ZMQ<br>
-  Setting `zmqhwm` while client streaming is enabled now recreates/rebinds the zmq sockets so that the new high water mark takes effect.
+  Changing `zmqhwm` now destroys and recreates the ZMQ sockets to apply the new high-water mark, instead of unbinding and rebinding them, as the previous approach did not work reliably on some systems.
 
 - `dacs` in `python`:<br>
   <mark>TODO: issue #1441 and PR #1446 into 10.1.0.rc!!!!!!!!!!!</mark><br>
@@ -125,7 +129,7 @@ This document describes the differences between v10.1.0 and v10.0.1
 
 - Partial Readout Mode (`readnrows`):
   - Fixed `rx_framescaught`, which was reporting 0.
-  - Fixed frame capturing with `rx_discardpolicy` set to discard partial frames, which previously caused all frames to be discarded.
+  - Fixed frame capturing with `rx_discardpolicy` set to discard partial frames, **which** previously caused all frames to be discarded.
 
 - `fwrite` and `numinterfaces`<br>
   Fixed an issue where changing the number of UDP interfaces caused the file write setting to be lost.
@@ -159,33 +163,37 @@ This document describes the differences between v10.1.0 and v10.0.1
 ## 3 Changed Features
 
 #### 3.1 Detector Server
-  
-- [Mythen3] [Eiger] updating threshold energy can be done during an acquisition (only affects slsReceiver)
-
-- [Mythen3] updating threshold energy `ALL` can be done during an acquisition (only affects slsReceiver)
 
 - [Eiger] Setting ``vthreshold`` dac directly sets settings to undefind
 
 - [Jungfrau] Chip v1.0 and v1.1:<br>
+  - `chipversion`: The server now accepts string format chipversion in `config_jungfrau.txt` but is backward compatible with the int format from previous versions.
   - `collectionmode`: Electron collection mode also resets and bypass cds.
   - `filterresistor`: Default changed to the lower one.
   - `autocompdisable`: Previously, disabled upon detector power-on. Now, disabled already at every detector server start-up.
   - `compdisabletime`: Default changed [Chip v1.0: 5us, Chip v1.1: 2 us].
   - ASIC DS timer (Chip v1.1):<br>
-    Previously, this was fixed to 0x7f. Changing filter resistor now updates the ASIC DS timer [low res: 0x1f, high res:0x5f].
+    Previously, this was fixed to 0xff. Changing filter resistor now updates the ASIC DS timer [low res: 0x1f, high res:0x5f].
 
 #### 3.2 Client
 
 - removed unused function `readDataFile`/`writeDataFile` from `file_utils.h`
+
 - Error messages on TCP sockets explicitly state that its a socket errno, returns the error number and duration of how long the faulty call took.
 
 
 #### 3.3 Receiver
+  
+- [Mythen3] [Eiger] `threshold`:<br>
+  Can be set up during an acquisition to update metadata. 
 
-- zmqsocket - allowing hwm to be set already at the constructor level. As before, can still be set after construction with socket reconnection. 
+- ZMQ socket constructor:<br>
+  Allowing hwm (high water mark) to be set already at the constructor level. As before, can still be set after construction with socket reconnection. 
 
 
+#### 3.4 GUI
 
+- <mark>Preserve the aspect ratio for new acquisitions instead of resetting the zoom level each time. Done?? </mark>
 
 
 
@@ -200,31 +208,25 @@ This document describes the differences between v10.1.0 and v10.0.1
 - [Jungfrau] Added Chip v1.2 Features:
   - Enable reset step reduction
   - Same features as Chip v1.1, but does not have `filtercells`.
-  - Cannot set extra storage cells at the moment.
   - Different default dac values for G0 and G1.
   - `extrastoragecells` disabled temporarily.
-
-
-
-
-  - support for enabling High Dynamic Range (HDR) for Synchotron or FEL
-
-
-
-
-
-
-
-
+  
+  - High Dynamic Range:<br>
+    One can enable HDR in synchrotron or FEL mode. 
+    Disabled by default and only synchrotron values are set up. 
+    FEL mode can onl be used with chip version 'v1.2 HDR'.
+    - Command: `hdr`
+    - C++ API: `set/getHDR`
+    - Enum: `operationMode`
 
  
 #### 4.2 Client
 
-- Python: 
-- Added member function `patternstart` to python, only the detector class api was exposed (`startPattern()`)
+- Added following `python` commands, only the detector class API was exposed.
+  - Command: `patternstart`, C++ API: `startPattern`
+  - Command: `rx_roi`, C++ API: `setRxROI`
+  - Command: `rx_clearroi`, C++ API: `clearRxROI`
 
-
-- `python`: `rx_roi` and `rx_clearroi` commands added to set and clear ROI in receiver.
 
 #### 4.3 Receiver
 
@@ -242,6 +244,11 @@ This document describes the differences between v10.1.0 and v10.0.1
 
 -<mark> #1363 Added support for Jungfrau 2 modules in 1M configuration  for root display=> Needed??</mark>
 
+- <mark>`jf_online_display_gui`:<br>
+  Jungfrau online disaply GUI with gating and virtual photon counting.<br>
+  Further notes in `slsDetectorCalibration/jungfrauExecutables/jf_online_display_gui/NOTES.md`
+
+</mark>
 
 
 
@@ -251,11 +258,11 @@ This document describes the differences between v10.1.0 and v10.0.1
 
 | Detector  | Version |
 |-----------|---------|
-| Eiger     | 10.0.0  |
+| Eiger     | 10.1.0  |
 | Jungfrau  | 10.1.0  |
-| Mythen3   | 10.0.0  |
-| Gotthard2 | 10.0.0  |
-| Moench    | 10.0.0  |
+| Mythen3   | 10.1.0  |
+| Gotthard2 | 10.1.0  |
+| Moench    | 10.1.0  |
 
 ### 3.2 Upgrade
 
@@ -276,8 +283,8 @@ Instructions available at
 | Detector  | Firmware Date | Version          | Updated in |
 |-----------|---------------|------------------|------------|
 | Eiger     | 02.10.2023    | v32              | 7.0.3      |
-| Jungfrau  | 09.02.2025    | v1.6, HW v1.0    | 9.1.0      |
-| Jungfrau  | 08.02.2025    | v2.6, HW v2.0    | 9.1.0      |
+| Jungfrau  | <mark>14.08.2026?</mark>    | <mark>v1.7?, HW v1.0</mark>    | 10.1.0     |
+| Jungfrau  | <mark>13.08.2026?</mark>    | <mark>v2.7?, HW v2.0</mark>    | 10.1.0     |
 | Mythen3   | 13.11.2024    | v2.0             | 9.0.0      |
 | Gotthard2 | 03.10.2024    | v1.0             | 9.0.0      |
 | Moench    | 26.10.2023    | v2.0             | 8.0.2      |

@@ -13,10 +13,9 @@ To use the basic building blocks, meaning sls_detector_get/put and
 the shared libraries these are needed: 
 
  * Linux, preferably recent kernel (currently no cross platform support)
-    * POSIX threads (pthread). The libraries call pthread directly, so a
+    * POSIX threads (`pthread`). The libraries call pthread directly, so a
       pthread-compatible threading library is required. 
-    * POSIX shared memory (``shm_open``/ ``mmap``). On glibc < 2.34 (e.g. RHEL 8) this requires linking ``librt``,
-      which CMake handles automatically.
+    * for glibc < 2.34 Posix Real-Time Extension library (``librt``)
  * CMake >= 3.14 
  * C++17 compatible compiler. (We test with gcc and clang)
 
@@ -76,6 +75,12 @@ To build the GUI the following dependencies are needed:
 
  * Qt 5.9
  * Qwt 6.1.5 (packaged in libs)
+
+For slsDetectorGUI version < 10.1.0
+
+ * libexpat
+ * tar 
+ * bzip2
 
 .. note:: 
 

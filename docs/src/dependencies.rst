@@ -13,6 +13,10 @@ To use the basic building blocks, meaning sls_detector_get/put and
 the shared libraries these are needed: 
 
  * Linux, preferably recent kernel (currently no cross platform support)
+    * POSIX threads (pthread). The libraries call pthread directly, so a
+      pthread-compatible threading library is required. 
+    * POSIX shared memory (``shm_open``/ ``mmap``). On glibc < 2.34 (e.g. RHEL 8) this requires linking ``librt``,
+      which CMake handles automatically.
  * CMake >= 3.14 
  * C++17 compatible compiler. (We test with gcc and clang)
 
@@ -30,6 +34,7 @@ Additionally the core requires the following dependencies:
 .. note:: 
 
     Fmt, ZeroMQ and rapidjson are bundled in libs. One does not need to pre-install them on the system. Alternatively, one can fetch fmt and ZeroMQ from GitHub by passing the cmake options ``-DSLS_FETCH_FMT_FROM_GITHUB=ON`` and ``-DSLS_FETCH_ZEROMQ_FROM_GITHUB=ON`` respectively.
+    One can also use the system's installed ZeroMQ by passing the option ``-DSLS_USE_SYSTEM_ZMQ=ON``. 
 
 .. note:: 
 

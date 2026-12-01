@@ -183,6 +183,7 @@ Example cmake options               Comment
 -DSLS_USE_GUI=ON                    GUI
 -DSLS_USE_HDF5=ON                   HDF5
 -DSLS_USE_SIMULATOR=ON              Simulator
+-DSLS_BUILD_SHARED_LIBRARIES=ON     Builds shared libraries
 ===============================     ===============================
 
 .. note ::   
@@ -427,7 +428,8 @@ is to use conda
 | v8.0.0+:
 |   zeromq (v4.3.5) is built 
 |   * by default from tar file in repo (libs/libzmq/libzmq-4.3.5.tar.gz) 
-|   * or use advanced option SLS_FETCH_ZMQ_FROM_GITHUB [`link <https://github.com/zeromq/libzmq.git>`__].
+|   * or use advanced option `SLS_FETCH_ZMQ_FROM_GITHUB` [`link <https://github.com/zeromq/libzmq.git>`__].
+|   * Alternatively use the system zeromq installation by passing the option `-DSLS_USE_SYSTEM_ZMQ=ON` to cmake
 |
 | v7.x.x and older:
 |   zeromq-devel must be installed and one can hint its location using

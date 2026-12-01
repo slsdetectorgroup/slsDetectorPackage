@@ -29,6 +29,9 @@ A minimal CMakeLists.txt could look like this:
     #Link towards slsDetectorShared
     target_link_libraries(example slsDetectorShared)
 
+.. Note:: 
+    Per default slsDetectorPackage only builds static libraries. To build the `libSls*.so` libraries for dynamic linking, enable them by passing `-DSLS_BUILD_SHARED_LIBRARIES=ON` to cmake.
+
 A fully working example can be found at:
 
 https://github.com/slsdetectorgroup/cmake-subfolder-example
@@ -113,4 +116,4 @@ manually when invoking g++. This can sometimes be handy for a quick try.
 
 .. code-block:: bash
 
-    g++ -I/install/path/include/  -L/install/path/lib64/ myapp.cpp -lSlsDetector -lSlsSupport -Wl,-rpath=../install/path/lib64
+    g++ -I/install/path/include/  -L/install/path/lib64/ myapp.cpp -lSlsDetector -lSlsSupport -Wl,-rpath=../install/path/lib64 -pthread -lrt

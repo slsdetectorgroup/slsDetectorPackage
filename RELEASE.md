@@ -43,47 +43,30 @@ This document describes the differences between v10.1.0 and v10.0.1
 
 ## 1 Build and Dependencies
 
-### 1.1 General
+### 1.1 Client
 
-- Removed
-  - redundant linking against the Posix `librt` library (still linked for glibc < 2.34).
-  - unnecessary GUI build dependencies:
-    - `libexpat` (eg. `expat-devel` on RHEL).
-    - `tar` and `bzip2`, as `qwt` is now extracted using CMake's built-in tools instead.
-  
-- Python
-  - Added conda pkgs and PyPI wheels for `python 3.15`
-  - Updated minimum build requirement for `scikit-build-core` to v1.1 in pyproject.toml.
-
-- Threads:
-  - Use `find_package(Threads)`instead of directly linking against `pthread` for improved portability, while still requiring pthread compatibility due to internal pthread calls.
-  
-  - Added `Threads::Threads` as a public dependency on `slsSupport`, which will propagate to dependent libaries and executables.
-  
 - Shared libraries:<br>
   - Building shared libraries is not disabled by default, as the executables are linked against the   static SLS libraries. To build the `libSls*.so` libraries for dynamic linking, enable them by passing `-DSLS_BUILD_SHARED_LIBRARIES=ON` to CMake.
 
 - libzmq:
-  - Bundled: <br>
-    Upgraded the bundled libzmq to 4.3.5 to address segmentaion faults on platforms using the x86-64-v3 architecture.
-  
-  - System: <br>
-    Added the `SLS_USE_SYSTEM_ZMQ` CMake option (default `OFF`) to use the host system's libzmq instead of the bundled version.
+  - Bundled: Upgraded the bundled libzmq to 4.3.5 to address segmentaion faults on platforms using the x86-64-v3 architecture.
+  - System: Added the `SLS_USE_SYSTEM_ZMQ` CMake option (default `OFF`) to use the host system's libzmq instead of the bundled version.
 
+- Replaced direct linking against `pthread` with CMake's portable `Threads::Threads` target and propagated it through `slsSupport` to dependent targets.
+
+- Python
+  - Added conda pkgs and PyPI wheels for `python 3.15`
+  - Updated minimum build requirement for `scikit-build-core` to v1.1 in pyproject.toml.
 
 ### 1.2 Detector Server
 
 - All servers are compiled with `-02` optimization level
 
-
 ### 1.3 Gui
 
-- Removed dependency on `bzip2` by unpacking `qwt` using cmake bundled tools
-
-
-
-
-
+- Removed unnecessary GUI build dependencies:
+  - `libexpat` (eg. `expat-devel` on RHEL).
+  - `tar` and `bzip2`, as `qwt` is now extracted using CMake's bundled tools instead.
 
 
 

@@ -372,13 +372,13 @@ is to use conda
 | **Pybind11 for Python**
 | pybind11 (v2.13.6) is built
 | * by default from tar file in repo (libs/pybind11/v2.13.6.tar.gz) 
-| * or use advanced option ``SLS_FETCH_PYBIND11_FROM_GITHUB`` [`link <https://github.com/pybind/pybind11>`__].
+| * or use advanced option ``SLS_FETCH_PYBIND11_FROM_GITHUB`` [`Github pybind11 <https://github.com/pybind/pybind11>`__].
 
 .. _zeromq installation:
 
 | **Zeromq**
 | zeromq (v4.3.5) is built 
 | * by default from tar file in repo (libs/libzmq/libzmq-4.3.5.tar.gz) 
-| * or use advanced option ``SLS_FETCH_ZMQ_FROM_GITHUB`` [`link <https://github.com/zeromq/libzmq.git>`__].
+| * or use advanced option ``SLS_FETCH_ZMQ_FROM_GITHUB`` [`Github libzeromq <https://github.com/zeromq/libzmq.git>`__].
 | * or use the system zeromq installation by passing the option ``-DSLS_USE_SYSTEM_ZMQ=ON`` to cmake.
 |

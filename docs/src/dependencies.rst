@@ -1,22 +1,24 @@
 Dependencies
-=========================
+=============
 
 While we value few dependencies some libraries are required in 
 order to not have to reinvent the wheel. Due to the state of package
 management in C++ we decided to bundle some of them with our source
-code. These are found in the libs/ directory. 
+code. These are found in the libs/ directory.
 
------------------------
+.. note:: 
+    No pre-installation is required for the libraries bundled in the libs/ directory.
+
+-----
 Core
------------------------
-To use the basic building blocks, meaning sls_detector_get/put and
-the libraries, these are needed:
+-----
+For the libraries and the client executables:
 
  * Linux, preferably recent kernel (currently no cross platform support)
-    * POSIX threads (``pthread``)
-    * ``librt`` (only for glibc < 2.34)
+    * POSIX threads (pthread)
+    * librt (only for glibc < 2.34)
  * CMake >= 3.15
- * C++17 compatible compiler. (We test with gcc and clang)
+ * C++17 compatible compiler (tested with gcc and clang)
 
 Additionally the core requires the following dependencies: 
 
@@ -25,16 +27,12 @@ Additionally the core requires the following dependencies:
 
 .. note:: 
 
-    Both ZeroMQ and rapidjson are bundled in libs. One does not need to pre-install them on the system. 
-
-    Alternatively, refer to the :ref:`zeromq notes<zeromq installation>` to fetch zeromq from GitHub or use system zeromq installation.
+    To fetch zeromq from GitHub or use a system installation, refer to the :ref:`zeromq notes<zeromq installation>`.
 
 
-------------------------------------
-Dependencies to build Python module
-------------------------------------
-
-To build the python module the following dependencies are needed: 
+--------------
+Python module
+--------------
 
  * Python >= 3.8
  * pybind11 2.13.6 (packaged in libs)
@@ -42,58 +40,42 @@ To build the python module the following dependencies are needed:
  * numpy
   
 .. note:: 
+   
+    To fetch pybind11 from GitHub, refer to the :ref:`pybind11 notes<pybind installation>`.
 
-    pybind11 is bundled in libs. One does not need to pre-install it on the system. 
-    
-    Alternatively, refer to the :ref:`pybind11 notes<pybind installation>` to fetch pybind11 from GitHub.
+--------------
+Documentation
+--------------
 
-------------------------------------
-Dependencies to build documentation
-------------------------------------
-
-To build this documentation that you are reading now the following dependencies are needed: 
+For this documentation:
 
  * Doxygen (to extract C++ classes etc.)
  * Breathe (Sphinx plugin to handle doxygen xml)
  * Sphinx with sphinx_rtd_theme
 
--------------------------
-Dependencies to build GUI
--------------------------
-
-To build the GUI the following dependencies are needed:
+----
+GUI
+----
 
  * Qt 5.9
  * Qwt 6.1.5 (packaged in libs)
 
-.. note:: 
+--------------------------------
+Moench and Jungfrau executables
+--------------------------------
 
-    Qwt is bundled in libs. One does not need to pre-install it on the system.
-
-------------------------------------------------------
-Dependencies to build Moench and Jungfrau executables
-------------------------------------------------------
-
-To build the Moench and Jungfrau executables for preprocessing and calibration the following dependencies are needed:
+For preprocessing and calibration:
 
  * libtiff
 
---------------------------------------------------
-Dependencies to build with HDF5
---------------------------------------------------
-
-To write HDF5 files from the receiver (``-DSLS_USE_HDF5=ON``) the following dependencies are needed:
+-----------------------------
+HDF5 file format in Receiver
+-----------------------------
 
  * HDF5 >= 1.10 (with C++ bindings)
 
---------------------------------------------------
-Dependencies to build Tests
---------------------------------------------------
-
-To build the tests the following dependencies are needed:
+------
+Tests
+------
 
  * Catch2 2.13.8 (packaged in libs)
-
-.. note:: 
-    
-    Catch2 is bundled in libs. One does not need to pre-install it on the system. 

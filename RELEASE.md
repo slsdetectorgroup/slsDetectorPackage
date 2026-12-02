@@ -45,8 +45,6 @@ This document describes the differences between v10.1.0 and v10.0.1
 
 ### 1.1 General
 
-- Added 
-
 - Removed
   - unnecessary build dependency on `expat-devel` 
   - redundant linking against the Posix `librt` library, but linked for glibc < 2.34.
@@ -54,7 +52,7 @@ This document describes the differences between v10.1.0 and v10.0.1
   
 - Python
   - Added conda pkgs and PyPI wheels for `python 3.15`
-  - Updated minimum build requirement for `skicit-build-core` to v1.1 in pyproject.toml.
+  - Updated minimum build requirement for `scikit-build-core` to v1.1 in pyproject.toml.
 
 - Threads:
   - Use `find_package(Threads)`instead of directly linking against `pthread` for improved portability, while still requiring pthread compatibility due to internal pthread calls.
@@ -62,11 +60,11 @@ This document describes the differences between v10.1.0 and v10.0.1
   - Added `Threads::Threads` as a public dependency on `slsSupport`, which will propagate to dependent libaries and executables.
   
 - Shared libraries:<br>
-  - Building shared libaries is not disabled by default, as the executables are linked against the   static SLS libraries. To build the `libSls*.so` libraries for dynamic linking, enable them by passing `-DSLS_BUILD_SHARED_LIBRARIES=ON` to CMake.
+  - Building shared libraries is not disabled by default, as the executables are linked against the   static SLS libraries. To build the `libSls*.so` libraries for dynamic linking, enable them by passing `-DSLS_BUILD_SHARED_LIBRARIES=ON` to CMake.
 
 - libzmq:
   - Bundled: <br>
-    Upgraded the bundled libzmq from version 4.3.5 to 4.3.4 to address segmentaion faults on platforms using the x86-64-v3 architecture.
+    Upgraded the bundled libzmq to 4.3.5 to address segmentaion faults on platforms using the x86-64-v3 architecture.
   
   - System: <br>
     Added the `SLS_USE_SYSTEM_ZMQ` CMake option (default `OFF`) to use the host system's libzmq instead of the bundled version.

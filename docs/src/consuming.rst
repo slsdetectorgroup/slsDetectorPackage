@@ -18,19 +18,19 @@ A minimal CMakeLists.txt could look like this:
 
 .. code-block:: cmake
 
+    cmake_minimum_required(VERSION 3.15)
     project(myDetectorIntegration)
-    cmake_minimum_required(VERSION 3.14)
     add_subdirectory(slsDetectorPackage)
 
     #Add your executable
     add_executable(example main.cpp)
-    target_compile_features(example PRIVATE cxx_std_11)
+    target_compile_features(example PRIVATE cxx_std_17)
 
-    #Link towards slsDetectorShared
-    target_link_libraries(example slsDetectorShared)
+    #Link towards slsDetectorStatic
+    target_link_libraries(example slsDetectorStatic)
 
-.. Note:: 
-    Per default slsDetectorPackage only builds static libraries. To build the `libSls*.so` libraries for dynamic linking, enable them by passing `-DSLS_BUILD_SHARED_LIBRARIES=ON` to cmake.
+.. note:: 
+    Per default slsDetectorPackage only builds static libraries. To build the ``libSls*.so`` libraries for dynamic linking, enable them by passing ``-DSLS_BUILD_SHARED_LIBRARIES=ON`` to cmake.
 
 A fully working example can be found at:
 
@@ -46,12 +46,12 @@ should be needed, otherwise specify cmake prefix path.
 
 .. code-block:: cmake 
 
-    cmake_minimum_required(VERSION 3.14)
+    cmake_minimum_required(VERSION 3.15)
     project(myintegration)
 
-    find_package(slsDetectorPackage 5.0 REQUIRED)
+    find_package(slsDetectorPackage 10.1.0 REQUIRED)
     add_executable(example main.cpp)
-    target_link_libraries(example slsDetectorShared)
+    target_link_libraries(example slsDetectorStatic)
 
 
 Then assuming the slsDetectorPackage is installed in /path/to/sls/install
@@ -71,7 +71,7 @@ CMake: find_package and conda
 
 .. note::
 
-    conda can also be used for installing dependencies such as zmq, Qt4 etc. 
+    conda can also be used for installing dependencies such as zmq, Qt5 etc. 
 
 find_package(slsDetectorPackage) also works if you have installed slsDetectorPackage using conda.
 The only difference is that you point CMake to $CONDA_PREFIX 
@@ -116,4 +116,7 @@ manually when invoking g++. This can sometimes be handy for a quick try.
 
 .. code-block:: bash
 
-    g++ -I/install/path/include/  -L/install/path/lib64/ myapp.cpp -lSlsDetector -lSlsSupport -Wl,-rpath=../install/path/lib64 -pthread -lrt
+    g++ -I/install/path/include/  -L/install/path/lib64/ myapp.cpp -lSlsDetector -lSlsSupport -Wl,-rpath=../install/path/lib64 -pthread
+
+.. note:: 
+    Per default slsDetectorPackage only builds static libraries. To build the ``libSls*.so`` libraries for dynamic linking, enable them by passing ``-DSLS_BUILD_SHARED_LIBRARIES=ON`` to cmake.

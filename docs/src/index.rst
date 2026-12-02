@@ -63,15 +63,6 @@ slsDetectorPackage
 
 
 .. toctree::
-    :caption: Developer
-
-    container_utils
-    type_traits
-    ToString
-    Versioning
-    Testing
-
-.. toctree::
     :caption: Firmware
     :maxdepth: 2
 
@@ -124,6 +115,15 @@ slsDetectorPackage
     :caption: Troubleshooting
 
     troubleshooting
+
+.. toctree::
+    :caption: Developer
+
+    container_utils
+    type_traits
+    ToString
+    Versioning
+    Testing
 
 
 .. Indices and tables

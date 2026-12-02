@@ -116,7 +116,6 @@ This document describes the differences between v10.1.0 and v10.0.1
   Changing `zmqhwm` now destroys and recreates the ZMQ sockets to apply the new high-water mark, instead of unbinding and rebinding them, as the previous approach did not work reliably on some systems.
 
 - `dacs` in `(python)`:<br>
-  <mark>TODO: issue #1441 and PR #1446 into 10.1.0.rc!!!!!!!!!!!</mark><br>
   Fixed python error in setting dacs due to deprecated np.int.<br>
   dacs now return an int numpy array instead of a float array.
 
@@ -199,7 +198,8 @@ This document describes the differences between v10.1.0 and v10.0.1
 
 #### 3.4 GUI
 
-- <mark>Preserve the aspect ratio for new acquisitions instead of resetting the zoom level each time. Done?? </mark>
+- Zoom:<br>
+  Preserve the aspect ratio for new acquisitions instead of resetting the zoom level each time.
 
 
 

@@ -30,11 +30,11 @@ A minimal CMakeLists.txt could look like this:
     target_link_libraries(example slsDetectorStatic)
 
 .. note:: 
-    Per default slsDetectorPackage only builds static libraries. To build the ``libSls*.so`` libraries for dynamic linking, enable them by passing ``-DSLS_BUILD_SHARED_LIBRARIES=ON`` to cmake.
+    By default, slsDetectorPackage only builds static libraries. 
+    
+    To build the shared libraries (``libSls*.so``),use CMake option ``SLS_BUILD_SHARED_LIBRARIES``.
 
-A fully working example can be found at:
-
-https://github.com/slsdetectorgroup/cmake-subfolder-example
+A fully working example can be found at `Github: cmake-subfolder-example <https://github.com/slsdetectorgroup/cmake-subfolder-example>`__.
 
 
 CMake: find_package(slsDetectorPackage)
@@ -63,7 +63,7 @@ you should be able to configure and build your project in this way.
     make
 
 
-A minimal example is available at: https://github.com/slsdetectorgroup/minimal-cmake
+A minimal example is available at: `Gihub: minimal-cmake <https://github.com/slsdetectorgroup/minimal-cmake>`__
 
 
 CMake: find_package and conda
@@ -119,4 +119,6 @@ manually when invoking g++. This can sometimes be handy for a quick try.
     g++ -I/install/path/include/  -L/install/path/lib64/ myapp.cpp -lSlsDetector -lSlsSupport -Wl,-rpath=../install/path/lib64 -pthread
 
 .. note:: 
-    Per default slsDetectorPackage only builds static libraries. To build the ``libSls*.so`` libraries for dynamic linking, enable them by passing ``-DSLS_BUILD_SHARED_LIBRARIES=ON`` to cmake.
+    By default, slsDetectorPackage only builds static libraries. 
+    
+    To build the shared libraries (as in the above example),use CMake option ``SLS_BUILD_SHARED_LIBRARIES``.

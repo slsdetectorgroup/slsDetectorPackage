@@ -13,7 +13,7 @@ slsDetectorPackage
 
 .. toctree::
     :maxdepth: 3
-    :caption: Installation:
+    :caption: Installation
 
     installation
     dependencies
@@ -21,14 +21,15 @@ slsDetectorPackage
 
 
 .. toctree::
-    :caption: how to
+    :caption: Getting Started
     :maxdepth: 2
 
+    quick_start_guide
     softwarearchitecture
     configcommands
-    quick_start_guide
     dataformat
     multidet
+   
    
 .. toctree::
     :caption: C++ API

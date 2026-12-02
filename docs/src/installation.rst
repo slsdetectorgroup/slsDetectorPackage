@@ -21,7 +21,7 @@ The ``slsDetectorPackage`` provides core detector software implemented in C++, a
 Install pre-built binaries for the C++ client, receiver, GUI and the Python API (``slsdet``), simplifying setup across platforms.
 
 :ref:`pip`:
-Install only the Python extension module, either by downloading the pre-built library from PyPI or by building the extension locally from source. Available only from v9.2.0 onwards.
+Install only the Python extension module, either by downloading the pre-built library from PyPI or by building the extension locally from source.
 
 :ref:`build from source`: 
 Compile the entire package yourself, including both the C++ core and the Python bindings, for maximum control and customization. However, make sure that you have the :doc:`dependencies <../dependencies>` installed. If installing using conda, conda will manage the dependencies. Avoid installing packages with pip and conda simultaneously.
@@ -99,8 +99,8 @@ The Python extension module ``slsdet`` can be installed using pip.
 3. Build from source
 -------------------------
 
-3.1. Download Source Code from github
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3.1. Download Source Code 
+^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .. code-block:: bash
 
@@ -113,7 +113,7 @@ The Python extension module ``slsdet`` can be installed using pip.
 3.2. Build from Source
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-One can either build using cmake or use the in-built cmk.sh script.
+One can either build using cmake (recommended) or use the in-built cmk.sh script.
 
 3.2.1. Build using CMake
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -371,14 +371,14 @@ is to use conda
 
 | **Pybind11 for Python**
 | pybind11 (v2.13.6) is built
-| * by default from tar file in repo (libs/pybind11/v2.13.6.tar.gz) 
-| * or use advanced option ``SLS_FETCH_PYBIND11_FROM_GITHUB`` [`Github pybind11 <https://github.com/pybind/pybind11>`__].
+|  * by default from tar file in repo (libs/pybind11/v2.13.6.tar.gz) 
+|  * or use advanced option ``SLS_FETCH_PYBIND11_FROM_GITHUB`` [`Github: pybind11 <https://github.com/pybind/pybind11>`__].
 
 .. _zeromq installation:
 
 | **Zeromq**
 | zeromq (v4.3.5) is built 
-| * by default from tar file in repo (libs/libzmq/libzmq-4.3.5.tar.gz) 
-| * or use advanced option ``SLS_FETCH_ZMQ_FROM_GITHUB`` [`Github libzeromq <https://github.com/zeromq/libzmq.git>`__].
-| * or use the system zeromq installation by passing the option ``-DSLS_USE_SYSTEM_ZMQ=ON`` to cmake.
+|  * by default from tar file in repo (libs/libzmq/libzmq-4.3.5.tar.gz) 
+|  * or use advanced option ``SLS_FETCH_ZMQ_FROM_GITHUB`` [`Github: zeromq <https://github.com/zeromq/libzmq.git>`__].
+|  * or use the system zeromq installation by passing the option ``-DSLS_USE_SYSTEM_ZMQ=ON`` to cmake.
 |

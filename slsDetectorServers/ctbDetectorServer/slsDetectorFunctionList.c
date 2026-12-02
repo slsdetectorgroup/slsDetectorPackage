@@ -1029,9 +1029,7 @@ int setNumAnalogSamples(int val) {
     }
     LOG(logINFO, ("Setting number of analog samples %d\n", val));
     naSamples = val;
-    bus_w(SAMPLES_REG, bus_r(SAMPLES_REG) & ~SAMPLES_ANALOG_MSK);
-    bus_w(SAMPLES_REG, bus_r(SAMPLES_REG) |
-                           ((val << SAMPLES_ANALOG_OFST) & SAMPLES_ANALOG_MSK));
+    bus_w(ADC_NSAMPLES_REG,val);
 
     // 1Gb
     if (!enableTenGigabitEthernet(-1)) {
@@ -1051,9 +1049,8 @@ int setNumDigitalSamples(int val) {
     }
     LOG(logINFO, ("Setting number of digital samples %d\n", val));
     ndSamples = val;
-    bus_w(SAMPLES_REG, bus_r(SAMPLES_REG) & ~SAMPLES_DIGITAL_MSK);
-    bus_w(SAMPLES_REG, bus_r(SAMPLES_REG) | ((val << SAMPLES_DIGITAL_OFST) &
-                                             SAMPLES_DIGITAL_MSK));
+    bus_w(DBIT_NSAMPLES_REG,val);
+
     // 1Gb
     if (!enableTenGigabitEthernet(-1)) {
         if (updateDatabytesandAllocateRAM() == FAIL) {

@@ -46,9 +46,10 @@ This document describes the differences between v10.1.0 and v10.0.1
 ### 1.1 General
 
 - Removed
-  - unnecessary build dependency on `expat-devel` 
-  - redundant linking against the Posix `librt` library, but linked for glibc < 2.34.
-  - GUI: unpacking `qwt` using `cmake` built-in tools, removing dependency on `tar` and `bzip2`
+  - redundant linking against the Posix `librt` library (still linked for glibc < 2.34).
+  - unnecessary GUI build dependencies:
+    - `libexpat` (eg. `expat-devel` on RHEL).
+    - `tar` and `bzip2`, as `qwt` is now extracted using CMake's built-in tools instead.
   
 - Python
   - Added conda pkgs and PyPI wheels for `python 3.15`

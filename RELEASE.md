@@ -104,7 +104,9 @@ This document describes the differences between v10.1.0 and v10.0.1
   Now accepts `Pattern` objects directly, rather than being restricted to pattern files.
 
 - [Eiger] ROI and Disabled Port<br>
-  Throws if user sets an ROI to a disabled port or disable a port that has a restrictive ROI (not complete detector).
+  Throws if user 
+  - sets an ROI to a disabled port or 
+  - disables a port that has a restrictive ROI (not complete detector).
 
 
 
@@ -112,7 +114,7 @@ This document describes the differences between v10.1.0 and v10.0.1
 
 
 - Partial Readout Mode (`readnrows`):
-  - Fixed `rx_framescaught`, which was reporting 0.
+  - Fixed `rx_framescaught`. Previously, always reporting 0.
   - Fixed frame capturing with `rx_discardpolicy` set to discard partial frames, **which** previously caused all frames to be discarded.
 
 - `fwrite` and `numinterfaces`<br>
@@ -160,7 +162,7 @@ This document describes the differences between v10.1.0 and v10.0.1
   - ASIC DS timer (Chip v1.1):<br>
     Previously, this was fixed to 0xff. Changing filter resistor now updates the ASIC DS timer [low res: 0x1f, high res:0x5f].
 
-- [Mythen3] [Gotthard2]
+- [Mythen3] [Gotthard2] `powerchip`:<br>
   Adds a 50ms wait for the chip after power-on at start up of detector-server.
   
 
@@ -168,7 +170,7 @@ This document describes the differences between v10.1.0 and v10.0.1
 
 - removed unused function `readDataFile`/`writeDataFile` from `file_utils.h`
 
-- Error messages on TCP sockets explicitly state that its a socket errno, returns the error number and duration of how long the faulty call took.
+- Error messages on TCP sockets explicitly state that it is a socket errno, returns the error number and duration of how long the faulty call took.
 
 
 ### 3.3 Receiver
@@ -230,13 +232,12 @@ This document describes the differences between v10.1.0 and v10.0.1
 
 ### 4.4 Calibration
 
--<mark> Added support for Jungfrau 2 modules in 1M configuration  for root display=> Needed??</mark>
+- <mark>#1364, "Jungfrau 1M root display support": changes the existing ROOT online display (onlinedisp_zmq.cpp/.h, Makefile.zmqrootdisp) so it supports 2 modules in a 1M configuration. </mark>
 
-- <mark>`jf_online_display_gui`:<br>
+- `jf_online_display_gui`:<br>
   Jungfrau online display GUI with gating and virtual photon counting.<br>
   Further notes in `slsDetectorCalibration/jungfrauExecutables/jf_online_display_gui/NOTES.md`
 
-</mark>
 
 
 <br>

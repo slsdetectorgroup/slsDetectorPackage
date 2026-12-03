@@ -1,4 +1,4 @@
-SLS Detector Package Minor Release 10.1.0 released on 2026-11-30
+SLS Detector Package Minor Release 10.1.0 released on 2026-12-07
 ================================================================
 
 This document describes the differences between v10.1.0 and v10.0.1
@@ -6,50 +6,51 @@ This document describes the differences between v10.1.0 and v10.0.1
 **Table of Contents**
 
 - [1 Build and Dependencies](#1-build-and-dependencies)
-  - [1.1 General](#11-general)
+  - [1.1 Client](#11-client)
   - [1.2 Detector Server](#12-detector-server)
   - [1.3 Gui](#13-gui)
 - [2 Bug Fixes](#2-bug-fixes)
   - [2.1 Detector Server](#21-detector-server)
   - [2.2 Client](#22-client)
   - [2.3 Receiver](#23-receiver)
-  - [2.4 Gui](#24-gui)
-  - [2.5 Documentaion](#25-documentaion)
+  - [2.4 ZeroMQ](#24-zeromq)
+  - [2.5 Documentation](#25-documentation)
 - [3 Changed Features](#3-changed-features)
-    - [3.1 Detector Server](#31-detector-server)
-    - [3.2 Client](#32-client)
-    - [3.3 Receiver](#33-receiver)
-    - [3.4 GUI](#34-gui)
+  - [3.1 Detector Server](#31-detector-server)
+  - [3.2 Client](#32-client)
+  - [3.3 Receiver](#33-receiver)
+  - [3.4 GUI](#34-gui)
 - [4 New Features](#4-new-features)
-    - [4.1 Detector Server](#41-detector-server)
-    - [4.2 Client](#42-client)
-    - [4.3 Receiver](#43-receiver)
-    - [4.4 Calibration](#44-calibration)
-- [3 On-board Detector Server](#3-on-board-detector-server)
-  - [3.1 Version Compatibility](#31-version-compatibility)
-  - [3.2 Upgrade](#32-upgrade)
-- [4 Firmware](#4-firmware)
-  - [4.1 Version Compatibility](#41-version-compatibility)
-  - [4.2 Upgrade](#42-upgrade)
-- [5 Kernel](#5-kernel)
-  - [5.1 Build Compatibility](#51-build-compatibility)
+  - [4.1 Detector Server](#41-detector-server)
+  - [4.2 Client](#42-client)
+  - [4.3 Receiver](#43-receiver)
+  - [4.4 Calibration](#44-calibration)
+- [5 On-board Detector Server](#5-on-board-detector-server)
+  - [5.1 Version Compatibility](#51-version-compatibility)
   - [5.2 Upgrade](#52-upgrade)
-- [6 Help](#6-help)
-  - [6.1 Download](#61-download)
-  - [6.2 Documentation](#62-documentation)
-  - [6.3 Support](#63-support)
+- [6 Firmware](#6-firmware)
+  - [6.1 Version Compatibility](#61-version-compatibility)
+  - [6.2 Upgrade](#62-upgrade)
+- [7 Kernel](#7-kernel)
+  - [7.1 Build Compatibility](#71-build-compatibility)
+  - [7.2 Upgrade](#72-upgrade)
+- [8 Help](#8-help)
+  - [8.1 Download](#81-download)
+  - [8.2 Documentation](#82-documentation)
+  - [8.3 Support](#83-support)
 
 
+<br>
 
 ## 1 Build and Dependencies
 
 ### 1.1 Client
 
 - Shared libraries:<br>
-  - Building shared libraries is not disabled by default, as the executables are linked against the   static SLS libraries. To build the `libSls*.so` libraries for dynamic linking, enable them by passing `-DSLS_BUILD_SHARED_LIBRARIES=ON` to CMake.
+  - Building shared libraries is disabled by default, as the executables are linked against the static SLS libraries. To build the `libSls*.so` libraries for dynamic linking, enable them by passing `-DSLS_BUILD_SHARED_LIBRARIES=ON` to CMake.
 
 - libzmq:
-  - Bundled: Upgraded the bundled libzmq to 4.3.5 to address segmentaion faults on platforms using the x86-64-v3 architecture.
+  - Bundled: Upgraded the bundled libzmq to 4.3.5 to address segmentation faults on platforms using the x86-64-v3 architecture.
   - System: Added the `SLS_USE_SYSTEM_ZMQ` CMake option (default `OFF`) to use the host system's libzmq instead of the bundled version.
 
 - Replaced direct linking against `pthread` with CMake's portable `Threads::Threads` target and propagated it through `slsSupport` to dependent targets.
@@ -60,7 +61,7 @@ This document describes the differences between v10.1.0 and v10.0.1
 
 ### 1.2 Detector Server
 
-- All servers are compiled with `-02` optimization level
+- All servers are compiled with `-O2` optimization level
 
 ### 1.3 Gui
 
@@ -68,16 +69,15 @@ This document describes the differences between v10.1.0 and v10.0.1
   - `libexpat` (eg. `expat-devel` on RHEL).
   - `tar` and `bzip2`, as `qwt` is now extracted using CMake's bundled tools instead.
 
+<br>
 
-
-****
 ## 2 Bug Fixes
 
 ### 2.1 Detector Server
 
-- Mythen3
-  - `kernelversion`, `updatekernelversion`<br> 
-    As latest kernel not required, minimum kernel version required downgraded to `Mon Jan 18 14:24:30 CET 2021`.
+- [Mythen3] Fixes:
+  -  `kernelversion`, `updatekernelversion`<br> 
+  As latest kernel not required, minimum kernel version required downgraded to `Mon Jan 18 14:24:30 CET 2021`.
 
   - Logging on the server:
     - Removed excessive debug printing speeding up setting trimval.
@@ -94,20 +94,17 @@ This document describes the differences between v10.1.0 and v10.0.1
 - Version comparison from v10.0.0<br>
   Fixed. Previously, lexicographic comparison on semantic version string was used (e.g. 9.0.0 > 10.0.0)
 
-- ZMQ<br>
-  Changing `zmqhwm` now destroys and recreates the ZMQ sockets to apply the new high-water mark, instead of unbinding and rebinding them, as the previous approach did not work reliably on some systems.
-
 - `dacs` in `(python)`:<br>
   Fixed python error in setting dacs due to deprecated np.int.<br>
   dacs now return an int numpy array instead of a float array.
 
-- m3: `getPatternFileName` typo fixed
-
-- [Eiger] ROI and Disabled Port<br>
-  Throws if user sets an ROI to a disabled port or disable a port that has a restrictive ROI (not complete detector).
+- [Mythen3]: `getPatternFileName` typo fixed
 
 - [Mythen3] Command: `pattern` in `(python)`:<br>
   Now accepts `Pattern` objects directly, rather than being restricted to pattern files.
+
+- [Eiger] ROI and Disabled Port<br>
+  Throws if user sets an ROI to a disabled port or disable a port that has a restrictive ROI (not complete detector).
 
 
 
@@ -126,32 +123,33 @@ This document describes the differences between v10.1.0 and v10.0.1
 - Automatically resolve trailing ``/`` in user given filepaths `fpath`.
 
 - [Mythen3] [Eiger] `threshold` metadata:<br>
-  Field "Threshold Energies" in master file is also now updated to unknown (`-1`) when settings dacs directly including `vthreshold`, load custom trimbits or set trimbits etc. 
-
-- The high water mark `rx_zmqhwm` is now set when the zmq socket is created (before bind) instead of setting it afterwards and rebinding, which was unreliable. If streaming is enabled, setting `rx_zmqhwm` recreates the streaming sockets, so connected zmq clients are briefly disconnected and have to reconnect. Getting `rx_zmqhwm` returns the value actually used by the socket.
+  Field "Threshold Energies" in master file is also now updated to unknown (`-1`) when setting dacs directly including `vthreshold`, load custom trimbits or set trimbits etc. 
 
 - HDF5<br>
   Fixed potential deadlock if HDF5 creation throws 
 
 
-### 2.4 Gui
+### 2.4 ZeroMQ
 
-- mouse zooms are not reset at start of acquisition
+- High water mark (`zmqhwm`, `rx_zmqhwm`):<br>
+  Changing the high water mark now destroys and recreates the ZMQ sockets with the new value set at creation, instead of unbinding and rebinding them, which was unreliable on some systems. The ZMQ socket constructors also accept it directly. Getting `rx_zmqhwm` returns the value actually used by the socket.
 
-### 2.5 Documentaion
 
-- Fixed docs. 
+### 2.5 Documentation
+
+- Fixed docs
   - Fixed typos, mistakes in figures. Thanks to @lrlunin!
   - using svg instead of png images. Thanks to @lrlunin!
   - updated installation docs to be more readable. Suggestions are welcome.
 
 
-****
+<br>
+
 ## 3 Changed Features
 
-#### 3.1 Detector Server
+### 3.1 Detector Server
 
-- [Eiger] Setting ``vthreshold`` dac directly sets settings to undefind
+- [Eiger] Setting ``vthreshold`` dac directly sets settings to undefined
 
 - [Jungfrau] Chip v1.0 and v1.1:<br>
   - `chipversion`: The server now accepts string format chipversion in `config_jungfrau.txt` but is backward compatible with the int format from previous versions.
@@ -162,23 +160,24 @@ This document describes the differences between v10.1.0 and v10.0.1
   - ASIC DS timer (Chip v1.1):<br>
     Previously, this was fixed to 0xff. Changing filter resistor now updates the ASIC DS timer [low res: 0x1f, high res:0x5f].
 
-#### 3.2 Client
+- [Mythen3] [Gotthard2]
+  Adds a 50ms wait for the chip after power-on at start up of detector-server.
+  
+
+### 3.2 Client
 
 - removed unused function `readDataFile`/`writeDataFile` from `file_utils.h`
 
 - Error messages on TCP sockets explicitly state that its a socket errno, returns the error number and duration of how long the faulty call took.
 
 
-#### 3.3 Receiver
+### 3.3 Receiver
   
 - [Mythen3] [Eiger] `threshold`:<br>
   Can be set up during an acquisition to update metadata. 
 
-- ZMQ socket constructor:<br>
-  Allowing hwm (high water mark) to be set already at the constructor level. As before, can still be set after construction with socket reconnection. 
 
-
-#### 3.4 GUI
+### 3.4 GUI
 
 - Zoom:<br>
   Preserve the aspect ratio for new acquisitions instead of resetting the zoom level each time.
@@ -186,12 +185,11 @@ This document describes the differences between v10.1.0 and v10.0.1
 
 
 
+<br>
 
-
-****
 ## 4 New Features
 
-#### 4.1 Detector Server
+### 4.1 Detector Server
 
 - [Jungfrau] Added Chip v1.2 Features:
   - Enable reset step reduction
@@ -202,47 +200,50 @@ This document describes the differences between v10.1.0 and v10.0.1
   - High Dynamic Range:<br>
     One can enable HDR in synchrotron or FEL mode. 
     Disabled by default and only synchrotron values are set up. 
-    FEL mode can onl be used with chip version 'v1.2 HDR'.
+    FEL mode can only be used with chip version 'v1.2 HDR'.
     - Command: `hdr`
     - C++ API: `set/getHDR`
     - Enum: `operationMode`
 
  
-#### 4.2 Client
+### 4.2 Client
 
-- Added following `(python)` commands, only the detector class API was exposed.
+- Added following `(python)` commands. Previously, only exposed in the C++ API.
   - Command: `patternstart`, C++ API: `startPattern`
   - Command: `rx_roi`, C++ API: `setRxROI`
   - Command: `rx_clearroi`, C++ API: `clearRxROI`
 
+- Added following commands:
+  - Command: `include`, C++ API: `loadParameters`. 
+    It is just an alias for `parameters` command.
 
-#### 4.3 Receiver
+
+### 4.3 Receiver
 
 - Stream Dummy Header:<br>
   Thanks to @lrlunin!<br>
-  One can stream out the dummy header from the receiver at any time. This allows pre-configuring zmq processing before acquisition begins.The dummy header does not include the detector header at this point.  
+  One can stream out the dummy header from the receiver at any time. This allows pre-configuring zmq processing before acquisition begins. The dummy header does not include the detector header at this point.  
 
   - Command: `rx_streamdummyheader`
   - C++/python API: `streamRxDummyHeader`  
 
-- allow disabling one UDP interface in the r[Mythen3] eceiver.??? In v11.0.0 i believe
 
+### 4.4 Calibration
 
-#### 4.4 Calibration
-
--<mark> #1363 Added support for Jungfrau 2 modules in 1M configuration  for root display=> Needed??</mark>
+-<mark> Added support for Jungfrau 2 modules in 1M configuration  for root display=> Needed??</mark>
 
 - <mark>`jf_online_display_gui`:<br>
-  Jungfrau online disaply GUI with gating and virtual photon counting.<br>
+  Jungfrau online display GUI with gating and virtual photon counting.<br>
   Further notes in `slsDetectorCalibration/jungfrauExecutables/jf_online_display_gui/NOTES.md`
 
 </mark>
 
 
+<br>
 
-## 3 On-board Detector Server
+## 5 On-board Detector Server
 
-### 3.1 Version Compatibility
+### 5.1 Version Compatibility
 
 | Detector  | Version |
 |-----------|---------|
@@ -252,21 +253,23 @@ This document describes the differences between v10.1.0 and v10.0.1
 | Gotthard2 | 10.1.0  |
 | Moench    | 10.1.0  |
 
-### 3.2 Upgrade
+### 5.2 Upgrade
 
 From v6.1.0 (without tftp):
 
 - update only on-board detector server
     - Using command `updatedetectorserver`
-- udpate both on-board detector server and firmware simultaneously
+- update both on-board detector server and firmware simultaneously
     - Using command `update`
 
 Instructions available at
-- https://slsdetectorgroup.github.io/slsDetectorPackage/{{VERSIO}}/serverupgrade.html
+- https://slsdetectorgroup.github.io/slsDetectorPackage/10.1.0/serverupgrade.html
 
-## 4 Firmware 
+<br>
 
-### 4.1 Version Compatibility
+## 6 Firmware 
+
+### 6.1 Version Compatibility
 
 | Detector  | Firmware Date | Version          | Updated in |
 |-----------|---------------|------------------|------------|
@@ -277,7 +280,7 @@ Instructions available at
 | Gotthard2 | 03.10.2024    | v1.0             | 9.0.0      |
 | Moench    | 26.10.2023    | v2.0             | 8.0.2      |
 
-### 4.2 Upgrade
+### 6.2 Upgrade
 
 The following can be upgraded remotely:
 
@@ -293,15 +296,17 @@ Except Eiger,
 
 - upgrade
     - Using command `programfpga` or
-- udpate both on-board detector server and firmware simultaneously
+- update both on-board detector server and firmware simultaneously
     - Using command `update`
 
 Instructions available at
 - https://slsdetectorgroup.github.io/slsDetectorPackage/10.1.0/firmware.html
 
-## 5 Kernel
+<br>
 
-### 5.1 Build Compatibility
+## 7 Kernel
+
+### 7.1 Build Compatibility
 
 | Detector  | Kernel                        |
 | --------- | ----------------------------- |
@@ -313,35 +318,37 @@ Instructions available at
 
 \* Older ones will work, but might have issues with programming firmware via the package.
 
-### 5.2 Upgrade
+### 7.2 Upgrade
 
 | Detector | Upgrade via |
 |----------|-------------|
 | Eiger    | bit files   |
 | Others   | command     |
 
-Commands: `udpatekernel`, `kernelversion`
+Commands: `updatekernel`, `kernelversion`
 
 Instructions available at
 - https://slsdetectorgroup.github.io/slsDetectorPackage/10.1.0/commandline.html
 - https://slsdetectorgroup.github.io/slsDetectorPackage/10.1.0/detector.html
 - https://slsdetectorgroup.github.io/slsDetectorPackage/10.1.0/pydetector.html
 
-## 6 Help
+<br>
 
-### 6.1 Download
+## 8 Help
+
+### 8.1 Download
 
 - **The Source Code:**
     - https://github.com/slsdetectorgroup/slsDetectorPackage
 - **RPM Packages:**
     - https://gitea.psi.ch/detectors/-/packages
 
-### 6.2 Documentation
+### 8.2 Documentation
 
 - **Installation:**
     - https://slsdetectorgroup.github.io/slsDetectorPackage/10.1.0/installation.html
 - **Quick Start Guide:**
-    - https://slsdetectorgroup.github.io//10.1.0/quick_start_guide.html
+    - https://slsdetectorgroup.github.io/slsDetectorPackage/10.1.0/quick_start_guide.html
 - **Firmware Upgrade:**
     - https://slsdetectorgroup.github.io/slsDetectorPackage/10.1.0/firmware.html
 - **Detector Server upgrade:**
@@ -391,7 +398,7 @@ Instructions available at
 - **Info on Releases:**
     - https://slsdetectorgroup.github.io/slsDetectorPackage/index.html
 
-### 6.3 Support
+### 8.3 Support
 
 - erik.frojdh@psi.ch
 - dhanya.thattil@psi.ch

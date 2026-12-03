@@ -381,7 +381,7 @@ is to use conda
 |  * by default from tar file in repo (libs/libzmq/libzmq-4.3.5.tar.gz) 
 |  * or use advanced option ``SLS_FETCH_ZMQ_FROM_GITHUB`` [`Github: zeromq <https://github.com/zeromq/libzmq.git>`__].
 |  * or use the system zeromq installation by passing the option ``-DSLS_USE_SYSTEM_ZMQ=ON`` to cmake.
-|
+
 .. _fmt installation:
 
 | **Fmt**

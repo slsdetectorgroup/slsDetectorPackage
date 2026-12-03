@@ -21,7 +21,7 @@ The ``slsDetectorPackage`` provides core detector software implemented in C++, a
 Install pre-built binaries for the C++ client, receiver, GUI and the Python API (``slsdet``), simplifying setup across platforms.
 
 :ref:`pip`:
-Install only the Python extension module, either by downloading the pre-built library from PyPI or by building the extension locally from source. Available only from v9.2.0 onwards.
+Install only the Python extension module, either by downloading the pre-built library from PyPI or by building the extension locally from source.
 
 :ref:`build from source`: 
 Compile the entire package yourself, including both the C++ core and the Python bindings, for maximum control and customization. However, make sure that you have the :doc:`dependencies <../dependencies>` installed. If installing using conda, conda will manage the dependencies. Avoid installing packages with pip and conda simultaneously.
@@ -35,8 +35,7 @@ Compile the entire package yourself, including both the C++ core and the Python 
 --------------------------------------------------------
 
 Conda is not only useful to manage python environments but can also
-be used as a user space package manager. Dates in the tag (for eg. 2020.07.23.dev0) 
-are from the developer branch. Please use released tags for stability.
+be used as a user space package manager. Please use released tags for stability.
 
 We have four different packages available:
     ==============     =============================================
@@ -56,8 +55,8 @@ We have four different packages available:
     conda config --set channel_priority strict
 
     #create and activate an environment with our library
-    #replace 6.1.1 with the required tag
-    conda create -n myenv slsdetlib=6.1.1
+    #replace 10.1.0 with the required tag
+    conda create -n myenv slsdetlib=10.1.0
     conda activate myenv
 
     #ready to use
@@ -82,7 +81,7 @@ We have four different packages available:
 
 2. Pip
 -------
-The Python extension module ``slsdet`` can be installed using pip. This is available from v9.2.0 onwards.
+The Python extension module ``slsdet`` can be installed using pip.
 
 .. code-block:: bash
     
@@ -90,7 +89,7 @@ The Python extension module ``slsdet`` can be installed using pip. This is avail
     pip install slsdet
 
     # or install the python extension locally from source
-    git clone https://github.com/slsdetectorgroup/slsDetectorPackage.git --branch 9.2.0
+    git clone https://github.com/slsdetectorgroup/slsDetectorPackage.git --branch 10.1.0
     cd slsDetectorPackage
     pip install .
 
@@ -100,16 +99,12 @@ The Python extension module ``slsdet`` can be installed using pip. This is avail
 3. Build from source
 -------------------------
 
-3.1. Download Source Code from github
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3.1. Download Source Code 
+^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .. code-block:: bash
 
-    git clone https://github.com/slsdetectorgroup/slsDetectorPackage.git --branch 6.1.1
-
-.. note ::   
-
-      For v6.x.x of slsDetectorPackage and older, refer :ref:`pybind11 notes on cloning. <pybind for different slsDetectorPackage versions>`  
+    git clone https://github.com/slsdetectorgroup/slsDetectorPackage.git --branch 10.1.0
 
 .. _build from source using cmake:
 
@@ -118,7 +113,7 @@ The Python extension module ``slsdet`` can be installed using pip. This is avail
 3.2. Build from Source
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-One can either build using cmake or use the in-built cmk.sh script.
+One can either build using cmake (recommended) or use the in-built cmk.sh script.
 
 3.2.1. Build using CMake
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -134,7 +129,7 @@ One can either build using cmake or use the in-built cmk.sh script.
     # cmake3 instead of cmake for some systems
     
     # eg. enable gui option (without conda)
-    cmake ../slsDetectorPacakge -DSLS_USE_GUI=ON
+    cmake ../slsDetectorPackage -DSLS_USE_GUI=ON
     # eg. enable python from virtual env, hdf5 and simulator options
     cmake ../slsDetectorPackage -DSLS_USE_PYTHON=ON -DPython_FIND_VIRTUALENV=ONLY -DSLS_USE_HDF5=ON -DSLS_USE_SIMULATOR=ON
 
@@ -183,11 +178,8 @@ Example cmake options               Comment
 -DSLS_USE_GUI=ON                    GUI
 -DSLS_USE_HDF5=ON                   HDF5
 -DSLS_USE_SIMULATOR=ON              Simulator
+-DSLS_BUILD_SHARED_LIBRARIES=ON     Builds shared libraries
 ===============================     ===============================
-
-.. note ::   
-
-    For v7.x.x of slsDetectorPackage and older, refer :ref:`zeromq notes for cmake option to hint library location. <zeromq for different slsDetectorPackage versions>` 
 
 
 3.2.2. Build using in-built cmk.sh script
@@ -234,10 +226,6 @@ Example cmake options               Comment
     #For rebuilding only certain sections
     ./cmk.sh -tg #only text client and gui
     ./cmk.sh -r #only receiver
-
-.. note ::   
-
-    For v7.x.x of slsDetectorPackage and older, refer :ref:`zeromq notes for cmk script option to hint library location. <zeromq for different slsDetectorPackage versions>` 
 
 
 3.2.3. Build RPM packages
@@ -305,12 +293,6 @@ using this compiler
     make -j12
 
 
-.. note ::   
-
-    For v7.x.x of slsDetectorPackage and older, refer :ref:`zeromq notes for dependencies for conda. <zeromq for different slsDetectorPackage versions>` 
-
-
-
 3.4. Build slsDetectorGui (Qt5)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -318,7 +300,7 @@ using this compiler
 
     .. code-block:: bash
 
-        conda create -n myenv slsdetgui=7.0.0
+        conda create -n myenv slsdetgui=10.1.0
         conda activate myenv
 
 
@@ -358,11 +340,6 @@ using this compiler
         cd slsDetectorPackage
         ./cmk.sh -cbgj9
 
-.. note ::   
-
-    For v7.x.x of slsDetectorPackage and older, refer :ref:`zeromq notes for dependencies for conda. <zeromq for different slsDetectorPackage versions>` 
-
-
 
 3.5. Build this documentation
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -390,48 +367,18 @@ is to use conda
 4. Pybind and Zeromq
 -------------------------
 
-.. _pybind for different slsDetectorPackage versions:
-
+.. _pybind installation:
 
 | **Pybind11 for Python**
-| v8.0.0+: 
-|   pybind11 is built
-|   * by default from tar file in repo (libs/pybind/v2.1x.0.tar.gz) 
-|   * or use advanced option SLS_FETCH_PYBIND11_FROM_GITHUB [`link <https://github.com/pybind/pybind11>`__].
-|      * v9.0.0+: pybind11 (v2.13.6)
-|      * v8.x.x : pybind11 (v2.11.0)
-|
-| v7.x.x:
-|   pybind11 packaged into 'libs/pybind'. No longer a submodule. No need for "recursive" or "submodule update".
-| 
-| Older versions:
-|   pybind11 is a submodule. Must be cloned using "recursive" and updated when switching between versions using the following commands.
+| pybind11 (v2.13.6) is built
+|  * by default from tar file in repo (libs/pybind11/v2.13.6.tar.gz) 
+|  * or use advanced option ``SLS_FETCH_PYBIND11_FROM_GITHUB`` [`Github: pybind11 <https://github.com/pybind/pybind11>`__].
 
-.. code-block:: bash
-
-    # Note: Only for v6.x.x versions and older
-
-    # clone using recursive to get pybind11 submodule
-    git clone --recursive https://github.com/slsdetectorgroup/slsDetectorPackage.git
-
-    # update submodule when switching between releases
-    cd slsDetectorPackage
-    git submodule update --init
-
-
-.. _zeromq for different slsDetectorPackage versions:
-
-
+.. _zeromq installation:
 
 | **Zeromq**
-| v8.0.0+:
-|   zeromq (v4.3.5) is built 
-|   * by default from tar file in repo (libs/libzmq/libzmq-4.3.5.tar.gz) 
-|   * or use advanced option SLS_FETCH_ZMQ_FROM_GITHUB [`link <https://github.com/zeromq/libzmq.git>`__].
+| zeromq (v4.3.5) is built 
+|  * by default from tar file in repo (libs/libzmq/libzmq-4.3.5.tar.gz) 
+|  * or use advanced option ``SLS_FETCH_ZMQ_FROM_GITHUB`` [`Github: zeromq <https://github.com/zeromq/libzmq.git>`__].
+|  * or use the system zeromq installation by passing the option ``-DSLS_USE_SYSTEM_ZMQ=ON`` to cmake.
 |
-| v7.x.x and older:
-|   zeromq-devel must be installed and one can hint its location using
-|   * cmake option:'-DZeroMQ_HINT=/usr/lib64' or 
-|   * option '-q' in cmk.sh script: : ./cmk.sh -cbj5 -q /usr/lib64
-|   * 'zeromq' dependency added when installing using conda
-

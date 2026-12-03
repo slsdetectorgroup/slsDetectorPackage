@@ -364,8 +364,8 @@ is to use conda
     make rst # rst only, saves time in case the API did not change
 
 
-4. Pybind and Zeromq
--------------------------
+4. Pybind, Zeromq and fmt
+--------------------------
 
 .. _pybind installation:
 
@@ -382,3 +382,9 @@ is to use conda
 |  * or use advanced option ``SLS_FETCH_ZMQ_FROM_GITHUB`` [`Github: zeromq <https://github.com/zeromq/libzmq.git>`__].
 |  * or use the system zeromq installation by passing the option ``-DSLS_USE_SYSTEM_ZMQ=ON`` to cmake.
 |
+.. _fmt installation:
+
+| **Fmt**
+| fmt (v12.1.0) is built
+|  * by default from tar file in repo (libs/fmt/fmt-12.1.0.tar.gz)
+|  * or use advanced option ``SLS_FETCH_FMT_FROM_GITHUB`` [`Github: fmt <https://github.com/fmtlib/fmt>`__].

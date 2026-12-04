@@ -2822,6 +2822,15 @@ int readSample(int ns) {
             if ((1 << ich) & (adcEnableMask)) {
                 // read fifo and write it to current position of data pointer
                 *((uint16_t *)analogDataPtr) = bus_r16(FIFO_DATA_REG);
+
+                // could remove bus_w16 here in theory but we probably have 
+                // the coolest bug i have seen in a long time:
+                // https://www.analog.com/media/en/dsp-documentation/integrated-circuit-anomalies/ADSP-BF534_BF536_BF537_anomaly_RevG.pdf
+                // (page 32, "speculative reads on external FiFo devices")
+                // workaround for this: (tried NOP NOP from above but it does not fix intr )
+                bus_w16(FIFO_DATA_REG, 0);
+                usleep_bf(1);
+
                 // increment pointer to data out destination
                 analogDataPtr += 2;
                 sampleRead = 1;

@@ -46,7 +46,7 @@ This document describes the differences between v10.1.0 and v10.0.1
   - Bundled: Upgraded the bundled libzmq to 4.3.5 to address segmentation faults on platforms using the x86-64-v3 architecture.
   - System: Added the `SLS_USE_SYSTEM_ZMQ` CMake option (default `OFF`) to use the host system's libzmq instead of the bundled version.
 
-- Replaced direct linking against `pthread` with CMake's portable `Threads::Threads` target and propagated it through `slsSupport` to dependent targets.
+- Replaced direct linking against `pthread` with CMake's portable `Threads::Threads` target and propagated it through `slsSupportStatic`/`slsSupportShared` to dependent targets.
 
 - `Python`
   - Added conda pkgs and PyPI wheels for `python 3.15`

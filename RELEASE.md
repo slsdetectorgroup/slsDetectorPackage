@@ -184,8 +184,6 @@ Instructions available at
     - Removed excessive debug printing speeding up setting trimval.
     - Fixed info about bad channel when setting trimbits.
 
-  - Fixed `patwaittime` in intervals, which is hardly used. <br>`patwaittime` in clocks stays the same and is working.
-
 **Jungfrau**
 - Maximum loops in `pedestalmode`:<br>
   Fixed a software limitation that restricted the maximum number of loops in pedestal mode to 8 bits, despite firmware v9.1.0 supporting 16-bit values.
@@ -254,7 +252,7 @@ Instructions available at
 - [Mythen3] Command: `pattern` in `(python)`:<br>
   Now accepts `Pattern` objects directly, rather than being restricted to pattern files.
 
-- [Eiger] ROI and Disabled Port<br>
+- [Eiger] `rx_roi` and `datastream` (Disabled Port) <br>
   Throws if user 
   - sets an ROI to a disabled port or 
   - disables a port that has a restrictive ROI (not complete detector).

@@ -56,9 +56,6 @@ This document describes the differences between v10.1.0 and v10.0.1
   - `libexpat` (eg. `expat-devel` on RHEL).
   - `tar` and `bzip2`, as `qwt` is now extracted using CMake's bundled tools instead.
 
-- High water mark (`zmqhwm`, `rx_zmqhwm`):<br>
-  Changing the high water mark now destroys and recreates the ZMQ sockets with the new value set at creation, instead of unbinding and rebinding them, which was unreliable on some systems. The ZMQ socket constructors also accept it directly. Getting `rx_zmqhwm` returns the value actually used by the socket.
-
 <br>
 
 ## 2 Detector Server
@@ -101,7 +98,8 @@ This document describes the differences between v10.1.0 and v10.0.1
   Adds a 50ms wait for the chip after power-on at start up of detector-server.
   
 **Gotthard2**
-- Cross reference to the powerchip in Mythen3////
+- `powerchip`:<br>
+  Same as [Mythen3](#22-changed-features).
 
 ### 2.3 New Features
 
@@ -143,6 +141,9 @@ This document describes the differences between v10.1.0 and v10.0.1
   Throws if user 
   - sets an ROI to a disabled port or 
   - disables a port that has a restrictive ROI (not complete detector).
+
+- High water mark (`zmqhwm`, `rx_zmqhwm`):<br>
+  Changing the high water mark now destroys and recreates the ZMQ sockets with the new value set at creation, instead of unbinding and rebinding them, which was unreliable on some systems. The ZMQ socket constructors also accept it directly. Getting `rx_zmqhwm` returns the value actually used by the socket.
 
 
 ### 3.2 Changed Features
@@ -187,7 +188,8 @@ This document describes the differences between v10.1.0 and v10.0.1
 - HDF5<br>
   Fixed potential deadlock if HDF5 creation throws 
 
-- Cross reference the High Water Mark one in the client//////
+- High water mark (`rx_zmqhwm`):<br>
+  See [Client Bug Fixes](#31-bug-fixes).
 
 
 ### 4.2 Changed Features

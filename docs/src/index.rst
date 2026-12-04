@@ -13,7 +13,7 @@ slsDetectorPackage
 
 .. toctree::
     :maxdepth: 3
-    :caption: Installation:
+    :caption: Installation
 
     installation
     dependencies
@@ -21,14 +21,15 @@ slsDetectorPackage
 
 
 .. toctree::
-    :caption: how to
+    :caption: Getting Started
     :maxdepth: 2
 
+    quick_start_guide
     softwarearchitecture
     configcommands
-    quick_start_guide
     dataformat
     multidet
+   
    
 .. toctree::
     :caption: C++ API
@@ -61,15 +62,6 @@ slsDetectorPackage
 
     commandline  
 
-
-.. toctree::
-    :caption: Developer
-
-    container_utils
-    type_traits
-    ToString
-    Versioning
-    Testing
 
 .. toctree::
     :caption: Firmware
@@ -124,6 +116,15 @@ slsDetectorPackage
     :caption: Troubleshooting
 
     troubleshooting
+
+.. toctree::
+    :caption: Developer
+
+    container_utils
+    type_traits
+    ToString
+    Versioning
+    Testing
 
 
 .. Indices and tables

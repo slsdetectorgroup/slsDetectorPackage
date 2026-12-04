@@ -358,13 +358,6 @@ Instructions available at
 
 ### 7.2 Documentation
 
-**Changes**
-- Fixed docs
-  - Fixed typos, mistakes in figures. Thanks to @lrlunin!
-  - using svg instead of png images. Thanks to @lrlunin!
-  - updated installation docs to be more readable. Suggestions are welcome.
-
-**Guide**
 - **Installation:**
     - https://slsdetectorgroup.github.io/slsDetectorPackage/10.1.0/installation.html
 - **Quick Start Guide:**

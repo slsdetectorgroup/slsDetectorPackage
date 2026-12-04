@@ -136,8 +136,6 @@ This document describes the differences between v10.1.0 and v10.0.1
   Fixed python error in setting dacs due to deprecated np.int.<br>
   dacs now return an int numpy array instead of a float array.
 
-- [Mythen3]: `getPatternFileName` typo fixed
-
 - [Mythen3] Command: `pattern` in `(python)`:<br>
   Now accepts `Pattern` objects directly, rather than being restricted to pattern files.
 

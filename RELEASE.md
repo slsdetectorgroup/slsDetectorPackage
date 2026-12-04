@@ -6,11 +6,6 @@ This document describes the differences between v10.1.0 and v10.0.1
 **Table of Contents**
 
 - [1 Build and Dependencies](#1-build-and-dependencies)
-  - [1.1 Client](#11-client)
-  - [1.2 Detector Kernel](#12-detector-kernel)
-  - [1.3 Detector Firmware](#13-detector-firmware)
-  - [1.3 Detector Server](#13-detector-server)
-  - [1.4 Receiver](#14-receiver)
 - [2 Detector Server](#2-detector-server)
   - [2.1 Bug Fixes](#21-bug-fixes)
   - [2.2 Changed Features](#22-changed-features)
@@ -28,6 +23,11 @@ This document describes the differences between v10.1.0 and v10.0.1
 - [6 Calibration](#6-calibration)
   - [6.1 Changed Features](#61-changed-features)
   - [6.2 New Features](#62-new-features)
+- [7 Version Compatibility](#7-version-compatibility)
+  - [1.2 Detector Kernel](#12-detector-kernel)
+  - [1.3 Detector Firmware](#13-detector-firmware)
+  - [1.3 Detector Server](#13-detector-server)
+  - [1.4 Receiver](#14-receiver)
 - [7 Help](#7-help)
   - [7.1 Download](#71-download)
   - [7.2 Documentation](#72-documentation)
@@ -38,8 +38,6 @@ This document describes the differences between v10.1.0 and v10.0.1
 
 
 ## 1 Build and Dependencies
-
-### 1.1 Client
 
 - Shared libraries:<br>
   - Building shared libraries is disabled by default, as the executables are linked against the static SLS libraries. To build the `libSls*.so` libraries for dynamic linking, enable them by passing `-DSLS_BUILD_SHARED_LIBRARIES=ON` to CMake.
@@ -61,116 +59,7 @@ This document describes the differences between v10.1.0 and v10.0.1
 - High water mark (`zmqhwm`, `rx_zmqhwm`):<br>
   Changing the high water mark now destroys and recreates the ZMQ sockets with the new value set at creation, instead of unbinding and rebinding them, which was unreliable on some systems. The ZMQ socket constructors also accept it directly. Getting `rx_zmqhwm` returns the value actually used by the socket.
 
-
 <br>
-
-### 1.2 Detector Kernel
-
-**Version**
-
-| Detector  | Kernel                        |
-| --------- | ----------------------------- |
-| Jungfrau  | Fri Oct 29 00:00:00 2021 *    |
-| Moench    | Fri Oct 29 00:00:00 2021 *    |
-| Mythen3   | Mon Jan 18 14:24:30 CET 2021  |
-| Gotthard2 | Mon May 10 18:00:21 CEST 2021 |
-| Eiger     | Thu Oct 13 14:51:04 CEST 2016 |
-
-\* Older ones will work, but might have issues with programming firmware via the package.
-
-**Upgrade**
-
-| Detector | Upgrade via |
-| -------- | ----------- |
-| Eiger    | bit files   |
-| Others   | command     |
-
-Commands: `updatekernel`, `kernelversion`
-
-Instructions available at
-- https://slsdetectorgroup.github.io/slsDetectorPackage/10.1.0/commandline.html
-- https://slsdetectorgroup.github.io/slsDetectorPackage/10.1.0/detector.html
-- https://slsdetectorgroup.github.io/slsDetectorPackage/10.1.0/pydetector.html
-
-<br>
-
-### 1.3 Detector Firmware
-
-**Version**
-
-| Detector  | Firmware Date | Version       | Updated in |
-| --------- | ------------- | ------------- | ---------- |
-| Eiger     | 02.10.2023    | v32           | 7.0.3      |
-| Jungfrau  | 14.08.2026    | v1.7, HW v1.0 | 10.1.0     |
-| Jungfrau  | 13.08.2026    | v2.7, HW v2.0 | 10.1.0     |
-| Mythen3   | 13.11.2024    | v2.0          | 9.0.0      |
-| Gotthard2 | 03.10.2024    | v1.0          | 9.0.0      |
-| Moench    | 26.10.2023    | v2.0          | 8.0.2      |
-
-**Upgrade**
-
-The following can be upgraded remotely:
-
-| Detector  | Upgrade via      |
-| --------- | ---------------- |
-| Eiger     | bit files        |
-| Jungfrau  | command `<.pof>` |
-| Mythen3   | command `<.rbf>` |
-| Gotthard2 | command `<.rbf>` |
-| Moench    | command `<.pof>` |
-
-Except Eiger,
-
-- upgrade
-    - Using command `programfpga` or
-- update both detector server and firmware simultaneously
-    - Using command `update`
-
-Instructions available at
-- https://slsdetectorgroup.github.io/slsDetectorPackage/10.1.0/firmware.html
-
-<br>
-
-### 1.3 Detector Server
-
-**Version**
-
-| Detector  | Version | Min. Client for Server Features |
-| --------- | ------- | ------------------------------- |
-| Eiger     | 10.1.0  | check vthreshold change..       |
-| Jungfrau  | 10.1.0  | 10.1.0                          |
-| Mythen3   | 10.1.0  | check patwaittime pr            |
-| Gotthard2 | 10.1.0  | 10.0.0                          |
-| Moench    | 10.1.0  | 10.0.0                          |
-
-
-**Upgrade**
-
-From v6.1.0 (without tftp):
-
-- update only detector server
-    - Using command `updatedetectorserver`
-- update both detector server and firmware simultaneously
-    - Using command `update`
-
-Instructions available at
-- https://slsdetectorgroup.github.io/slsDetectorPackage/10.1.0/serverupgrade.html
-
-<br>
-
-### 1.4 Receiver
-
-**Version**
-
-| Detector  | Version | Min. Client for Receiver Features |
-| --------- | ------- | --------------------------------- |
-| Eiger     | 10.1.0  |                                   |
-| Jungfrau  | 10.1.0  |                                   |
-| Mythen3   | 10.1.0  |                                   |
-| Gotthard2 | 10.1.0  |                                   |
-| Moench    | 10.1.0  |                                   |
-
-
 
 ## 2 Detector Server
 
@@ -345,6 +234,114 @@ Instructions available at
   Further notes in `slsDetectorCalibration/jungfrauExecutables/jf_online_display_gui/NOTES.md`
 
 
+<br> 
+
+## 7 Version Compatibility
+
+### 1.2 Detector Kernel
+
+**Version**
+
+| Detector  | Kernel                        |
+| --------- | ----------------------------- |
+| Jungfrau  | Fri Oct 29 00:00:00 2021 *    |
+| Moench    | Fri Oct 29 00:00:00 2021 *    |
+| Mythen3   | Mon Jan 18 14:24:30 CET 2021  |
+| Gotthard2 | Mon May 10 18:00:21 CEST 2021 |
+| Eiger     | Thu Oct 13 14:51:04 CEST 2016 |
+
+\* Older ones will work, but might have issues with programming firmware via the package.
+
+**Upgrade**
+
+| Detector | Upgrade via |
+| -------- | ----------- |
+| Eiger    | bit files   |
+| Others   | command     |
+
+Commands: `updatekernel`, `kernelversion`
+
+Instructions available at
+- https://slsdetectorgroup.github.io/slsDetectorPackage/10.1.0/commandline.html
+- https://slsdetectorgroup.github.io/slsDetectorPackage/10.1.0/detector.html
+- https://slsdetectorgroup.github.io/slsDetectorPackage/10.1.0/pydetector.html
+
+<br>
+
+### 1.3 Detector Firmware
+
+**Version**
+
+| Detector  | Firmware Date | Version       | Updated in |
+| --------- | ------------- | ------------- | ---------- |
+| Eiger     | 02.10.2023    | v32           | 7.0.3      |
+| Jungfrau  | 14.08.2026    | v1.7, HW v1.0 | 10.1.0     |
+| Jungfrau  | 13.08.2026    | v2.7, HW v2.0 | 10.1.0     |
+| Mythen3   | 13.11.2024    | v2.0          | 9.0.0      |
+| Gotthard2 | 03.10.2024    | v1.0          | 9.0.0      |
+| Moench    | 26.10.2023    | v2.0          | 8.0.2      |
+
+**Upgrade**
+
+The following can be upgraded remotely:
+
+| Detector  | Upgrade via      |
+| --------- | ---------------- |
+| Eiger     | bit files        |
+| Jungfrau  | command `<.pof>` |
+| Mythen3   | command `<.rbf>` |
+| Gotthard2 | command `<.rbf>` |
+| Moench    | command `<.pof>` |
+
+Except Eiger,
+
+- upgrade
+    - Using command `programfpga` or
+- update both detector server and firmware simultaneously
+    - Using command `update`
+
+Instructions available at
+- https://slsdetectorgroup.github.io/slsDetectorPackage/10.1.0/firmware.html
+
+<br>
+
+### 1.3 Detector Server
+
+**Version**
+
+| Detector  | Version | Min. Client for New Server Feature Support |
+| --------- | ------- | ------------------------------------------ |
+| Eiger     | 10.1.0  | 10.0.0                                     |
+| Jungfrau  | 10.1.0  | 10.1.0                                     |
+| Mythen3   | 10.1.0  | 10.0.0                                     |
+| Gotthard2 | 10.1.0  | 10.0.0                                     |
+| Moench    | 10.1.0  | 10.0.0                                     |
+
+Note: Each server is compatible with any client of the same major version (10.x.x). The last column only inidcates the client version that supports the new features. However, the client also gets its own fixes in each release, so updating to the latest client is always recommended.
+
+**Upgrade**
+
+From v6.1.0 (without tftp):
+
+- update only detector server
+    - Using command `updatedetectorserver`
+- update both detector server and firmware simultaneously
+    - Using command `update`
+
+Instructions available at
+- https://slsdetectorgroup.github.io/slsDetectorPackage/10.1.0/serverupgrade.html
+
+<br>
+
+### 1.4 Receiver
+
+**Version**
+
+| Receiver Version | Min. Client for New Receiver Features Support |
+| ---------------- | --------------------------------------------- |
+| 10.1.0           | 10.1.0                                        |
+
+
 <br>
 
 ## 7 Help
@@ -358,6 +355,13 @@ Instructions available at
 
 ### 7.2 Documentation
 
+**Changes**
+- Fixed docs
+  - Fixed typos, mistakes in figures. Thanks to @lrlunin!
+  - using svg instead of png images. Thanks to @lrlunin!
+  - updated installation docs to be more readable. Suggestions are welcome.
+
+**Guide**
 - **Installation:**
     - https://slsdetectorgroup.github.io/slsDetectorPackage/10.1.0/installation.html
 - **Quick Start Guide:**

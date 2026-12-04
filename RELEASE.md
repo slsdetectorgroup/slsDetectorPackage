@@ -24,14 +24,14 @@ This document describes the differences between v10.1.0 and v10.0.1
   - [6.1 Changed Features](#61-changed-features)
   - [6.2 New Features](#62-new-features)
 - [7 Version Compatibility](#7-version-compatibility)
-  - [1.2 Detector Kernel](#12-detector-kernel)
-  - [1.3 Detector Firmware](#13-detector-firmware)
-  - [1.3 Detector Server](#13-detector-server)
-  - [1.4 Receiver](#14-receiver)
-- [7 Help](#7-help)
-  - [7.1 Download](#71-download)
-  - [7.2 Documentation](#72-documentation)
-  - [7.3 Support](#73-support)
+  - [7.1 Detector Kernel](#71-detector-kernel)
+  - [7.2 Detector Firmware](#72-detector-firmware)
+  - [7.3 Detector Server](#73-detector-server)
+  - [7.4 Receiver](#74-receiver)
+- [8 Help](#8-help)
+  - [8.1 Download](#81-download)
+  - [8.2 Documentation](#82-documentation)
+  - [8.3 Support](#83-support)
 
 
 <br>
@@ -234,7 +234,7 @@ This document describes the differences between v10.1.0 and v10.0.1
 
 ## 7 Version Compatibility
 
-### 1.2 Detector Kernel
+### 7.1 Detector Kernel
 
 **Version**
 
@@ -264,7 +264,7 @@ Instructions available at
 
 <br>
 
-### 1.3 Detector Firmware
+### 7.2 Detector Firmware
 
 **Version**
 
@@ -301,7 +301,7 @@ Instructions available at
 
 <br>
 
-### 1.3 Detector Server
+### 7.3 Detector Server
 
 **Version**
 
@@ -313,7 +313,10 @@ Instructions available at
 | Gotthard2 | 10.1.0  | 10.0.0                                     |
 | Moench    | 10.1.0  | 10.0.0                                     |
 
-Note: Each server is compatible with any client of the same major version (10.x.x). The last column only inidcates the client version that supports the new features. However, the client also gets its own fixes in each release, so updating to the latest client is always recommended.
+> [!NOTE]
+> - Any 10.x.x client works with these servers.
+> - New server features need at least the client version in the last column.
+> - Updating to the latest client is still recommended, since it can include its own fixes.
 
 **Upgrade**
 
@@ -329,35 +332,28 @@ Instructions available at
 
 <br>
 
-### 1.4 Receiver
+### 7.4 Receiver
 
 **Version**
 
-| Receiver Version | Min. Client for New Receiver Features Support |
-| ---------------- | --------------------------------------------- |
-| 10.1.0           | 10.1.0                                        |
+| Receiver Version | Min. Client for New Receiver Feature Support |
+| ---------------- | -------------------------------------------- |
+| 10.1.0           | 10.1.0                                       |
 
 
 <br>
 
-## 7 Help
+## 8 Help
 
-### 7.1 Download
+### 8.1 Download
 
 - **The Source Code:**
     - https://github.com/slsdetectorgroup/slsDetectorPackage
 - **RPM Packages:**
     - https://gitea.psi.ch/detectors/-/packages
 
-### 7.2 Documentation
+### 8.2 Documentation
 
-**Changes**
-- Fixed docs
-  - Fixed typos, mistakes in figures. Thanks to @lrlunin!
-  - using svg instead of png images. Thanks to @lrlunin!
-  - updated installation docs to be more readable. Suggestions are welcome.
-
-**Guide**
 - **Installation:**
     - https://slsdetectorgroup.github.io/slsDetectorPackage/10.1.0/installation.html
 - **Quick Start Guide:**
@@ -411,7 +407,7 @@ Instructions available at
 - **Info on Releases:**
     - https://slsdetectorgroup.github.io/slsDetectorPackage/index.html
 
-### 7.3 Support
+### 8.3 Support
 
 - erik.frojdh@psi.ch
 - dhanya.thattil@psi.ch

@@ -220,7 +220,7 @@ int ClientInterface::functionTable(){
     flist[F_RECEIVER_GET_UDP_PORT_DISABLE_META] =   &ClientInterface::get_udp_port_disable_meta;
 
 
-	for (int i = NUM_DET_FUNCTIONS + 1; i < NUM_REC_FUNCTIONS ; i++) {
+	for (int i = RECEIVER_ENUM_START + 1; i < NUM_REC_FUNCTIONS ; i++) {
 		LOG(logDEBUG1) << "function fnum: " << i << " (" <<
 				getFunctionNameFromEnum((enum detFuncs)i) << ") located at " << flist[i];
 	}
@@ -232,7 +232,9 @@ int ClientInterface::decodeFunction(Interface &socket) {
     ret = FAIL;
     socket.Receive(fnum);
     socket.setFnum(fnum);
-    if (fnum <= NUM_DET_FUNCTIONS || fnum >= NUM_REC_FUNCTIONS) {
+    // out of range, or a removed/unregistered function id (gap)
+    if (fnum <= RECEIVER_ENUM_START || fnum >= NUM_REC_FUNCTIONS ||
+        flist[fnum] == nullptr) {
         throw RuntimeError(UNRECOGNIZED_FNUM_ENUM + std::to_string(fnum));
     } else {
         LOG(logDEBUG1) << "calling function fnum: " << fnum << " ("

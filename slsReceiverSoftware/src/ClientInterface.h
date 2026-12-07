@@ -181,7 +181,8 @@ class ClientInterface : private virtual slsDetectorDefs {
         }
     }
 
-    int (ClientInterface::*flist[NUM_REC_FUNCTIONS])(ServerInterface &socket);
+    // unregistered entries stay nullptr and are rejected in decodeFunction
+    int (ClientInterface::*flist[NUM_REC_FUNCTIONS])(ServerInterface &socket){};
 
     //***callback parameters***
 

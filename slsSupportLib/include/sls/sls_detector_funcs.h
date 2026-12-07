@@ -12,6 +12,12 @@
 
 #define UNRECOGNIZED_FNUM_ENUM "Unrecognized Function enum"
 
+/**
+ * Function IDs are part of the client/server protocol: never renumber or
+ * reuse an ID. When removing a function, delete its entry and leave a gap.
+ * Every entry must also have a case in getFunctionNameFromEnum below, so
+ * a duplicate ID fails to compile.
+ */
 enum detFuncs {
     F_EXEC_COMMAND = 0,
     F_GET_DETECTOR_TYPE = 1,
@@ -649,6 +655,7 @@ const char* getFunctionNameFromEnum(enum detFuncs func) {
     case F_LOAD_DEFAULT_PATTERN:            return "F_LOAD_DEFAULT_PATTERN";
     case F_GET_ALL_THRESHOLD_ENERGY:        return "F_GET_ALL_THRESHOLD_ENERGY";
     case F_GET_MASTER:                      return "F_GET_MASTER";
+    case F_GET_CSR:                         return "F_GET_CSR";
     case F_SET_GAIN_CAPS:                   return "F_SET_GAIN_CAPS";
     case F_GET_GAIN_CAPS:                   return "F_GET_GAIN_CAPS";
     case F_GET_DATASTREAM:                  return "F_GET_DATASTREAM";
@@ -682,6 +689,7 @@ const char* getFunctionNameFromEnum(enum detFuncs func) {
     case F_GET_READOUT_SPEED:               return "F_GET_READOUT_SPEED";
     case F_SET_READOUT_SPEED:               return "F_SET_READOUT_SPEED";
     case F_GET_KERNEL_VERSION:              return "F_GET_KERNEL_VERSION";
+    case F_UPDATE_KERNEL:                   return "F_UPDATE_KERNEL";
     case F_UPDATE_DETECTOR_SERVER:          return "F_UPDATE_DETECTOR_SERVER";
     case F_GET_UPDATE_MODE:                 return "F_GET_UPDATE_MODE";
     case F_SET_UPDATE_MODE:                 return "F_SET_UPDATE_MODE";

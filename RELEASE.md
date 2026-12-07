@@ -277,7 +277,7 @@ Instructions available at
 | Jungfrau  | 13.08.2026    | v2.7, HW v2.0 | 10.1.0     |
 | Mythen3   | 13.11.2024    | v2.0          | 9.0.0      |
 | Gotthard2 | 03.10.2024    | v1.0          | 9.0.0      |
-| Moench    | 26.10.2023    | v2.0          | 8.0.2      |
+| Moench    | 26.10.2026    | v0.3.3        | 10.1.0     |
 
 **Upgrade**
 

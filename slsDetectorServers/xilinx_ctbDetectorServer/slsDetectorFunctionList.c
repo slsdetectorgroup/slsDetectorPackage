@@ -557,8 +557,8 @@ int setADCEnableMask(uint32_t mask) {
         ++ival;
     }
 
-    LOG(logINFO, ("Setting adcEnableMask to 0x%x (from 0x%08x)\n", actualMask,
-                  mask));
+    LOG(logINFO,
+        ("Setting adcEnableMask to 0x%x (from 0x%08x)\n", actualMask, mask));
     uint32_t addr = FIFO_TO_GB_CONTROL_REG;
     bus_w(addr, bus_r(addr) & (~ENABLED_CHANNELS_ADC_MSK));
     bus_w(addr, bus_r(addr) | ((actualMask << ENABLED_CHANNELS_ADC_OFST) &

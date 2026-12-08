@@ -3,11 +3,15 @@
 
 #include "Arping.h"
 
+#include <cerrno>
 #include <chrono>
+#include <cstdlib>
+#include <dirent.h>
 #include <signal.h>
 #include <sys/wait.h>
 #include <thread>
 #include <unistd.h>
+#include <vector>
 
 namespace sls {
 
@@ -17,7 +21,27 @@ namespace sls {
 #define gettid() syscall(SYS_gettid)
 #endif
 
-void func(int signum) { wait(NULL); }
+// close all fds inherited from the receiver (zmq/udp/tcp sockets) except
+// stdin/out/err, so the child does not keep the receiver's ports bound
+// (eg. zmq socket cannot be bound again after rx_zmqhwm/rx_zmqport change)
+static void CloseInheritedFds() {
+    std::vector<int> fds;
+    if (DIR *dir = opendir("/proc/self/fd")) {
+        int dfd = dirfd(dir);
+        while (struct dirent *e = readdir(dir)) {
+            int fd = atoi(e->d_name);
+            if (fd > STDERR_FILENO && fd != dfd)
+                fds.push_back(fd);
+        }
+        closedir(dir);
+    } else {
+        // fallback if /proc not available
+        for (long fd = STDERR_FILENO + 1; fd < sysconf(_SC_OPEN_MAX); ++fd)
+            fds.push_back(static_cast<int>(fd));
+    }
+    for (int fd : fds)
+        close(fd);
+}
 
 Arping::Arping() {}
 
@@ -47,8 +71,9 @@ pid_t Arping::GetProcessId() const { return childPid; }
 bool Arping::IsRunning() const { return runningFlag; }
 
 void Arping::StartProcess() {
-    // to prevent zombies from child processes being killed
-    signal(SIGCHLD, func);
+    // No SIGCHLD handler reaping all children (wait(NULL)): it would reap the
+    // popen child before pclose, making pclose fail with ECHILD ("No child
+    // processes"). The arping child process is reaped in StopProcess instead.
 
     // test once to throw exception if arping failed
     TestForErrors();
@@ -59,6 +84,7 @@ void Arping::StartProcess() {
     childPid = fork();
     // child process
     if (childPid == 0) {
+        CloseInheritedFds();
         LOG(logINFOBLUE) << "Created [ Arping Process, Tid: " << gettid()
                          << " ]";
         ProcessExecution();
@@ -78,6 +104,9 @@ void Arping::StopProcess() {
 
     if (kill(childPid, SIGTERM)) {
         throw RuntimeError("Could not kill the arping Process");
+    }
+    // reap only the arping child to prevent a zombie
+    while (waitpid(childPid, nullptr, 0) == -1 && errno == EINTR) {
     }
     runningFlag = false;
 }
@@ -116,8 +145,8 @@ std::string Arping::ExecuteCommands() {
 
         LOG(logDEBUG1) << "Executing Arping Command: " << cmd;
 
-        // execute command
-        FILE *sysFile = popen(cmd.c_str(), "r");
+        // execute command (stderr redirected to get arping error message)
+        FILE *sysFile = popen((cmd + " 2>&1").c_str(), "r");
         if (sysFile == NULL) {
             std::ostringstream os;
             os << "Could not Arping (" << cmd << " ) : Popen fail ("
@@ -131,9 +160,25 @@ std::string Arping::ExecuteCommands() {
         output[sizeof(output) - 1] = '\0';
 
         // check exit status of command
-        if (pclose(sysFile)) {
+        int status = pclose(sysFile);
+        if (status == -1) {
             std::ostringstream os;
-            os << "Could not arping (" << cmd << ") : " << strerror(errno);
+            os << "Could not arping (" << cmd << ") : pclose fail ("
+               << strerror(errno) << ')';
+            return os.str();
+        } else if (status != 0) {
+            std::ostringstream os;
+            os << "Could not arping (" << cmd << ") : ";
+            if (WIFEXITED(status)) {
+                os << "exit code " << WEXITSTATUS(status);
+            } else {
+                os << "terminated abnormally";
+            }
+            std::string msg(output);
+            if (!msg.empty() && msg.back() == '\n')
+                msg.pop_back();
+            if (!msg.empty())
+                os << " [" << msg << ']';
             return os.str();
         } else {
             LOG(logDEBUG) << output;

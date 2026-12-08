@@ -86,7 +86,8 @@ int maxYMods = -1;
 int moduleIndex = -1;
 
 // Local variables
-int (*flist[NUM_DET_FUNCTIONS])(int);
+// unregistered entries stay NULL and are rejected in decode_function
+int (*flist[NUM_DET_FUNCTIONS])(int) = {NULL};
 pthread_t pthread_tid;
 pthread_t pthread_tid_ctb_1g;
 
@@ -192,7 +193,8 @@ int decode_function(int file_des) {
     } else
         LOG(logDEBUG3, ("Received %d bytes\n", n));
 
-    if (fnum < 0 || fnum >= NUM_DET_FUNCTIONS) {
+    // out of range, or a removed/unregistered function id (gap)
+    if (fnum < 0 || fnum >= NUM_DET_FUNCTIONS || flist[fnum] == NULL) {
         LOG(logERROR, ("Unknown function enum %d\n", fnum));
         ret = (M_nofunc)(file_des);
     } else {

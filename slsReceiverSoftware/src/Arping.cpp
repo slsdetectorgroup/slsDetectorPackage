@@ -21,15 +21,15 @@ namespace sls {
 #define gettid() syscall(SYS_gettid)
 #endif
 
-// close all fds inherited from the receiver (zmq/udp/tcp sockets) except
-// stdin/out/err, so the child does not keep the receiver's ports bound
-// (eg. zmq socket cannot be bound again after rx_zmqhwm/rx_zmqport change)
+// close all fds inherited from the receiver except stdin/out/err,
+// so the child does not keep the receiver's ports bound
 static void CloseInheritedFds() {
     std::vector<int> fds;
     if (DIR *dir = opendir("/proc/self/fd")) {
         int dfd = dirfd(dir);
         while (struct dirent *e = readdir(dir)) {
             int fd = atoi(e->d_name);
+            // keeps stdin/stdout/stderr, skip directory's own fd
             if (fd > STDERR_FILENO && fd != dfd)
                 fds.push_back(fd);
         }
@@ -71,17 +71,12 @@ pid_t Arping::GetProcessId() const { return childPid; }
 bool Arping::IsRunning() const { return runningFlag; }
 
 void Arping::StartProcess() {
-    // No SIGCHLD handler reaping all children (wait(NULL)): it would reap the
-    // popen child before pclose, making pclose fail with ECHILD ("No child
-    // processes"). The arping child process is reaped in StopProcess instead.
+    // The arping child process is reaped in StopProcess.
 
-    // test once to throw exception if arping failed
     TestForErrors();
 
-    // Needs to be a fork and udp socket deleted after Listening threads
-    // done running to prevent udp socket cannot bind because of popen
-    // that forks
     childPid = fork();
+
     // child process
     if (childPid == 0) {
         CloseInheritedFds();
@@ -89,10 +84,12 @@ void Arping::StartProcess() {
                          << " ]";
         ProcessExecution();
     }
+
     // parent process
     else if (childPid > 0) {
         runningFlag = true;
     }
+
     // error
     else {
         throw RuntimeError("Could not start arping Process");
@@ -114,7 +111,7 @@ void Arping::StopProcess() {
 void Arping::ProcessExecution() {
     while (true) {
         std::string error = ExecuteCommands();
-        // just print (was already tested at Process start)
+
         if (!error.empty()) {
             LOG(logERROR) << error;
         }

@@ -188,6 +188,9 @@ This document describes the differences between v10.1.0 and v10.0.1
 - HDF5<br>
   Fixed potential deadlock if HDF5 creation throws 
 
+- [Jungfrau][Moench][Gotthard2] numinterfaces:
+  Setting numinterfaces to 2 sets the default second udp port (udp_dstport + 1) on the detector. This port was not passed to the receiver, which kept listening on the old port. The receiver is now updated as well.
+
 - High water mark (`rx_zmqhwm`):<br>
   See [Client Bug Fixes](#31-bug-fixes).
 

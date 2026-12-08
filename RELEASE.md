@@ -281,8 +281,8 @@ Instructions available at
 
 > [!NOTE]
 > Moench Bug Fix Firmware release 10.1.0:
-> - The previous firmware (v0.3.2, 26.10.23) is still compatible with this version (from >= v8.0.2)
-> - However, the firmware version v0.3.3 fixes partial readout. 
+> - The firmware version v0.3.3 fixes partial readout. 
+> - However, the previous firmware (v0.3.2, 26.10.23) is still compatible with this version (from >= v8.0.2)
 
 
 **Upgrade**

@@ -279,6 +279,12 @@ Instructions available at
 | Gotthard2 | 03.10.2024    | v1.0          | 9.0.0      |
 | Moench    | 26.10.2026    | v0.3.3        | 10.1.0     |
 
+> [!NOTE]
+> Moench Bug Fix Firmware release 10.1.0:
+> - The previous firmware (v0.3.2, 26.10.23) is still compatible with this version (from >= v8.0.2)
+> - However, the firmware version v0.3.3 fixes partial readout. 
+
+
 **Upgrade**
 
 The following can be upgraded remotely:

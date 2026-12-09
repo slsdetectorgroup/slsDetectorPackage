@@ -19,8 +19,8 @@ The first sections apply to all detectors. Additional parameters and differences
 
 .. _Acquisition Commands:
 
-Acquisition Commands
---------------------
+Acquisition Control
+-------------------
 
 .. list-table::
    :header-rows: 1
@@ -130,8 +130,8 @@ With **start**, these steps have to be done manually:
 
 
 
-Common Acquisition Parameters
------------------------------
+Acquisition Settings
+--------------------
 
 .. list-table::
    :header-rows: 1
@@ -140,11 +140,13 @@ Common Acquisition Parameters
    * - Command
      - Description
    * - **timing**
-     - Timing mode. Decides what starts the acquisition, each frame or series of frames, and what defines the exposure (see :ref:`Timing Modes`). Use **timinglist** to get the timing modes available for the connected detector.
+     - Timing mode. Decides what starts the acquisition, each frame or series of frames, and what defines the exposure.
+     
+       See :ref:`Timing Modes` and use **timinglist** to get the timing modes available for the connected detector.
    * - **frames**
-     - Number of frames per acquisition. In a mode with external triggers, it is the number of frames *per trigger*. It cannot be set for a single module.
+     - Number of frames per acquisition. In a mode with external triggers, it is the number of frames *per trigger*. Cannot be set for a single module.
    * - **triggers**
-     - Number of triggers per acquisition. Only used in modes with external triggers. In auto timing, it is ignored.
+     - Number of triggers per acquisition. Only used in modes with external triggers (or software triggers). In auto timing, it is ignored. Cannot be set for a single module.
    * - **exptime**
      - Exposure time of each frame. Ignored in gating modes, where the external gate signal defines the exposure.
    * - **period**
@@ -312,8 +314,8 @@ trigger_gating
 
 .. _Detector Specific Acquisition Parameters:
 
-Detector Specific Acquisition Parameters
-----------------------------------------
+Detector Specific Acquisition Settings
+--------------------------------------
 
 Eiger
 ^^^^^

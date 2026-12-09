@@ -2,6 +2,7 @@
 // Copyright (C) 2021 Contributors to the SLS Detector Package
 #include "sls/ClientSocket.h"
 #include "sls/logger.h"
+#include "sls/network_utils.h"
 #include "sls/sls_detector_defs.h"
 #include "sls/sls_detector_exceptions.h"
 #include "sls/sls_detector_funcs.h"
@@ -16,7 +17,7 @@ namespace sls {
 
 ClientSocket::ClientSocket(std::string stype, const std::string &host,
                            uint16_t port)
-    : DataSocket(socket(AF_INET, SOCK_STREAM, 0)), socketType(stype) {
+    : DataSocket(socketCloseOnExec(AF_INET, SOCK_STREAM, 0)), socketType(stype) {
 
     struct addrinfo hints, *result;
     memset(&hints, 0, sizeof(hints));
@@ -57,7 +58,7 @@ ClientSocket::ClientSocket(std::string stype, const std::string &host,
 }
 
 ClientSocket::ClientSocket(std::string sType, struct sockaddr_in addr)
-    : DataSocket(socket(AF_INET, SOCK_STREAM, 0)), socketType(sType) {
+    : DataSocket(socketCloseOnExec(AF_INET, SOCK_STREAM, 0)), socketType(sType) {
 
     if (::connect(getSocketId(), (struct sockaddr *)&addr, sizeof(addr)) != 0) {
         char address[INET_ADDRSTRLEN];

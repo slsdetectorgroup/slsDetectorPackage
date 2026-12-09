@@ -57,7 +57,6 @@ class Implementation : private virtual slsDetectorDefs {
     void setThreadIds(const pid_t parentTid, const pid_t tcpTid);
     std::array<pid_t, NUM_RX_THREAD_IDS> getThreadIds() const;
     bool getArping() const;
-    pid_t getArpingProcessId() const;
     void setArping(const bool i, const std::vector<std::string> ips);
     std::vector<defs::ROI> getPortROIs() const;
     void setPortROIs(const std::vector<defs::ROI> &args);

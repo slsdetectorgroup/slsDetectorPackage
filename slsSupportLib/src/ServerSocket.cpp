@@ -4,6 +4,7 @@
 #include "sls/ServerInterface.h"
 
 #include "sls/DataSocket.h"
+#include "sls/file_utils.h"
 #include "sls/logger.h"
 #include "sls/sls_detector_defs.h"
 #include "sls/sls_detector_exceptions.h"
@@ -22,7 +23,7 @@ namespace sls {
 #define DEFAULT_BACKLOG     5
 
 ServerSocket::ServerSocket(int port)
-    : DataSocket(socket(AF_INET, SOCK_STREAM, 0)), serverPort(port) {
+    : DataSocket(socketCloseOnExec(AF_INET, SOCK_STREAM, 0)), serverPort(port) {
 
     struct sockaddr_in serverAddr;
     serverAddr.sin_family = AF_INET;
@@ -47,11 +48,26 @@ ServerInterface ServerSocket::accept() {
     lastClient = thisClient; // update from previous connection
     struct sockaddr_in clientAddr;
     socklen_t addr_size = sizeof clientAddr;
+    // close-on-exec, so that the fd is not inherited by exec'd child
+    // processes (e.g. arping)
+#ifdef SOCK_CLOEXEC
+    int newSocket = ::accept4(getSocketId(), (struct sockaddr *)&clientAddr,
+                              &addr_size, SOCK_CLOEXEC);
+#else
     int newSocket =
         ::accept(getSocketId(), (struct sockaddr *)&clientAddr, &addr_size);
+#endif
     if (newSocket == -1) {
         throw SocketError("Server ERROR: socket accept failed\n");
     }
+#ifndef SOCK_CLOEXEC
+    try {
+        setCloseOnExec(newSocket);
+    } catch (...) {
+        ::close(newSocket);
+        throw;
+    }
+#endif
     char tc[INET_ADDRSTRLEN]{};
     inet_ntop(AF_INET, &(clientAddr.sin_addr), tc, INET_ADDRSTRLEN);
     thisClient = IpAddr{tc};

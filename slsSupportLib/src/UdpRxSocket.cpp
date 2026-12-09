@@ -30,15 +30,22 @@ UdpRxSocket::UdpRxSocket(uint16_t port, ssize_t packet_size,
                            std::string(hostname) + " [" +
                            std::string(strerror(errno)) + ']');
     }
-    sockfd_ = socket(res->ai_family, res->ai_socktype, res->ai_protocol);
+    // close-on-exec, so that the bound port is not inherited by exec'd child
+    // processes (e.g. arping)
+    sockfd_ =
+        socketCloseOnExec(res->ai_family, res->ai_socktype, res->ai_protocol);
     if (sockfd_ == -1) {
+        int err = errno;
+        freeaddrinfo(res);
         throw RuntimeError("Failed to create UDP RX socket [" +
-                           std::string(strerror(errno)) + ']');
+                           std::string(strerror(err)) + ']');
     }
     if (bind(sockfd_, res->ai_addr, res->ai_addrlen) == -1) {
+        int err = errno;
         close(sockfd_);
+        freeaddrinfo(res);
         throw RuntimeError("Failed to bind UDP RX socket [" +
-                           std::string(strerror(errno)) + ']');
+                           std::string(strerror(err)) + ']');
     }
     freeaddrinfo(res);
 

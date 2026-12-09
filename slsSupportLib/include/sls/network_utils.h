@@ -91,4 +91,8 @@ IpAddr InterfaceNameToIp(const std::string &ifn);
 void validatePortNumber(uint16_t port);
 void validatePortRange(uint16_t startPort, int numPorts);
 void setupSignalHandler(int signal, void (*handler)(int));
+
+/** socket() with close-on-exec set, so that the fd is not inherited by
+ * exec'd child processes (e.g. arping). Returns -1 on error (errno set). */
+int socketCloseOnExec(int domain, int type, int protocol);
 } // namespace sls

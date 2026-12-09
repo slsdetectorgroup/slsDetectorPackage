@@ -19,6 +19,11 @@ std::string CreateMasterBinaryFile(const std::filesystem::path &filePath,
                                    MasterAttributes *attr);
 
 #ifdef HDF5C
+/** Sets close-on-exec on the file's fd (sec2 driver), so that it is not
+ * inherited by exec'd child processes (e.g. arping). Logs a warning if it
+ * fails. */
+void SetCloseOnExec(const H5::H5File &fd);
+
 void LinkHDF5FileInMaster(std::string &masterFileName,
                           std::string &dataFilename,
                           std::vector<std::string> parameterNames,

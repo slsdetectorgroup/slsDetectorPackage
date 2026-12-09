@@ -5,15 +5,11 @@
 
 #include <cerrno>
 #include <chrono>
-#include <cstdlib>
-#include <dirent.h>
-#include <signal.h>
+#include <cstring>
+#include <fcntl.h>
+#include <sstream>
 #include <sys/wait.h>
-#include <thread>
 #include <unistd.h>
-#include <vector>
-
-namespace sls {
 
 // gettid added in glibc 2.30
 #if __GLIBC__ == 2 && __GLIBC_MINOR__ < 30
@@ -21,33 +17,23 @@ namespace sls {
 #define gettid() syscall(SYS_gettid)
 #endif
 
-// close all fds inherited from the receiver except stdin/out/err,
-// so the child does not keep the receiver's ports bound
-static void CloseInheritedFds() {
-    std::vector<int> fds;
-    if (DIR *dir = opendir("/proc/self/fd")) {
-        int dfd = dirfd(dir);
-        while (struct dirent *e = readdir(dir)) {
-            int fd = atoi(e->d_name);
-            // keeps stdin/stdout/stderr, skip directory's own fd
-            if (fd > STDERR_FILENO && fd != dfd)
-                fds.push_back(fd);
-        }
-        closedir(dir);
-    } else {
-        // fallback if /proc not available
-        for (long fd = STDERR_FILENO + 1; fd < sysconf(_SC_OPEN_MAX); ++fd)
-            fds.push_back(static_cast<int>(fd));
+namespace sls {
+
+namespace {
+std::string ToCommandString(const std::vector<std::string> &args) {
+    std::ostringstream os;
+    for (size_t i = 0; i != args.size(); ++i) {
+        os << (i == 0 ? "" : " ") << args[i];
     }
-    for (int fd : fds)
-        close(fd);
+    return os.str();
 }
+} // namespace
 
 Arping::Arping() {}
 
 Arping::~Arping() {
     if (IsRunning()) {
-        StopProcess();
+        Stop();
     }
 }
 
@@ -59,72 +45,67 @@ void Arping::SetInterfacesAndIps(const int index, const std::string &interface,
                            "set up for interface " +
                            std::to_string(index));
     }
-    // create commands to arping
-    std::ostringstream os;
-    os << "arping -c 1 -U -I " << interface << " " << ip;
-    std::string cmd = os.str();
-    commands[index] = cmd;
+    commands[index] = {"arping", "-c", "1", "-U", "-I", interface, ip};
 }
 
-pid_t Arping::GetProcessId() const { return childPid; }
+pid_t Arping::GetThreadId() const { return threadId; }
 
 bool Arping::IsRunning() const { return runningFlag; }
 
-void Arping::StartProcess() {
-    // The arping child process is reaped in StopProcess.
-
+void Arping::Start() {
     TestForErrors();
 
-    childPid = fork();
-
-    // child process
-    if (childPid == 0) {
-        CloseInheritedFds();
-        LOG(logINFOBLUE) << "Created [ Arping Process, Tid: " << gettid()
-                         << " ]";
-        ProcessExecution();
+    {
+        std::lock_guard<std::mutex> lock(mtx);
+        stopRequested = false;
     }
-
-    // parent process
-    else if (childPid > 0) {
-        runningFlag = true;
+    try {
+        arpingThread = std::thread(&Arping::ThreadExecution, this);
+    } catch (...) {
+        throw RuntimeError("Could not start arping thread");
     }
-
-    // error
-    else {
-        throw RuntimeError("Could not start arping Process");
-    }
+    runningFlag = true;
 }
 
-void Arping::StopProcess() {
-    LOG(logINFOBLUE) << "Exiting [ Arping Process ]";
-
-    if (kill(childPid, SIGTERM)) {
-        throw RuntimeError("Could not kill the arping Process");
+void Arping::Stop() {
+    {
+        std::lock_guard<std::mutex> lock(mtx);
+        stopRequested = true;
     }
-    // reap only the arping child to prevent a zombie
-    while (waitpid(childPid, nullptr, 0) == -1 && errno == EINTR) {
+    cv.notify_one();
+    // waits at most for one arping run to finish
+    if (arpingThread.joinable()) {
+        arpingThread.join();
     }
     runningFlag = false;
 }
 
-void Arping::ProcessExecution() {
-    while (true) {
-        std::string error = ExecuteCommands();
+void Arping::ThreadExecution() {
+    threadId = gettid();
+    LOG(logINFOBLUE) << "Created [ Arping Thread, Tid: " << threadId << " ]";
 
+    const auto interval = std::chrono::seconds(60);
+    std::unique_lock<std::mutex> lock(mtx);
+    while (!stopRequested) {
+        // dont hold the lock while arping
+        lock.unlock();
+        std::string error = ExecuteCommands();
         if (!error.empty()) {
             LOG(logERROR) << error;
         }
-        const auto interval = std::chrono::seconds(60);
-        std::this_thread::sleep_for(interval);
+        lock.lock();
+        cv.wait_for(lock, interval, [this] { return stopRequested; });
     }
+
+    LOG(logINFOBLUE) << "Exiting [ Arping Thread, Tid: " << threadId << " ]";
+    threadId = 0;
 }
 
 void Arping::TestForErrors() {
     // atleast one interface must be set up
     if (commands[0].empty()) {
         throw RuntimeError(
-            "Could not arping. Interface not set up in arping Process");
+            "Could not arping. Interface not set up in arping thread");
     }
     // test if arping commands throw an error
     std::string error = ExecuteCommands();
@@ -134,55 +115,110 @@ void Arping::TestForErrors() {
 }
 
 std::string Arping::ExecuteCommands() {
-    for (auto cmd : commands) {
-
+    for (const auto &args : commands) {
         // empty if 2nd interface not enabled
-        if (cmd.empty())
+        if (args.empty())
             continue;
+        std::string error = RunArping(args);
+        if (!error.empty())
+            return error;
+    }
+    return std::string();
+}
 
-        LOG(logDEBUG1) << "Executing Arping Command: " << cmd;
+std::string Arping::RunArping(const std::vector<std::string> &args) {
+    const std::string cmd = ToCommandString(args);
+    LOG(logDEBUG1) << "Executing Arping Command: " << cmd;
 
-        // execute command (stderr redirected to get arping error message)
-        FILE *sysFile = popen((cmd + " 2>&1").c_str(), "r");
-        if (sysFile == NULL) {
-            std::ostringstream os;
-            os << "Could not Arping (" << cmd << " ) : Popen fail ("
-               << strerror(errno) << ')';
-            return os.str();
-        }
+    // build argv before fork, the child must not allocate
+    std::vector<char *> argv;
+    for (const auto &arg : args) {
+        argv.push_back(const_cast<char *>(arg.c_str()));
+    }
+    argv.push_back(nullptr);
 
-        // copy output
-        char output[MAX_STR_LENGTH] = {0};
-        fgets(output, sizeof(output), sysFile);
-        output[sizeof(output) - 1] = '\0';
-
-        // check exit status of command
-        int status = pclose(sysFile);
-        if (status == -1) {
-            std::ostringstream os;
-            os << "Could not arping (" << cmd << ") : pclose fail ("
-               << strerror(errno) << ')';
-            return os.str();
-        } else if (status != 0) {
-            std::ostringstream os;
-            os << "Could not arping (" << cmd << ") : ";
-            if (WIFEXITED(status)) {
-                os << "exit code " << WEXITSTATUS(status);
-            } else {
-                os << "terminated abnormally";
-            }
-            std::string msg(output);
-            if (!msg.empty() && msg.back() == '\n')
-                msg.pop_back();
-            if (!msg.empty())
-                os << " [" << msg << ']';
-            return os.str();
-        } else {
-            LOG(logDEBUG) << output;
-        }
+    // pipe to get arping output (stdout and stderr)
+    int pipefd[2];
+    if (pipe2(pipefd, O_CLOEXEC) == -1) {
+        std::ostringstream os;
+        os << "Could not arping (" << cmd << ") : pipe fail ("
+           << strerror(errno) << ')';
+        return os.str();
     }
 
-    return std::string();
+    pid_t pid = fork();
+
+    // child process: only async-signal-safe calls until exec.
+    // All other fds of the receiver are close-on-exec.
+    if (pid == 0) {
+        // dup2 clears close-on-exec on stdout and stderr
+        dup2(pipefd[1], STDOUT_FILENO);
+        dup2(pipefd[1], STDERR_FILENO);
+        execvp(argv[0], argv.data());
+        // only reached if exec failed
+        const char msg[] = "Could not execute arping (not installed or not "
+                           "in PATH?)\n";
+        ssize_t ignored = write(STDERR_FILENO, msg, sizeof(msg) - 1);
+        (void)ignored;
+        _exit(127);
+    }
+
+    // parent process
+    close(pipefd[1]);
+    if (pid == -1) {
+        int err = errno;
+        close(pipefd[0]);
+        std::ostringstream os;
+        os << "Could not arping (" << cmd << ") : fork fail (" << strerror(err)
+           << ')';
+        return os.str();
+    }
+
+    // read output until child closes pipe
+    std::string output;
+    char buffer[MAX_STR_LENGTH];
+    while (true) {
+        ssize_t n = read(pipefd[0], buffer, sizeof(buffer));
+        if (n > 0) {
+            if (output.size() < MAX_STR_LENGTH)
+                output.append(buffer, n);
+        } else if (n == -1 && errno == EINTR) {
+            continue;
+        } else {
+            break;
+        }
+    }
+    close(pipefd[0]);
+
+    // reap child, check exit status
+    int status = 0;
+    pid_t ret = 0;
+    while ((ret = waitpid(pid, &status, 0)) == -1 && errno == EINTR) {
+    }
+    if (ret == -1) {
+        std::ostringstream os;
+        os << "Could not arping (" << cmd << ") : waitpid fail ("
+           << strerror(errno) << ')';
+        return os.str();
+    }
+
+    if (WIFEXITED(status) && WEXITSTATUS(status) == 0) {
+        LOG(logDEBUG) << output;
+        return std::string();
+    }
+
+    std::ostringstream os;
+    os << "Could not arping (" << cmd << ") : ";
+    if (WIFEXITED(status)) {
+        os << "exit code " << WEXITSTATUS(status);
+    } else {
+        os << "terminated abnormally";
+    }
+    // first line of output
+    std::string msg = output.substr(0, output.find('\n'));
+    if (!msg.empty())
+        os << " [" << msg << ']';
+    return os.str();
 }
 
 } // namespace sls

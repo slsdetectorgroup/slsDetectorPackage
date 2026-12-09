@@ -32,4 +32,8 @@ std::vector<int> getChannelsFromFile(const std::string &fname);
 
 std::string getAbsolutePathFromCurrentProcess(const std::string &fname);
 
+/** Sets FD_CLOEXEC on fd, so that it is not inherited by exec'd child
+ * processes. Throws RuntimeError on failure. */
+void setCloseOnExec(int fd);
+
 } // namespace sls

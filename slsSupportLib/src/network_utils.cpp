@@ -9,6 +9,8 @@
 #include <csignal>
 #include <cstdlib>
 #include <cstring>
+#include <errno.h>
+#include <fcntl.h>
 #include <ifaddrs.h>
 #include <iomanip>
 #include <limits>
@@ -184,12 +186,15 @@ MacAddr InterfaceNameToMac(const std::string &inf) {
     const int mac_len = sizeof(mac);
     memset(mac, 0, mac_len);
 
-    int sock = socket(PF_INET, SOCK_STREAM, 0);
+    int sock = socketCloseOnExec(PF_INET, SOCK_STREAM, 0);
     strncpy(ifr.ifr_name, inf.c_str(), sizeof(ifr.ifr_name) - 1);
     ifr.ifr_name[sizeof(ifr.ifr_name) - 1] = '\0';
 
     if (-1 == ioctl(sock, SIOCGIFHWADDR, &ifr)) {
         perror("ioctl(SIOCGIFHWADDR) ");
+        if (sock != -1) {
+            close(sock);
+        }
         return MacAddr{};
     }
     for (int j = 0, k = 0; j < 6; j++) {
@@ -199,7 +204,7 @@ MacAddr InterfaceNameToMac(const std::string &inf) {
     }
     mac[mac_len - 1] = '\0';
 
-    if (sock != 1) {
+    if (sock != -1) {
         close(sock);
     }
     return MacAddr(mac);
@@ -229,4 +234,23 @@ void setupSignalHandler(int signal, void (*handler)(int)) {
                            std::string(strsignal(signal)));
     }
 }
+
+int socketCloseOnExec(int domain, int type, int protocol) {
+#ifdef SOCK_CLOEXEC
+    return socket(domain, type | SOCK_CLOEXEC, protocol);
+#else
+    int fd = socket(domain, type, protocol);
+    if (fd != -1) {
+        int flags = fcntl(fd, F_GETFD);
+        if (flags == -1 || fcntl(fd, F_SETFD, flags | FD_CLOEXEC) == -1) {
+            int err = errno;
+            close(fd);
+            errno = err;
+            return -1;
+        }
+    }
+    return fd;
+#endif
+}
+
 } // namespace sls

@@ -47,11 +47,11 @@ void BinaryDataFile::CreateFile() {
     fileName = p.string();
 
     if (!overWriteEnable) {
-        if (nullptr == (fd = fopen(fileName.c_str(), "wx"))) {
+        if (nullptr == (fd = fopen(fileName.c_str(), "wxe"))) {
             fd = nullptr;
             throw RuntimeError("Could not create/overwrite file " + fileName);
         }
-    } else if (nullptr == (fd = fopen(fileName.c_str(), "w"))) {
+    } else if (nullptr == (fd = fopen(fileName.c_str(), "we"))) {
         fd = nullptr;
         throw RuntimeError("Could not create file " + fileName);
     }

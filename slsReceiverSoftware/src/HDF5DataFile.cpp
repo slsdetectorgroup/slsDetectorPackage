@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-other
 // Copyright (C) 2021 Contributors to the SLS Detector Package
 #include "HDF5DataFile.h"
+#include "MasterFileUtility.h"
 #include "receiver_defs.h"
 
 #include <iomanip>
@@ -162,6 +163,7 @@ void HDF5DataFile::CreateFile() {
         else
             fd = new H5::H5File(fileName.c_str(), H5F_ACC_TRUNC,
                                 H5::FileCreatPropList::DEFAULT, fapl);
+        masterFileUtility::SetCloseOnExec(*fd);
 
         // attributes - version
         double dValue = HDF5_WRITER_VERSION;

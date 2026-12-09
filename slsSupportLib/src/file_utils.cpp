@@ -6,7 +6,9 @@
 #include "sls/logger.h"
 #include "sls/sls_detector_exceptions.h"
 
+#include <cstring>
 #include <errno.h>
+#include <fcntl.h>
 #include <ios>
 #include <iostream>
 #include <libgen.h> // dirname
@@ -196,6 +198,15 @@ std::string getAbsolutePathFromCurrentProcess(const std::string &fname) {
     // get dir path and attach file name
     std::string absPath = (std::string(dirname(path)) + '/' + fname);
     return absPath;
+}
+
+void setCloseOnExec(int fd) {
+    int flags = fcntl(fd, F_GETFD);
+    if (flags == -1 || fcntl(fd, F_SETFD, flags | FD_CLOEXEC) == -1) {
+        throw RuntimeError("Could not set close-on-exec on fd " +
+                           std::to_string(fd) + " [" +
+                           std::string(strerror(errno)) + ']');
+    }
 }
 
 } // namespace sls

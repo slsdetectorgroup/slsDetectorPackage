@@ -2,6 +2,7 @@
 // Copyright (C) 2021 Contributors to the SLS Detector Package
 #include "MasterFileUtility.h"
 #include "sls/container_utils.h"
+#include "sls/file_utils.h"
 
 #include <iomanip>
 
@@ -21,9 +22,10 @@ std::string CreateMasterBinaryFile(const std::filesystem::path &filePath,
 
     std::string fileName = p.string();
 
-    std::string mode = "w";
+    // 'e': close-on-exec, not inherited by exec'd child processes (arping)
+    std::string mode = "we";
     if (!overWriteEnable)
-        mode = "wx";
+        mode = "wxe";
     FILE *fd = fopen(fileName.c_str(), mode.c_str());
     if (!fd) {
         throw RuntimeError("Could not create/overwrite binary master file " +
@@ -47,6 +49,25 @@ std::string CreateMasterBinaryFile(const std::filesystem::path &filePath,
 }
 
 #ifdef HDF5C
+void SetCloseOnExec(const H5::H5File &fd) {
+    H5::FileAccPropList fapl = fd.getAccessPlist();
+    if (fapl.getDriver() != H5FD_SEC2) {
+        return;
+    }
+    void *handle = nullptr;
+    fd.getVFDHandle(&handle); // throws H5::Exception
+    if (handle == nullptr) {
+        LOG(logWARNING) << "Could not get file descriptor of HDF5 file "
+                        << fd.getFileName() << " to set close-on-exec";
+        return;
+    }
+    try {
+        sls::setCloseOnExec(*static_cast<int *>(handle));
+    } catch (const RuntimeError &e) {
+        LOG(logWARNING) << e.what() << " (" << fd.getFileName() << ')';
+    }
+}
+
 void LinkHDF5FileInMaster(std::string &masterFileName,
                           std::string &dataFilename,
                           std::vector<std::string> parameterNames,
@@ -64,10 +85,12 @@ void LinkHDF5FileInMaster(std::string &masterFileName,
         // open master file
         H5::H5File masterfd(masterFileName.c_str(), H5F_ACC_RDWR,
                             H5::FileCreatPropList::DEFAULT, flist);
+        SetCloseOnExec(masterfd);
 
         // open data file
         fd = make_unique<H5::H5File>(dataFilename.c_str(), H5F_ACC_RDONLY,
                                      H5::FileCreatPropList::DEFAULT, flist);
+        SetCloseOnExec(*fd);
 
         for (size_t iRoi = 0; iRoi != multiRoiSize; ++iRoi) {
 
@@ -139,6 +162,7 @@ std::string CreateMasterHDF5File(const std::filesystem::path &filePath,
         }
         fd = make_unique<H5::H5File>(fileName.c_str(), createFlags,
                                      H5::FileCreatPropList::DEFAULT, flist);
+        SetCloseOnExec(*fd);
 
         // Create a group in the file
         H5::Group group1(fd->createGroup("entry"));
@@ -223,6 +247,7 @@ std::string CreateVirtualHDF5File(
         else
             fd = make_unique<H5::H5File>(fileName.c_str(), H5F_ACC_TRUNC,
                                          H5::FileCreatPropList::DEFAULT, fapl);
+        SetCloseOnExec(*fd);
 
         for (size_t iRoi = 0; iRoi != multiRoi.size(); ++iRoi) {
 

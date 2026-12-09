@@ -10,8 +10,6 @@ Acquisition Parameters
 
 This page describes how to start and stop an acquisition, and the parameters that define *how many* images are taken and *when*. 
 
-The first sections apply to all detectors. Additional parameters and differences for each detector are listed in :ref:`Detector Specific Acquisition Parameters`.
-
 .. note ::
 
   For detector specific limits (minimum exposure time, dead time, maximum frame rate etc.), refer to the `detector documentation <https://www.psi.ch/en/detectors/documentation>`__.
@@ -28,31 +26,32 @@ Acquisition Control
 
    * - Command
      - Description
-   * - **sls_detector_acquire**
+   * - `sls_detector_acquire <commandline.html#term-acquire>`_
      - Runs one complete acquisition and returns only when it is done. It also handles the receiver, if one is configured.
 
        See :ref:`acquire vs start`.
-   * - **start**
-     - Starts the detector only and returns immediately. The detector status changes to *running* or *waiting* and goes back to *idle* by itself at the end of the acquisition. Therefore, **stop** is not needed unless to abort early.
+   * - `start <commandline.html#term-start>`_ 
+     - Starts the detector only and returns immediately. The detector status changes to *running* or *waiting* and goes back to *idle* by itself at the end of the acquisition. Therefore, `stop <commandline.html#term-stop>`_ is not needed unless to abort early.
+       
        See :ref:`acquire vs start`.
-   * - **stop**
+   * - `stop <commandline.html#term-stop>`_ 
      - Aborts the detector acquisition. When an acquisition is finished or aborted, the status changes to *idle* or *stopped*.
 
-       To stop **sls_detector_acquire**, run **stop** in another terminal, or type q and press Enter in the same terminal.
-   * - **status**
+       To stop `sls_detector_acquire <commandline.html#term-acquire>`_, run `stop <commandline.html#term-stop>`_ in another terminal, or type q and press Enter in the same terminal.
+   * - `status <commandline.html#term-status-running-error-transmitting-finished-waiting-idle>`_ 
      - Gets the detector status: *idle*, *running*, *waiting* (for a trigger), *transmitting*, *stopped* or *error*.
-   * - **trigger**
+   * - `trigger <commandline.html#term-trigger>`_ 
      - Sends a software trigger, used instead of a hardware trigger in trigger timing mode. [Eiger][Jungfrau][Moench][Mythen3]
-   * - **blockingtrigger**
-     - Same as **trigger**, but blocks until the frames for this trigger have been sent out. [Eiger][Jungfrau][Moench]
-   * - **rx_start**
-     - Starts the receiver listener and starts a new file index (if file writing enabled). Only needed with **start**, since **sls_detector_acquire** does it automatically.
-   * - **rx_stop**
-     - Stops the receiver listener. Only needed with **start**, since **sls_detector_acquire** does it automatically. Returns only after the receiver has processed all the frames sent out by the detector.
-   * - **rx_status**
+   * - `blockingtrigger <commandline.html#term-blockingtrigger>`_ 
+     - Same as `trigger <commandline.html#term-trigger>`_, but blocks until the frames for this trigger have been sent out. [Eiger][Jungfrau][Moench]
+   * - `rx_start <commandline.html#term-rx_start>`_ 
+     - Starts the receiver listener and starts a new file index (if file writing enabled). Only needed with `start <commandline.html#term-start>`_, since `sls_detector_acquire <commandline.html#term-acquire>`_ does it automatically.
+   * - `rx_stop <commandline.html#term-rx_stop>`_ 
+     - Stops the receiver listener. Only needed with `start <commandline.html#term-start>`_, since `sls_detector_acquire <commandline.html#term-acquire>`_ does it automatically. Returns only after the receiver has processed all the frames sent out by the detector.
+   * - `rx_status <commandline.html#term-rx_status-running-idle-transmitting>`_ 
      - Gets the receiver listener status: *idle*, *running* or *transmitting*.
-   * - **clearbusy**
-     - If **sls_detector_acquire** was aborted (for example with Ctrl+C), clears the *acquiring* flag in shared memory, so that the next acquisition can be started.
+   * - `clearbusy <commandline.html#term-clearbusy>`_ 
+     - If `sls_detector_acquire <commandline.html#term-acquire>`_ was aborted (for example with Ctrl+C), clears the *acquiring* flag in shared memory, so that the next acquisition can be started.
 
 
 .. _acquire vs start:
@@ -66,8 +65,8 @@ sls_detector_acquire vs start
    :widths: 20 40 40
 
    * - **Command**
-     - **sls_detector_acquire**
-     - **start**
+     - `sls_detector_acquire <commandline.html#term-acquire>`_
+     - `start <commandline.html#term-start>`_
    * - **What it does**
      - Runs the whole acquisition, including the receiver listener.
      - Starts the detector acquisition only.
@@ -91,28 +90,33 @@ sls_detector_acquire vs start
 
 
 
-Steps for **sls_detector_acquire**
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sls_detector_acquire 
+^^^^^^^^^^^^^^^^^^^^^
 
-  #. Sets the *acquiring* flag in shared memory. This prevernts another **sls_detector_acquire** to the same detector (for eg. from another terminal or process).
+The steps involved in `sls_detector_acquire <commandline.html#term-acquire>`_ are:
+
+  #. Sets the *acquiring* flag in shared memory. This prevernts another `sls_detector_acquire <commandline.html#term-acquire>`_ to the same detector (for eg. from another terminal or process).
   #. Starts the receiver listener. (if receiver configured).
   #. Starts the detector acquisition.
   #. Waits until the detector has finished (blocking). Progress is printed meanwhile.
   #. Stops the receiver listener (if receiver configured).
-  #. Increments the file index in the receiver (only if file writing is enabled), so that the next acquisition does not overwrite the files.
+  #. Increments the file index in the receiver (if receiver configured and file writing enabled), so that the next acquisition does not overwrite the files.
   #. Resets the *acquiring* flag.
 
-.. note about **sls_detector_acquire**::
+.. admonition:: Note on sls_detector_acquire
+   :class: note
   
-    If the acquisition is aborted (for example with Ctrl+C), the *acquiring* flag is not reset. The next **sls_detector_acquire** will fail with an error. Use **clearbusy** to reset the flag.
+    **To abort**: type 'q' and press Enter. This will stop detector acquisition, after which the receiver will finish on its own. Alternatively, `stop <commandline.html#term-stop>`_ command can be run in another terminal to abort the acquisition.
+    
+    **If aborted using Ctrl + C**: Use `clearbusy <commandline.html#term-clearbusy>`_ commandto reset the *acquiring* flag. Otherwise, the next `sls_detector_acquire <commandline.html#term-acquire>`_ will fail with an error. 
 
-    During the acquisition, any commands to the control server of the detector (where most commands go to) are blocked until the acquisition has finished. Only a few commands go to the stop server of the detector for this reason, for example **stop**, **status**, **temp_fpga** and **reg**.
+    **Blocking commands**: During `sls_detector_acquire <commandline.html#term-acquire>`_, commands to the detector's control server (which handles most commands) are blocked until the acquisition finishes. However, some commands, such as `stop <commandline.html#term-stop>`_, `status <commandline.html#term-status-running-error-transmitting-finished-waiting-idle>`_, `temp_fpga <commandline.html#term-temp_fpga-n_value>`_ and `reg <commandline.html#term-reg-address-32-bit-value-optional-validate>`_, go to the stop server, which exists so they can be executed even during an acquisition.
 
 
-Steps for **start**
-^^^^^^^^^^^^^^^^^^^^
+start 
+^^^^^^
 
-With **start**, these steps have to be done manually:
+With `start <commandline.html#term-start>`_, these steps have to be done manually:
 
 .. code-block:: bash
 
@@ -139,19 +143,19 @@ Acquisition Settings
 
    * - Command
      - Description
-   * - **timing**
+   * - `timing <commandline.html#term-timing-auto-trigger-gating-burst_trigger-trigger_gating>`_ 
      - Timing mode. Decides what starts the acquisition, each frame or series of frames, and what defines the exposure.
      
-       See :ref:`Timing Modes` and use **timinglist** to get the timing modes available for the connected detector.
-   * - **frames**
-     - Number of frames per acquisition. In a mode with external triggers, it is the number of frames *per trigger*. Cannot be set for a single module.
-   * - **triggers**
-     - Number of triggers per acquisition. Only used in modes with external triggers (or software triggers). In auto timing, it is ignored. Cannot be set for a single module.
-   * - **exptime**
+       See :ref:`Timing Modes` and use `timinglist <commandline.html#term-timinglist>`_ to get the timing modes available for the connected detector.
+   * - `triggers <commandline.html#term-triggers-n_triggers>`_
+     - Number of triggers per acquisition. Basically, triggers a frame series.Only used in modes with external triggers (or software triggers). In *auto* timing mode, it is ignored. Cannot be set for a single module.
+   * - `frames <commandline.html#term-frames-n_frames>`_
+     - Number of frames per acquisition. In a mode with external triggers, it is the number of frames per trigger. Cannot be set for a single module.
+   * - `exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_
      - Exposure time of each frame. Ignored in gating modes, where the external gate signal defines the exposure.
-   * - **period**
-     - Time from the start of one frame to the start of the next, within one series of frames. It includes the exposure time and the dead time of the detector.
-   * - **delay**
+   * - `period <commandline.html#term-period-duration-optional-unit-ns-us-ms-s>`_
+     - Time from the start of one frame to the start of the next, within one series of frames. It includes the exposure time and the dead time of the detector. The wait to reach this period is ignored if there is only one frame.
+   * - `delay <commandline.html#term-delay-duration-optional-unit-ns-us-ms-s>`_
      - Delay after the trigger before the first frame starts. Only used with external triggers. [Jungfrau][Moench][Mythen3][Gotthard2]
 
 All time commands accept an optional unit (ns, us, ms, s).
@@ -166,15 +170,33 @@ The total number of images in one acquisition is::
 
     #images = #frames x #triggers
 
-except for some detector specific modes, for example Gotthard2 bursts and Jungfrau additional storage cells (see :ref:`Detector Specific Acquisition Parameters`).
+.. note ::
 
-During an acquisition, **framesl**, **triggersl**, **delayl** and **periodl** give the number of frames and triggers left, and the delay and period left. [Jungfrau][Moench][Mythen3][Gotthard2]
+  Some detectors are also affected by extra parameters such as `bursts <commandline.html#term-bursts-n_bursts>`_  for Gotthard2 and `extrastoragecells <commandline.html#term-extrastoragecells-0-15>`_ for Jungfrau (see :ref:`Detector Specific Acquisition Parameters`).
+
+During an acquisition, `framesl <commandline.html#term-framesl>`_, `triggersl <commandline.html#term-triggersl>`_, `delayl <commandline.html#term-delayl>`_ and `periodl <commandline.html#term-periodl>`_ gives what is left of the number of frames, triggers, delay and period. [Jungfrau][Moench][Mythen3][Gotthard2]
 
 
-Exposure Time, Period and Dead Time
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Example
+^^^^^^^^
 
-Every detector needs some time between the end of one exposure and the start of the next one (readout, reset etc.). This is the dead time. So, the period must be at least::
+.. code-block:: bash
+
+  sls_detector_put timing trigger
+  sls_detector_put delay 10ms
+  sls_detector_put frames 5
+  sls_detector_put triggers 3
+  sls_detector_put exptime 2us
+  sls_detector_put period 2ms
+  sls_detector_acquire
+
+Here, after `sls_detector_acquire <commandline.html#term-acquire>`_ command is received, the detector sleeps for 10ms delay before waiting for the first trigger. Each trigger starts a series of 5 frames, each with 2 us exposure and 2 ms period between the frames. After each series, it waits for the next trigger. After the 3rd series (15 images), the acquisition ends and the detector returns to idle.
+
+
+Actual Period
+^^^^^^^^^^^^^^^^
+
+Every detector usually needs some time between the end of one exposure and the start of the next one (for readout, reset etc.). This is the dead time. So, the period must be at least::
 
     period >= exptime + dead time
 
@@ -182,15 +204,15 @@ The dead time depends on the detector, the firmware version and some settings (f
 
 .. note ::
 
-    For most detectors, the software does not check this limit. If the period is set shorter than possible, the exposure time has priority and the frames are taken at the fastest possible rate, which means the real period is longer than the period set. The real period can be checked from the timestamp in the image header or from the resulting frame rate.
+    The software does not check this limit. If the period is set shorter than possible, the exposure time has priority and the frames are taken at the fastest possible rate, which means the actual period is longer than the period that is set. The actual period can be checked from the timestamp in the image header or from the resulting frame rate.
 
 
 .. _Timing Modes:
 
 Timing Modes
-------------
+^^^^^^^^^^^^^
 
-The timing mode is set with the **timing** command. Not every detector supports every mode.
+The timing mode is set with the `timing <commandline.html#term-timing-auto-trigger-gating-burst_trigger-trigger_gating>`_ command. Not every detector supports every mode.
 
 .. list-table::
    :header-rows: 1
@@ -236,13 +258,13 @@ The timing mode is set with the **timing** command. Not every detector supports 
     sls_detector_put timing trigger
 
 
-auto
-^^^^
+**1. auto**
 
-The detector runs on its internal clock. The acquisition starts with **sls_detector_acquire** (or **start**) and takes **frames** frames, each with **exptime** exposure time and one every **period**. The detector returns to idle at the end of the acquisition.
 
-* Parameters used: **frames**, **exptime**, **period**
-* Parameters ignored: **triggers**, **delay**
+The detector runs on its internal clock. The acquisition starts with `sls_detector_acquire <commandline.html#term-acquire>`_ (or `start <commandline.html#term-start>`_) and takes the given number of frames, each with the given exposure time and given period if possible. During this time, it is in 'running' state. After acquisition, it returns to idle. There is no external trigger or gate signal involved.
+
+* Parameters used: `frames <commandline.html#term-frames-n_frames>`_, `exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_, `period <commandline.html#term-period-duration-optional-unit-ns-us-ms-s>`_
+* Parameters ignored: `triggers <commandline.html#term-triggers-n_triggers>`_, `delay <commandline.html#term-delay-duration-optional-unit-ns-us-ms-s>`_
 
 .. code-block:: bash
 
@@ -253,21 +275,21 @@ The detector runs on its internal clock. The acquisition starts with **sls_detec
     sls_detector_acquire
 
 
-trigger
-^^^^^^^
+**2. trigger**
 
-After the acquisition is started, the detector waits for an external trigger (status: *waiting*). The external trigger only starts a series of frames. It does **not** define the exposure time or the period: these still come from **exptime** and **period**.
+
+After the acquisition is started, the detector waits for an external trigger (status: *waiting*). The external trigger only starts a series of frames. It does *not* define the exposure time or the period: these still come from `exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_ and `period <commandline.html#term-period-duration-optional-unit-ns-us-ms-s>`_.
 
 For every trigger:
 
-#. The trigger starts the **delay** counter.
-#. When the delay is over, the first of **frames** frames starts, with **exptime** exposure time.
-#. The next frame starts one **period** later, and so on until **frames** frames have been taken.
+#. The trigger waits for a delay.
+#. When the delay is over, the first series of frames start, with given exposure time.
+#. The next frame starts after the given period, decrementing the number of frames left. This continuesuntil all the given frames have been taken.
 #. The detector goes back to waiting for the next trigger, and the number of triggers left goes down by one.
 
-The acquisition ends after **triggers** triggers, with **frames** x **triggers** images in total.
+The acquisition ends after the required triggers, each with the given frameshave been taken and the detector returns to idle.
 
-* Parameters used: **frames** (per trigger), **triggers**, **exptime**, **period** (only if frames > 1), **delay**
+* Parameters used: `frames <commandline.html#term-frames-n_frames>`_ (per trigger), `triggers <commandline.html#term-triggers-n_triggers>`_, `exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_, `period <commandline.html#term-period-duration-optional-unit-ns-us-ms-s>`_ (only if frames > 1), `delay <commandline.html#term-delay-duration-optional-unit-ns-us-ms-s>`_
 
 .. tip ::
 
@@ -285,29 +307,28 @@ The acquisition ends after **triggers** triggers, with **frames** x **triggers**
         sls_detector_put delay 0
         sls_detector_acquire
 
-Example with a burst of frames per trigger: with frames 5, triggers 3, exptime 2us and period 2ms, the detector waits for the first trigger after the acquisition is started. Each trigger starts a series of 5 frames, each with 2 us exposure and 2 ms period. After each series, it waits for the next trigger. After the 3rd series (15 images), the acquisition ends and the detector returns to idle.
 
 .. note ::
 
-    * A trigger that comes while the detector is still busy with the previous series is ignored. So, the time between triggers must be longer than **delay** + **frames** x **period** (or **delay** + **exptime** + dead time for one frame per trigger). If the trigger rate is even slightly too high, every second trigger is lost.
+    * A trigger that comes while the detector is still busy with the previous series is ignored. So, the time between triggers must be longer than `delay <commandline.html#term-delay-duration-optional-unit-ns-us-ms-s>`_ + `frames <commandline.html#term-frames-n_frames>`_ x `period <commandline.html#term-period-duration-optional-unit-ns-us-ms-s>`_ (`exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_ + dead time for one frame per trigger). If the trigger rate is even slightly too high, every second trigger is lost.
     * delay 0 does not mean that the exposure starts exactly at the trigger edge. There is a small fixed latency, since the trigger is synchronized to the internal clock of the detector.
-    * Instead of a hardware trigger, a software trigger can be sent with the **trigger** command (see :ref:`Acquisition Commands`).
+    * Instead of a hardware trigger, a software trigger can be sent with the `trigger <commandline.html#term-trigger>`_ command (see :ref:`Acquisition Commands`).
 
 
-gating
-^^^^^^
-
-[Eiger][Mythen3] The exposure is defined by an external gate signal: the detector counts while the gate is active. **exptime** is not used.
+**3. gating**
 
 
-burst_trigger
-^^^^^^^^^^^^^
-
-[Eiger] One external trigger starts the whole acquisition. The frames are then taken with the internal **exptime** and **period**, as in auto mode.
+[Eiger][Mythen3] The exposure is defined by an external gate signal: the detector counts while the gate is active. `exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_ is not used.
 
 
-trigger_gating
-^^^^^^^^^^^^^^
+**4. burst_trigger**
+
+
+[Eiger] One external trigger starts the whole acquisition of a series of frames. The frames are then taken with the internal `exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_ and `period <commandline.html#term-period-duration-optional-unit-ns-us-ms-s>`_.
+
+
+**5. trigger_gating**
+
 
 [Mythen3] An external trigger starts each frame and an external gate signal defines the exposure.
 
@@ -322,13 +343,13 @@ Eiger
 
 **Timing modes:** auto, trigger, gating, burst_trigger
 
-The detector only uses the total number of images, **frames** x **triggers**. The difference between frames and triggers does not matter to the detector itself.
+The detector only uses the total number of images, `frames <commandline.html#term-frames-n_frames>`_ x `triggers <commandline.html#term-triggers-n_triggers>`_. The difference between frames and triggers does not matter to the detector itself.
 
-* **trigger**: each trigger starts one image with **exptime** exposure time. Typically, frames is set to 1 and **triggers** to the number of images.
-* **burst_trigger**: one trigger starts all **frames** x **triggers** images, which are then taken with the internal **exptime** and **period**.
-* **gating**: each image starts and stops with the external signal. **exptime** is ignored.
-* **delay** is not available.
-* A software **trigger** fails with an error if the detector is not yet ready for the next trigger.
+* *trigger*: each trigger starts one image with `exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_ exposure time. Typically, frames is set to 1 and `triggers <commandline.html#term-triggers-n_triggers>`_ to the number of images.
+* *burst_trigger*: one trigger starts all `frames <commandline.html#term-frames-n_frames>`_ x `triggers <commandline.html#term-triggers-n_triggers>`_ images, which are then taken with the internal `exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_ and `period <commandline.html#term-period-duration-optional-unit-ns-us-ms-s>`_.
+* *gating*: each image starts and stops with the external signal. `exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_ is ignored.
+* `delay <commandline.html#term-delay-duration-optional-unit-ns-us-ms-s>`_ is not available.
+* A software `trigger <commandline.html#term-trigger>`_ fails with an error if the detector is not yet ready for the next trigger.
 
 **Additional parameters:**
 
@@ -338,13 +359,13 @@ The detector only uses the total number of images, **frames** x **triggers**. Th
 
    * - Command
      - Description
-   * - **subexptime**
-     - Exposure time of a sub frame in 32 bit mode (**dr** 32). Each frame is then made of several sub frames, which are summed up. **exptime** is still the total exposure time of the frame.
-   * - **subdeadtime**
-     - Dead time between sub frames in 32 bit mode. Sub frame period = **subexptime** + **subdeadtime**.
-   * - **measuredperiod**
+   * - `subexptime <commandline.html#term-subexptime-duration-optional-unit-ns-us-ms-s>`_
+     - Exposure time of a sub frame in 32 bit mode (`dr <commandline.html#term-dr-value>`_ 32). Each frame is then made of several sub frames, which are summed up. `exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_ is still the total exposure time of the frame.
+   * - `subdeadtime <commandline.html#term-subdeadtime-duration-optional-unit-ns-us-ms-s>`_
+     - Dead time between sub frames in 32 bit mode. Sub frame period = `subexptime <commandline.html#term-subexptime-duration-optional-unit-ns-us-ms-s>`_ + `subdeadtime <commandline.html#term-subdeadtime-duration-optional-unit-ns-us-ms-s>`_.
+   * - `measuredperiod <commandline.html#term-measuredperiod-optional-unit-ns-us-ms-s>`_
      - Measured period between the last two frames (needs at least 2 frames).
-   * - **measuredsubperiod**
+   * - `measuredsubperiod <commandline.html#term-measuredsubperiod-optional-unit-ns-us-ms-s>`_
      - Measured period between the last two sub frames.
 
 
@@ -353,10 +374,10 @@ Jungfrau and Moench
 
 **Timing modes:** auto, trigger
 
-* The trigger mode works exactly as described in :ref:`Timing Modes` (trigger): the trigger only starts a series of **frames** frames after **delay**. It is not a gated mode.
+* The trigger mode works exactly as described in :ref:`Timing Modes` (trigger): the trigger only starts a series of `frames <commandline.html#term-frames-n_frames>`_ frames after `delay <commandline.html#term-delay-duration-optional-unit-ns-us-ms-s>`_. It is not a gated mode.
 * The dead time is the same in auto and trigger mode.
 * In auto mode, there is no software limit on the period. If it is shorter than exptime + dead time, the exposure time has priority and the real period is longer.
-* In trigger mode, if the trigger rate is higher than 1 / (**delay** + **exptime** + dead time) for one frame per trigger, every second trigger is lost.
+* In trigger mode, if the trigger rate is higher than 1 / (`delay <commandline.html#term-delay-duration-optional-unit-ns-us-ms-s>`_ + `exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_ + dead time) for one frame per trigger, every second trigger is lost.
 
 **Additional parameters (Jungfrau only):**
 
@@ -366,15 +387,15 @@ Jungfrau and Moench
 
    * - Command
      - Description
-   * - **extrastoragecells**
+   * - `extrastoragecells <commandline.html#term-extrastoragecells-0-15>`_
      - Number of additional storage cells (0-15, default 0). Only for chip v1.0, advanced users. With n additional storage cells, every frame (or trigger) takes a burst of n + 1 images, one in each storage cell, which are read out afterwards. So::
 
            #images = #frames x #triggers x (#extrastoragecells + 1)
 
        The dead time in this burst mode is different from normal mode.
-   * - **storagecell_start**
+   * - `storagecell_start <commandline.html#term-storagecell_start-0-max>`_
      - Storage cell that stores the first image of the series. Advanced.
-   * - **storagecell_delay**
+   * - `storagecell_delay <commandline.html#term-storagecell_delay-duration-0-1638375-ns-optional-unit-ns-us-ms-s>`_
      - Additional delay between 2 consecutive exposures in burst mode (storage cells). Only for chip v1.0. Advanced.
 
 
@@ -405,7 +426,7 @@ Mythen3 has 3 counters, each with its own gate signal. The timing mode decides w
      - external gate
 
 * In a multi-module system, only the master module can run in auto mode. The other modules are set to trigger mode and are triggered by the master.
-* In parallel readout mode (**parallel** 1), if **exptime** is too short, the acquisition ends with status *error* and takes fewer frames than expected.
+* In parallel readout mode (`parallel <commandline.html#term-parallel-0-1>`_ 1), if `exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_ is too short, the acquisition ends with status *error* and takes fewer frames than expected.
 
 **Additional parameters:**
 
@@ -415,13 +436,13 @@ Mythen3 has 3 counters, each with its own gate signal. The timing mode decides w
 
    * - Command
      - Description
-   * - **exptime1**, **exptime2**, **exptime3**
-     - Exposure time of each gate, with internal gating (auto and trigger). **exptime** sets all 3 at once.
-   * - **gatedelay**, **gatedelay1**, **gatedelay2**, **gatedelay3**
+   * - `exptime1 <commandline.html#term-exptime1-n_value>`_, `exptime2 <commandline.html#term-exptime2-n_value>`_, `exptime3 <commandline.html#term-exptime3-n_value>`_
+     - Exposure time of each gate, with internal gating (auto and trigger). `exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_ sets all 3 at once.
+   * - `gatedelay <commandline.html#term-gatedelay-duration-optional-unit-ns-us-ms-s>`_, `gatedelay1 <commandline.html#term-gatedelay1-duration-optional-unit-ns-us-ms-s>`_, `gatedelay2 <commandline.html#term-gatedelay2-duration-optional-unit-ns-us-ms-s>`_, `gatedelay3 <commandline.html#term-gatedelay3-duration-optional-unit-ns-us-ms-s>`_
      - Delay of all or each gate, with internal gating (auto and trigger).
-   * - **gates**
-     - Number of external gate signals per frame, with external gating (gating and trigger_gating). **exptime** is then ignored.
-   * - **extsig**
+   * - `gates <commandline.html#term-gates-n_gates>`_
+     - Number of external gate signals per frame, with external gating (gating and trigger_gating). `exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_ is then ignored.
+   * - `extsig <commandline.html#term-extsig-n_signal-signal_type>`_
      - Configures the external signals (trigger edge, polarity inversion).
 
 
@@ -430,7 +451,7 @@ Gotthard2
 
 **Timing modes:** auto, trigger
 
-Gotthard2 also has a burst mode, set with the **burstmode** command: *burst_internal* (default), *burst_external*, *cw_internal* or *cw_external*. *cw* is continuous mode. The burst mode changes how **frames**, **triggers** and **period** are used (internal and external variants behave the same here):
+Gotthard2 also has a burst mode, set with the `burstmode <commandline.html#term-burstmode-burst_internal-or-0-burst_external-or-1-cw_internal-or-2-cw_external-or-3>`_ command: *burst_internal* (default), *burst_external*, *cw_internal* or *cw_external*. *cw* is continuous mode. The burst mode changes how `frames <commandline.html#term-frames-n_frames>`_, `triggers <commandline.html#term-triggers-n_triggers>`_ and `period <commandline.html#term-period-duration-optional-unit-ns-us-ms-s>`_ are used (internal and external variants behave the same here):
 
 .. list-table::
    :header-rows: 1
@@ -441,19 +462,19 @@ Gotthard2 also has a burst mode, set with the **burstmode** command: *burst_inte
      - #images
    * - burst
      - auto
-     - **bursts** bursts, one every **burstperiod**. Each burst has **frames** frames, one every **period**.
+     - `bursts <commandline.html#term-bursts-n_bursts>`_ bursts, one every `burstperiod <commandline.html#term-burstperiod-duration-optional-unit-ns-us-ms-s>`_. Each burst has `frames <commandline.html#term-frames-n_frames>`_ frames, one every `period <commandline.html#term-period-duration-optional-unit-ns-us-ms-s>`_.
      - frames x bursts
    * - burst
      - trigger
-     - Each trigger starts one burst of **frames** frames.
+     - Each trigger starts one burst of `frames <commandline.html#term-frames-n_frames>`_ frames.
      - frames x triggers
    * - continuous
      - auto
-     - Same as auto mode above: **frames** frames, one every **period**.
+     - Same as auto mode above: `frames <commandline.html#term-frames-n_frames>`_ frames, one every `period <commandline.html#term-period-duration-optional-unit-ns-us-ms-s>`_.
      - frames
    * - continuous
      - trigger
-     - Each trigger takes one frame. **frames** and **period** are ignored.
+     - Each trigger takes one frame. `frames <commandline.html#term-frames-n_frames>`_ and `period <commandline.html#term-period-duration-optional-unit-ns-us-ms-s>`_ are ignored.
      - triggers
 
 **Additional parameters:**
@@ -464,13 +485,13 @@ Gotthard2 also has a burst mode, set with the **burstmode** command: *burst_inte
 
    * - Command
      - Description
-   * - **burstmode**
+   * - `burstmode <commandline.html#term-burstmode-burst_internal-or-0-burst_external-or-1-cw_internal-or-2-cw_external-or-3>`_
      - *burst_internal* (default), *burst_external*, *cw_internal* or *cw_external* (see table above).
-   * - **bursts**
+   * - `bursts <commandline.html#term-bursts-n_bursts>`_
      - Number of bursts per acquisition. Only in burst mode with auto timing. The maximum number of frames per burst is 2720.
-   * - **burstperiod**
+   * - `burstperiod <commandline.html#term-burstperiod-duration-optional-unit-ns-us-ms-s>`_
      - Period between 2 bursts. Only in burst mode with auto timing.
-   * - **burstsl**
+   * - `burstsl <commandline.html#term-burstsl>`_
      - Number of bursts left during an acquisition. Only in burst mode with auto timing.
-   * - **timingsource**
+   * - `timingsource <commandline.html#term-timingsource-internal-external>`_
      - Internal (crystal) or external (system) timing source.

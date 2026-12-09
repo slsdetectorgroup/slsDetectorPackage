@@ -3,6 +3,11 @@
 Acquisition Parameters
 ======================
 
+.. contents::
+   :local:
+   :depth: 2
+   :backlinks: top
+
 This page describes how to start and stop an acquisition, and the parameters that define *how many* images are taken and *when*. 
 
 The first sections apply to all detectors. Additional parameters and differences for each detector are listed in :ref:`Detector Specific Acquisition Parameters`.
@@ -24,19 +29,26 @@ Acquisition Commands
    * - Command
      - Description
    * - **sls_detector_acquire**
-     - Runs one complete acquisition and returns only when it is done (blocking). It also handles the receiver, if one is configured. See :ref:`acquire vs start`.
+     - Runs one complete acquisition and returns only when it is done. It also handles the receiver, if one is configured.
+
+       See :ref:`acquire vs start`.
    * - **start**
-     - Starts the detector only and returns immediately (non blocking). The detector status changes to *running* or *waiting* and goes back to *idle* by itself at the end of the acquisition.
+     - Starts the detector only and returns immediately. The detector status changes to *running* or *waiting* and goes back to *idle* by itself at the end of the acquisition. Therefore, **stop** is not needed unless to abort early.
+       See :ref:`acquire vs start`.
    * - **stop**
-     - Aborts the detector acquisition. The status changes to *idle* or *stopped*. It can be used while **sls_detector_acquire** is running in another terminal.
+     - Aborts the detector acquisition. When an acquisition is finished or aborted, the status changes to *idle* or *stopped*.
+
+       To stop **sls_detector_acquire**, run **stop** in another terminal, or type q and press Enter in the same terminal.
    * - **status**
      - Gets the detector status: *idle*, *running*, *waiting* (for a trigger), *transmitting*, *stopped* or *error*.
    * - **trigger**
      - Sends a software trigger, used instead of a hardware trigger in trigger timing mode. [Eiger][Jungfrau][Moench][Mythen3]
    * - **blockingtrigger**
      - Same as **trigger**, but blocks until the frames for this trigger have been sent out. [Eiger][Jungfrau][Moench]
-   * - **rx_start**, **rx_stop**
-     - Starts or stops the receiver listener. Only needed with **start**, since **sls_detector_acquire** does it automatically.
+   * - **rx_start**
+     - Starts the receiver listener and starts a new file index (if file writing enabled). Only needed with **start**, since **sls_detector_acquire** does it automatically.
+   * - **rx_stop**
+     - Stops the receiver listener. Only needed with **start**, since **sls_detector_acquire** does it automatically. Returns only after the receiver has processed all the frames sent out by the detector.
    * - **rx_status**
      - Gets the receiver listener status: *idle*, *running* or *transmitting*.
    * - **clearbusy**
@@ -46,17 +58,59 @@ Acquisition Commands
 .. _acquire vs start:
 
 sls_detector_acquire vs start
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+-------------------------------
 
-**start** only starts the detector. **sls_detector_acquire** runs the whole acquisition, including the receiver:
+.. list-table::
+   :header-rows: 1
+   :class: centered-header
+   :widths: 20 40 40
 
-#. Sets the *acquiring* flag, so that the same client cannot start a second acquisition at the same time.
-#. Starts the receiver listener (if a receiver is configured).
-#. Starts the detector.
-#. Waits until the detector has finished (blocking). Progress is printed meanwhile.
-#. Stops the receiver listener (if a receiver is configured).
-#. Increments the file index in the receiver (only if file writing is enabled), so that the next acquisition does not overwrite the files.
-#. Resets the *acquiring* flag.
+   * - **Command**
+     - **sls_detector_acquire**
+     - **start**
+   * - **What it does**
+     - Runs the whole acquisition, including the receiver listener.
+     - Starts the detector acquisition only.
+   * - **When it returns**
+     - Blocking:
+
+       When the acquisition is finished 
+       
+     - Non-blocking:
+     
+       Immediately 
+   * - **When to use**
+     - For normal measurements.
+     - | When detector must be started without blocking.
+     
+       Examples:
+
+       - scripts that do other work during the acquisition.
+       - multiple acquisitions in a single file.
+
+
+
+
+Steps for **sls_detector_acquire**
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  #. Sets the *acquiring* flag in shared memory. This prevernts another **sls_detector_acquire** to the same detector (for eg. from another terminal or process).
+  #. Starts the receiver listener. (if receiver configured).
+  #. Starts the detector acquisition.
+  #. Waits until the detector has finished (blocking). Progress is printed meanwhile.
+  #. Stops the receiver listener (if receiver configured).
+  #. Increments the file index in the receiver (only if file writing is enabled), so that the next acquisition does not overwrite the files.
+  #. Resets the *acquiring* flag.
+
+.. note about **sls_detector_acquire**::
+  
+    If the acquisition is aborted (for example with Ctrl+C), the *acquiring* flag is not reset. The next **sls_detector_acquire** will fail with an error. Use **clearbusy** to reset the flag.
+
+    During the acquisition, any commands to the control server of the detector (where most commands go to) are blocked until the acquisition has finished. Only a few commands go to the stop server of the detector for this reason, for example **stop**, **status**, **temp_fpga** and **reg**.
+
+
+Steps for **start**
+^^^^^^^^^^^^^^^^^^^^
 
 With **start**, these steps have to be done manually:
 
@@ -65,15 +119,15 @@ With **start**, these steps have to be done manually:
     # equivalent of sls_detector_acquire, with a receiver
     sls_detector_put rx_start
     sls_detector_put start
-    # poll until status is idle (or stopped)
+    # poll until status is idle (or stopped). 
+    # `stop` is not needed for a normal acquisition (not aborted early)
     sls_detector_get status
     sls_detector_put rx_stop
     # only if file writing is enabled
     sls_detector_put findex <next index>
 
-.. tip ::
 
-    Use **sls_detector_acquire** for normal measurements. Use **start** when the detector must be started without blocking, for example from a script that does other work during the acquisition, or for tests without a receiver.
+
 
 
 Common Acquisition Parameters

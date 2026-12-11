@@ -27,6 +27,7 @@ slsDetectorPackage
     quick_start_guide
     softwarearchitecture
     configcommands
+    acquisitionparameters
     dataformat
     multidet
    

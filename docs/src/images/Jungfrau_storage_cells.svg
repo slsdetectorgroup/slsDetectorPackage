@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 370" width="1040" height="370" font-family="Lato, Helvetica, Arial, sans-serif" font-size="13" fill="#333">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="6" height="6" fill="#eeeeee"/>
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#bbb" stroke-width="2"/>
+    </pattern>
+  </defs>
+
+  <!-- row labels -->
+  <text x="10" y="70" font-weight="bold">Trigger</text>
+  <text x="10" y="86" font-size="11" fill="#666">(hardware or software)</text>
+  <text x="10" y="178" font-weight="bold">Exposure</text>
+  <text x="10" y="194" font-size="11" fill="#666">(storage cells)</text>
+  <text x="10" y="285" font-weight="bold">Readout</text>
+
+  <!-- trigger signal -->
+  <path d="M150,80 H200 V50 H206 V80 H1020" fill="none" stroke="#333" stroke-width="2"/>
+  <text x="203" y="42" text-anchor="middle" font-size="12">trigger</text>
+  <line x1="203" y1="80" x2="203" y2="190" stroke="#999" stroke-dasharray="3,3"/>
+
+  <!-- delay -->
+  <line x1="205" y1="112" x2="248" y2="112" stroke="#555" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="226" y="105" text-anchor="middle">delay</text>
+
+  <!-- period (burst start to burst start) -->
+  <line x1="250" y1="135" x2="650" y2="135" stroke="#555" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="450" y="128" text-anchor="middle">period</text>
+  <line x1="250" y1="135" x2="250" y2="155" stroke="#999" stroke-dasharray="3,3"/>
+  <line x1="650" y1="135" x2="650" y2="155" stroke="#999" stroke-dasharray="3,3"/>
+
+  <!-- exposure baseline -->
+  <line x1="150" y1="190" x2="1020" y2="190" stroke="#333" stroke-width="2"/>
+
+  <!-- burst 1 (frame 1): 4 exposures, one per storage cell -->
+  <g fill="#5b9bd5" stroke="#2e6da4">
+    <rect x="250" y="155" width="36" height="35"/>
+    <rect x="310" y="155" width="36" height="35"/>
+    <rect x="370" y="155" width="36" height="35"/>
+    <rect x="430" y="155" width="36" height="35"/>
+  </g>
+  <!-- burst 2 (frame 2) -->
+  <g fill="#5b9bd5" stroke="#2e6da4">
+    <rect x="650" y="155" width="36" height="35"/>
+    <rect x="710" y="155" width="36" height="35"/>
+    <rect x="770" y="155" width="36" height="35"/>
+    <rect x="830" y="155" width="36" height="35"/>
+  </g>
+  <g font-size="11" fill="#fff" text-anchor="middle">
+    <text x="268" y="177">1</text><text x="328" y="177">2</text><text x="388" y="177">3</text><text x="448" y="177">4</text>
+    <text x="668" y="177">5</text><text x="728" y="177">6</text><text x="788" y="177">7</text><text x="848" y="177">8</text>
+  </g>
+
+  <!-- burst 1: storage cell brace -->
+  <path d="M250,198 v6 H466 v-6" fill="none" stroke="#555"/>
+  <text x="358" y="220" text-anchor="middle" font-size="12">1 + extrastoragecells = 4 images,</text>
+  <text x="358" y="235" text-anchor="middle" font-size="12">one per storage cell</text>
+
+  <!-- burst 2: exptime and storagecell_delay -->
+  <line x1="650" y1="205" x2="686" y2="205" stroke="#555" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="668" y="222" text-anchor="middle">exptime</text>
+  <line x1="688" y1="205" x2="708" y2="205" stroke="#555" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="712" y="240" text-anchor="start" font-size="12">storagecell_delay (additional)</text>
+  <line x1="698" y1="208" x2="706" y2="230" stroke="#999"/>
+
+  <!-- readout row -->
+  <line x1="150" y1="290" x2="1020" y2="290" stroke="#333" stroke-width="2"/>
+  <rect x="470" y="268" width="140" height="22" fill="url(#hatch)" stroke="#999"/>
+  <text x="540" y="284" text-anchor="middle" font-size="12">read out images 1-4</text>
+  <rect x="870" y="268" width="140" height="22" fill="url(#hatch)" stroke="#999"/>
+  <text x="940" y="284" text-anchor="middle" font-size="12">read out images 5-8</text>
+
+  <!-- frames brace and total -->
+  <path d="M250,310 v8 H866 v-8" fill="none" stroke="#555"/>
+  <text x="558" y="338" text-anchor="middle"><tspan font-weight="bold">frames = 2</tspan> (bursts per trigger), triggers = 1, extrastoragecells = 3</text>
+  <text x="558" y="358" text-anchor="middle">#images = frames × triggers × (extrastoragecells + 1) = 2 × 1 × 4 = 8</text>
+</svg>

@@ -58,7 +58,7 @@ These commands control the acquisition, such as starting and stopping the detect
    * - `trigger <commandline.html#term-trigger>`_ 
      - | Sends a software trigger, used instead of a hardware trigger in trigger timing mode. [Eiger][Jungfrau][Moench][Mythen3]
 
-       The trigger is sent over the network, so its latency is variable and not deterministic. Use a hardware trigger when precise timing is required. With synchronization enabled, all modules start together from the master; otherwise each module is triggered independently. 
+       The trigger is sent over the network, so its latency is variable and not deterministic. Use a hardware trigger when precise timing is required. With synchronization enabled, all modules start together from the master; otherwise each module is triggered independently (see :ref:`Master Slaves Synchronization`).
    * - `blockingtrigger <commandline.html#term-blockingtrigger>`_ 
      - Same as `trigger <commandline.html#term-trigger>`_, but blocks until the frames for this trigger have been sent out. [Eiger][Jungfrau][Moench]
    * - `rx_start <commandline.html#term-rx_start>`_ 
@@ -366,6 +366,8 @@ The detector runs on its internal clock. The acquisition starts with `sls_detect
     sls_detector_put period 1ms
     sls_detector_acquire
 
+For systems with several modules, see :ref:`Master Slaves Synchronization`.
+
 
 2.4.2 trigger
 ~~~~~~~~~~~~~
@@ -405,6 +407,7 @@ The acquisition ends after the required triggers, each with the given frameshave
     * A trigger that comes while the detector is still busy with the previous series is ignored. So, the time between triggers must be longer than `delay <commandline.html#term-delay-duration-optional-unit-ns-us-ms-s>`_ + `frames <commandline.html#term-frames-n_frames>`_ x `period <commandline.html#term-period-duration-optional-unit-ns-us-ms-s>`_ (`exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_ + dead time for one frame per trigger). If the trigger rate is even slightly too high, every second trigger is lost.
     * delay 0 does not mean that the exposure starts exactly at the trigger edge. There is a small fixed latency, since the trigger is synchronized to the internal clock of the detector. Moreover, for charge integrating systems, a few microseconds for the reset, precharge and CDS phases are required.
     * Instead of a hardware trigger, a software trigger can be sent with the `trigger <commandline.html#term-trigger>`_ command (see :ref:`Acquisition Commands`).
+    * For systems with several modules, see :ref:`Master Slaves Synchronization`.
 
 
 2.4.3 gating
@@ -440,12 +443,70 @@ The acquisition ends after the required triggers, each with the given frameshave
 * Parameters ignored: `exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_
 
 
+.. _Master Slaves Synchronization:
+
+2.5 Master, Slaves and Synchronization
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+In a detector with several modules, one module can be the master and the others its slaves. How the modules are synchronized depends on the timing mode and the detector:
+
+* *trigger* mode: typically, the external trigger is connected to the master and all the slaves, so that they start together via hardware. For Mythen3, the slaves instead get their trigger from the trigger output signal of the master.
+* *auto* mode: Jungfrau and Moench can also be synchronized in auto mode, with the `sync <commandline.html#term-sync-0-1>`_ command (see :ref:`Jungfrau and Moench synchronization<Jungfrau Moench Synchronization>`).
+* Eiger: the modules are synchronized by the hardware. The master waits for all the slaves to finish before it returns.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 78
+
+   * - Command
+     - Description
+   * - `master <commandline.html#term-master-0-1>`_
+     - Sets one module as master and all the others as slaves, or gets if a module is the master. For Mythen3, it can only be read.
+   * - `sync <commandline.html#term-sync-0-1>`_
+     - [Jungfrau][Moench] Enables or disables synchronization between the modules.
+
+Both can only be changed when the detector is idle.
+
+For some detectors, the order in which the master and the slaves receive a command matters. The client takes care of this:
+
+* `start <commandline.html#term-start>`_ and software `trigger <commandline.html#term-trigger>`_: slaves first, then the master. The slaves are then already waiting when the master starts.
+* `stop <commandline.html#term-stop>`_: master first, then the slaves.
+
+Otherwise, the command is sent to all modules in parallel. This depends on the detector:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Detector
+     - Set master
+     - sync command
+     - Master/slave order used
+   * - Jungfrau, Moench
+     - yes
+     - yes
+     - only if sync is 1
+   * - Gotthard2
+     - yes, but normally not needed (detected from the module type)
+     - no
+     - always
+   * - Mythen3
+     - no, get only (detected by the hardware)
+     - no
+     - always
+   * - Eiger
+     - yes
+     - no
+     - no (synchronized by hardware)
+
+A detector with a single module does not need any of this.
+
+
 .. _Detector Specific Acquisition Parameters:
 
-2.5 Detector Specific Acquisition Settings
+2.6 Detector Specific Acquisition Settings
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-2.5.1 Eiger
+2.6.1 Eiger
 ~~~~~~~~~~~
 
 **Timing modes:** auto, trigger, gating, burst_trigger
@@ -476,7 +537,7 @@ The detector only uses the total number of images, `frames <commandline.html#ter
      - Measured period between the last two sub frames.
 
 
-2.5.2 Jungfrau and Moench
+2.6.2 Jungfrau and Moench
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
 **Timing modes:** auto, trigger
@@ -485,6 +546,31 @@ The detector only uses the total number of images, `frames <commandline.html#ter
 * The dead time is the same in auto and trigger mode.
 * In auto mode, there is no software limit on the period. If it is shorter than exptime + dead time, the exposure time has priority and the real period is longer.
 * In trigger mode, if the trigger rate is higher than 1 / (`delay <commandline.html#term-delay-duration-optional-unit-ns-us-ms-s>`_ + `exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_ + dead time) for one frame per trigger, every second trigger is lost.
+
+.. _Jungfrau Moench Synchronization:
+
+.. rubric:: Synchronization
+
+In auto mode, there is no external trigger to start the modules together. The `sync <commandline.html#term-sync-0-1>`_ command synchronizes them in this case:
+
+* sync 0: each module starts when it receives the start command over the network, so the modules do not start at exactly the same time.
+* sync 1: the slaves wait for the master, and all modules start together.
+
+In trigger mode, the external trigger is typically connected to the master and all the slaves, which then start together via hardware.
+
+Synchronization with sync 1 requires:
+
+* one module set as `master <commandline.html#term-master-0-1>`_. Otherwise, the acquisition fails to start with the error *No master module found*.
+* flatband cabling between the master and the slaves, with a termination board.
+
+.. code-block:: bash
+
+    # module 0 is the master, all the others become slaves
+    sls_detector_put 0:master 1
+    # then enable synchronization
+    sls_detector_put sync 1
+
+If the slaves cannot be stopped in sync mode, see :ref:`Cannot stop slaves<Jungfrau Troubleshooting Sync Slaves Cannot Stop>`.
 
 **Additional parameters (Jungfrau only):**
 
@@ -521,7 +607,7 @@ The detector only uses the total number of images, `frames <commandline.html#ter
 
   Since the delays have offsets and the setup of burst mode operation is complex, it is strongly recommended to always inspect the 'exposure out' signal, along with the 'trigger' signal, on an oscilloscope.
 
-2.5.3 Mythen3
+2.6.3 Mythen3
 ~~~~~~~~~~~~~
 
 **Timing modes:** auto, trigger, gating, trigger_gating
@@ -547,7 +633,7 @@ Mythen3 has 3 counters, each with its own gate signal. The timing mode decides w
      - external trigger
      - external gate
 
-* In a multi-module system, only the master module can run in auto mode. The other modules are set to trigger mode and are triggered by the master.
+* In a multi-module system, only the master module can run in auto mode. The other modules are set to trigger mode and are triggered by the master (see :ref:`Master Slaves Synchronization`).
 * In parallel readout mode (`parallel <commandline.html#term-parallel-0-1>`_ 1), if `exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_ is too short, the acquisition ends with status *error* and takes fewer frames than expected.
 
 **Additional parameters:**
@@ -568,7 +654,7 @@ Mythen3 has 3 counters, each with its own gate signal. The timing mode decides w
      - Configures the external signals (trigger edge, polarity inversion).
 
 
-2.5.4 Gotthard2
+2.6.4 Gotthard2
 ~~~~~~~~~~~~~~~
 
 **Timing modes:** auto, trigger

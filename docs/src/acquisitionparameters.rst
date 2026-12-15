@@ -451,8 +451,8 @@ The acquisition ends after the required triggers, each with the given frameshave
 In a detector with several modules, one module can be the master and the others its slaves. How the modules are synchronized depends on the timing mode and the detector:
 
 * *trigger* mode: typically, the external trigger is connected to the master and all the slaves, so that they start together via hardware. For Mythen3, the slaves instead get their trigger from the trigger output signal of the master.
-* *auto* mode: Jungfrau and Moench can also be synchronized in auto mode, with the `sync <commandline.html#term-sync-0-1>`_ command (see :ref:`Jungfrau and Moench synchronization<Jungfrau Moench Synchronization>`).
-* Eiger: the modules are synchronized by the hardware. The master waits for all the slaves to finish before it returns.
+* *auto* mode: Jungfrau and Moench can also be synchronized in auto mode, with the `sync <commandline.html#term-sync-0-1>`_ command (see :ref:`Jungfrau and Moench synchronization<Jungfrau Moench Synchronization>`). For Mythen3, this happens automatically, without a sync command: only the master runs in auto mode, and the slaves are triggered by its trigger output signal.
+* Eiger: the master and slaves are synchronized by the hardware via the flatband cabling, without a sync command. The master waits for all the slaves to finish before it returns.
 
 .. list-table::
    :header-rows: 1
@@ -461,7 +461,7 @@ In a detector with several modules, one module can be the master and the others 
    * - Command
      - Description
    * - `master <commandline.html#term-master-0-1>`_
-     - Sets one module as master and all the others as slaves, or gets if a module is the master. For Mythen3, it can only be read.
+     - Sets one module as master and all the others as slaves, or gets if a module is the master. For Eiger, it applies to half modules. For Mythen3, it can only be read.
    * - `sync <commandline.html#term-sync-0-1>`_
      - [Jungfrau][Moench] Enables or disables synchronization between the modules.
 
@@ -480,13 +480,13 @@ Otherwise, the command is sent to all modules in parallel. This depends on the d
    * - Detector
      - Set master
      - sync command
-     - Master/slave order used
+     - Client sends start/trigger/stop in master/slave order
    * - Jungfrau, Moench
      - yes
      - yes
-     - only if sync is 1
+     - only if sync is 1 (otherwise in parallel)
    * - Gotthard2
-     - yes, but normally not needed (detected from the module type)
+     - yes (25um modules: detected at startup; 50um modules: all start as master, so it must be set)
      - no
      - always
    * - Mythen3
@@ -494,9 +494,9 @@ Otherwise, the command is sent to all modules in parallel. This depends on the d
      - no
      - always
    * - Eiger
-     - yes
+     - yes, but normally not needed (set by the hardware)
      - no
-     - no (synchronized by hardware)
+     - no, in parallel (hardware synchronizes the modules)
 
 A detector with a single module does not need any of this.
 
@@ -556,7 +556,7 @@ In auto mode, there is no external trigger to start the modules together. The `s
 * sync 0: each module starts when it receives the start command over the network, so the modules do not start at exactly the same time.
 * sync 1: the slaves wait for the master, and all modules start together.
 
-In trigger mode, the external trigger is typically connected to the master and all the slaves, which then start together via hardware.
+In trigger mode, the external trigger is typically connected to the master and all the slaves, which then start together via hardware. In this case, it does not matter if sync is 0 or 1.
 
 Synchronization with sync 1 requires:
 

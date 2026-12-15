@@ -391,8 +391,10 @@ Instructions available at
     - https://slsdetectorgroup.github.io/slsDetectorPackage/10.1.0/consuming.html
 - **Software Architecture:**
     - https://slsdetectorgroup.github.io/slsDetectorPackage/10.1.0/softwarearchitecture.html
-- **Set up commands in config file:**
+- **Setup Parameters:**
     - https://slsdetectorgroup.github.io/slsDetectorPackage/10.1.0/configcommands.html
+- **Acquisition Parameters:**
+    - https://slsdetectorgroup.github.io/slsDetectorPackage/10.1.0/acquisitionparameters.html
 - **Image Size and Output Characteristics:**
     - https://slsdetectorgroup.github.io/slsDetectorPackage/10.1.0/dataformat.html
 - **API Examples:**

@@ -35,9 +35,14 @@ This page describes how to start and stop an acquisition, and the parameters tha
        
        See :ref:`acquire vs start`.
    * - `stop <commandline.html#term-stop>`_ 
-     - Aborts the detector acquisition. When an acquisition is finished or aborted, the status changes to *idle* or *stopped*.
+     - Stops the detector acquisition. When an acquisition is finished or aborted, the status of the detector changes to *idle* or *stopped*.
 
-       To stop `sls_detector_acquire <commandline.html#term-acquire>`_, run `stop <commandline.html#term-stop>`_ in another terminal, or type q and press Enter in the same terminal.
+       If a receiver is configured with `sls_detector_acquire <commandline.html#term-acquire>`_, stopping the detector triggers the receiver to stop next, completing the acquisition.
+
+       To stop `sls_detector_acquire <commandline.html#term-acquire>`_:
+
+       - run `stop <commandline.html#term-stop>`_ in another terminal, or
+       - type 'q' and press Enter in the same terminal. 
    * - `status <commandline.html#term-status-running-error-transmitting-finished-waiting-idle>`_ 
      - Gets the detector status: *idle*, *running*, *waiting* (for a trigger), *transmitting*, *stopped* or *error*.
    * - `trigger <commandline.html#term-trigger>`_ 
@@ -110,7 +115,16 @@ The steps involved in `sls_detector_acquire <commandline.html#term-acquire>`_ ar
     
     **If aborted using Ctrl + C**: Use `clearbusy <commandline.html#term-clearbusy>`_ commandto reset the *acquiring* flag. Otherwise, the next `sls_detector_acquire <commandline.html#term-acquire>`_ will fail with an error. 
 
-    **Blocking commands**: During `sls_detector_acquire <commandline.html#term-acquire>`_, commands to the detector's control server (which handles most commands) are blocked until the acquisition finishes. However, some commands, such as `stop <commandline.html#term-stop>`_, `status <commandline.html#term-status-running-error-transmitting-finished-waiting-idle>`_, `temp_fpga <commandline.html#term-temp_fpga-n_value>`_ and `reg <commandline.html#term-reg-address-32-bit-value-optional-validate>`_, go to the stop server, which exists so they can be executed even during an acquisition.
+    **Blocking commands**: During `sls_detector_acquire <commandline.html#term-acquire>`_, commands to the detector's control server (which handles most commands) are blocked until the acquisition finishes. However, some commands, such as the following, go to the stop server, which exists so they can be executed even during an acquisition.
+
+    - `stop <commandline.html#term-stop>`_
+    - `status <commandline.html#term-status-running-error-transmitting-finished-waiting-idle>`_
+    - `temp_fpga <commandline.html#term-temp_fpga-n_value>`_
+    - `reg <commandline.html#term-reg-address-32-bit-value-optional-validate>`_
+    - `framesl <commandline.html#term-framesl>`_
+    - `triggersl <commandline.html#term-triggersl>`_
+    - `delayl <commandline.html#term-delayl>`_
+    - `periodl <commandline.html#term-periodl>`_
 
 
 1.1.2 start
@@ -183,6 +197,8 @@ After `sls_detector_acquire <commandline.html#term-acquire>`_, the detector wait
      - Time from the start of one frame to the start of the next, within one series of frames. It includes the exposure time and the dead time of the detector. The wait to reach this period is ignored if there is only one frame.
    * - `delay <commandline.html#term-delay-duration-optional-unit-ns-us-ms-s>`_
      - Delay after the trigger before the first frame starts. Only used with external triggers. [Jungfrau][Moench][Mythen3][Gotthard2]
+   * - `gates <commandline.html#term-gates-n_gates>`_
+     - Number of external gates per acquisition. Only used in gating modes. [Mythen3]
 
 All time commands accept an optional unit (ns, us, ms, s).
 
@@ -303,7 +319,7 @@ The acquisition ends after the required triggers, each with the given frameshave
 
 .. tip ::
 
-    This allows a burst of images for each trigger, but the most common use is simpler: one image per trigger.
+    This allows a burst of images for each trigger, but the most common use is simpler: one image per trigger or a series of images for a single trigger.
 
     .. code-block:: bash
 

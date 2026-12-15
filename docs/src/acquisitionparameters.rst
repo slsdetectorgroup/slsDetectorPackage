@@ -20,6 +20,8 @@ This page describes how to start and stop an acquisition, and the parameters tha
 1. Acquisition Control
 ----------------------
 
+These commands control the acquisition, such as starting and stopping the detector and receiver.
+
 .. list-table::
    :header-rows: 1
    :widths: 22 78
@@ -27,25 +29,25 @@ This page describes how to start and stop an acquisition, and the parameters tha
    * - Command
      - Description
    * - `sls_detector_acquire <commandline.html#term-acquire>`_
-     - Runs one complete acquisition and returns only when it is done. It also handles the receiver, if one is configured. Progress is printed.
+     - | Runs one complete acquisition and returns only when it is done. It also handles the receiver, if one is configured. Progress is printed.
 
-       See :ref:`how to stop *sls_detector_acquire* <stop acquire>`.
+       | See :ref:`how to stop *sls_detector_acquire* <stop acquire>`.
 
        See :ref:`acquire vs start`.
    * - sls_detector_acquire_zmq
-     - Same as `sls_detector_acquire <commandline.html#term-acquire>`_, but the client also opens zmq sockets to `zmqip <commandline.html#term-zmqip-x.x.x.x>`_ and `zmqport <commandline.html#term-zmqport-port>`_ and returns only when the end of acquisition has also arrived on these zmq streams. The data to the client zmq sockets is discarded.
+     - | Same as `sls_detector_acquire <commandline.html#term-acquire>`_, but the client also opens zmq sockets to `zmqip <commandline.html#term-zmqip-x.x.x.x>`_ and `zmqport <commandline.html#term-zmqport-port>`_ and returns only when the end of acquisition has also arrived on these zmq streams. The data to the client zmq sockets is discarded.
 
-       Mainly used for Moench, where a processor sits between the receiver and the client: it picks up the zmq stream from the receiver, processes it (and can write the files instead of the receiver) and streams it on to the client. This way, the acquisition only finishes when the processor is also done.
+       | Mainly used for Moench, where a processor sits between the receiver and the client: it picks up the zmq stream from the receiver, processes it (and can write the files instead of the receiver) and streams it on to the client. This way, the acquisition only finishes when the processor is also done.
 
        Only waits for the zmq streams if a receiver is configured. No progress is printed and 'q' does not abort; use `stop <commandline.html#term-stop>`_ instead.
    * - `start <commandline.html#term-start>`_
-     - Starts the detector only and returns immediately. The detector status changes to *running* or *waiting* and goes back to *idle* by itself at the end of the acquisition. Therefore, `stop <commandline.html#term-stop>`_ is not needed unless to abort early.
+     - | Starts the detector only and returns immediately. The detector status changes to *running* or *waiting* and goes back to *idle* by itself at the end of the acquisition. Therefore, `stop <commandline.html#term-stop>`_ is not needed unless to abort early.
        
        See :ref:`acquire vs start`.
    * - `stop <commandline.html#term-stop>`_ 
-     - Stops the detector acquisition. When an acquisition is finished or aborted, the status of the detector changes to *idle* or *stopped*.
+     - | Stops the detector acquisition. When an acquisition is finished or aborted, the status of the detector changes to *idle* or *stopped*.
 
-       If a receiver is configured with `sls_detector_acquire <commandline.html#term-acquire>`_, stopping the detector triggers the receiver to stop next, completing the acquisition.
+       | If a receiver is configured with `sls_detector_acquire <commandline.html#term-acquire>`_, stopping the detector triggers the receiver to stop next, completing the acquisition.
 
        See :ref:`how to stop *sls_detector_acquire* <stop acquire>`.
    * - `status <commandline.html#term-status-running-error-transmitting-finished-waiting-idle>`_ 
@@ -66,8 +68,8 @@ This page describes how to start and stop an acquisition, and the parameters tha
 
 .. _acquire vs start:
 
-1.1 sls_detector_acquire vs start
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1.1 Commands: sls_detector_acquire vs start
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .. list-table::
    :header-rows: 1
@@ -100,8 +102,12 @@ This page describes how to start and stop an acquisition, and the parameters tha
 
 
 
-1.1.1 sls_detector_acquire
-~~~~~~~~~~~~~~~~~~~~~~~~~~
+1.1.1 Command: sls_detector_acquire
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. note ::
+
+  The executable `sls_detector_acquire <commandline.html#term-acquire>`_ (also called with ``sls_detector_put acquire``) is a blocking command. It returns only when the detector acquisition is done and the receiver, if configured, has finished processing the frames from the detector.
 
 The steps involved in `sls_detector_acquire <commandline.html#term-acquire>`_ are:
 
@@ -142,8 +148,8 @@ During `sls_detector_acquire <commandline.html#term-acquire>`_, commands to the 
 - `periodl <commandline.html#term-periodl>`_
 
 
-1.1.2 start
-~~~~~~~~~~~
+1.1.2 Command: sls_detector_put start
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 `start <commandline.html#term-start>`_ is a non-blocking command: it returns as soon as the detector has started. If starting fails, the error is shown, but the command does not tell when the acquisition is done. For that, poll `status <commandline.html#term-status-running-error-transmitting-finished-waiting-idle>`_ until it is *idle* (or *stopped*).
 
@@ -167,6 +173,8 @@ Unlike the `sls_detector_acquire <commandline.html#term-acquire>`_ command, thes
 
 2. Acquisition Settings
 -----------------------
+
+These parameters define how many images are taken and when. They include the number of frames and triggers, exposure time, period, delay and timing mode. Set them before starting an acquisition.
 
 2.1 Typical Parameters
 ^^^^^^^^^^^^^^^^^^^^^^

@@ -53,7 +53,9 @@ These commands control the acquisition, such as starting and stopping the detect
    * - `status <commandline.html#term-status-running-error-transmitting-finished-waiting-idle>`_ 
      - Gets the detector status: *idle*, *running*, *waiting* (for a trigger), *transmitting*, *stopped* or *error*.
    * - `trigger <commandline.html#term-trigger>`_ 
-     - Sends a software trigger, used instead of a hardware trigger in trigger timing mode. [Eiger][Jungfrau][Moench][Mythen3]
+     - | Sends a software trigger, used instead of a hardware trigger in trigger timing mode. [Eiger][Jungfrau][Moench][Mythen3]
+     
+      The trigger is sent over the network, so its latency is variable and not deterministic. Use a hardware trigger when precise timing is required. With synchronization enabled, all modules start together from the master; otherwise each module is triggered independently. 
    * - `blockingtrigger <commandline.html#term-blockingtrigger>`_ 
      - Same as `trigger <commandline.html#term-trigger>`_, but blocks until the frames for this trigger have been sent out. [Eiger][Jungfrau][Moench]
    * - `rx_start <commandline.html#term-rx_start>`_ 
@@ -111,13 +113,13 @@ These commands control the acquisition, such as starting and stopping the detect
 
 The steps involved in `sls_detector_acquire <commandline.html#term-acquire>`_ are:
 
-  #. Sets the *acquiring* flag in shared memory. This prevernts another `sls_detector_acquire <commandline.html#term-acquire>`_ to the same detector (for eg. from another terminal or process).
-  #. Starts the receiver listener. (if receiver configured).
-  #. Starts the detector acquisition.
-  #. Waits until the detector has finished (blocking). Progress is printed meanwhile.
-  #. Stops the receiver listener (if receiver configured).
-  #. Increments the file index in the receiver (if receiver configured and file writing enabled), so that the next acquisition does not overwrite the files.
-  #. Resets the *acquiring* flag.
+  #. Sets the *acquiring* flag in shared memory. This prevents another `sls_detector_acquire <commandline.html#term-acquire>`_ to the same detector (for example, from another terminal or process).
+  #. Starts the receiver listener, if a receiver is configured (`rx_start <commandline.html#term-rx_start>`_).
+  #. Starts the detector acquisition (`start <commandline.html#term-start>`_).
+  #. Waits until the detector has finished (blocking), printing progress meanwhile (polls `status <commandline.html#term-status-running-error-transmitting-finished-waiting-idle>`_).
+  #. Stops the receiver listener, if a receiver is configured (`rx_stop <commandline.html#term-rx_stop>`_).
+  #. Increments the file index in the receiver, if a receiver is configured and file writing is enabled, so that the next acquisition does not overwrite the files (`findex <commandline.html#term-findex-n_value>`_).
+  #. Resets the *acquiring* flag (`clearbusy <commandline.html#term-clearbusy>`_ does this manually after an abort).
 
 .. _stop acquire:
 

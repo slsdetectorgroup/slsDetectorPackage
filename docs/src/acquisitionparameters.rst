@@ -273,7 +273,7 @@ The timing mode is set with the `timing <commandline.html#term-timing-auto-trigg
 
 The detector runs on its internal clock. The acquisition starts with `sls_detector_acquire <commandline.html#term-acquire>`_ (or `start <commandline.html#term-start>`_) and takes the given number of frames, each with the given exposure time and given period if possible. During this time, it is in 'running' state. After acquisition, it returns to idle. There is no external trigger or gate signal involved.
 
-* Parameters used: `frames <commandline.html#term-frames-n_frames>`_, `exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_, `period <commandline.html#term-period-duration-optional-unit-ns-us-ms-s>`_
+* Parameters used: `frames <commandline.html#term-frames-n_frames>`_, `exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_, `period <commandline.html#term-period-duration-optional-unit-ns-us-ms-s>`_ (only if frames > 1)
 * Parameters ignored: `triggers <commandline.html#term-triggers-n_triggers>`_, `delay <commandline.html#term-delay-duration-optional-unit-ns-us-ms-s>`_
 
 .. code-block:: bash
@@ -380,7 +380,7 @@ The detector only uses the total number of images, `frames <commandline.html#ter
 
 .. list-table::
    :header-rows: 1
-   :widths: 22 78
+   :widths: 28 72
 
    * - Command
      - Description

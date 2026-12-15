@@ -27,7 +27,9 @@ This page describes how to start and stop an acquisition, and the parameters tha
    * - Command
      - Description
    * - `sls_detector_acquire <commandline.html#term-acquire>`_
-     - Runs one complete acquisition and returns only when it is done. It also handles the receiver, if one is configured.
+     - Runs one complete acquisition and returns only when it is done. It also handles the receiver, if one is configured. Progress is printed.
+
+       See :ref:`how to stop *sls_detector_acquire* <stop acquire>`.
 
        See :ref:`acquire vs start`.
    * - sls_detector_acquire_zmq
@@ -45,10 +47,7 @@ This page describes how to start and stop an acquisition, and the parameters tha
 
        If a receiver is configured with `sls_detector_acquire <commandline.html#term-acquire>`_, stopping the detector triggers the receiver to stop next, completing the acquisition.
 
-       To stop `sls_detector_acquire <commandline.html#term-acquire>`_:
-
-       - run `stop <commandline.html#term-stop>`_ in another terminal, or
-       - type 'q' and press Enter in the same terminal. 
+       See :ref:`how to stop *sls_detector_acquire* <stop acquire>`.
    * - `status <commandline.html#term-status-running-error-transmitting-finished-waiting-idle>`_ 
      - Gets the detector status: *idle*, *running*, *waiting* (for a trigger), *transmitting*, *stopped* or *error*.
    * - `trigger <commandline.html#term-trigger>`_ 
@@ -114,29 +113,41 @@ The steps involved in `sls_detector_acquire <commandline.html#term-acquire>`_ ar
   #. Increments the file index in the receiver (if receiver configured and file writing enabled), so that the next acquisition does not overwrite the files.
   #. Resets the *acquiring* flag.
 
-.. admonition:: Note on sls_detector_acquire
-   :class: note
-  
-    **To abort**: type 'q' and press Enter. This will stop detector acquisition, after which the receiver will finish on its own. Alternatively, `stop <commandline.html#term-stop>`_ command can be run in another terminal to abort the acquisition.
-    
-    **If aborted using Ctrl + C**: Use `clearbusy <commandline.html#term-clearbusy>`_ commandto reset the *acquiring* flag. Otherwise, the next `sls_detector_acquire <commandline.html#term-acquire>`_ will fail with an error. 
+.. _stop acquire:
 
-    **Blocking commands**: During `sls_detector_acquire <commandline.html#term-acquire>`_, commands to the detector's control server (which handles most commands) are blocked until the acquisition finishes. However, some commands, such as the following, go to the stop server, which exists so they can be executed even during an acquisition.
+**To stop acquisition**
 
-    - `stop <commandline.html#term-stop>`_
-    - `status <commandline.html#term-status-running-error-transmitting-finished-waiting-idle>`_
-    - `temp_fpga <commandline.html#term-temp_fpga-n_value>`_
-    - `reg <commandline.html#term-reg-address-32-bit-value-optional-validate>`_
-    - `framesl <commandline.html#term-framesl>`_
-    - `triggersl <commandline.html#term-triggersl>`_
-    - `delayl <commandline.html#term-delayl>`_
-    - `periodl <commandline.html#term-periodl>`_
+To stop `sls_detector_acquire <commandline.html#term-acquire>`_:
+
+- type 'q' and press Enter in the same terminal, or
+- run `stop <commandline.html#term-stop>`_ in another terminal.
+
+Both methods will stop detector acquisition, after which the receiver, if configured, will finish on its own.
+
+**Ctrl + C**
+
+If aborted using 'Ctrl + C', use `clearbusy <commandline.html#term-clearbusy>`_ command to reset the *acquiring* flag. Otherwise, the next `sls_detector_acquire <commandline.html#term-acquire>`_ will fail with an error.
+
+**Blocking commands**
+
+During `sls_detector_acquire <commandline.html#term-acquire>`_, commands to the detector's control server (which handles most commands) are blocked until the acquisition finishes. However, some commands, such as the following, go to the stop server, which exists so they can be executed even during an acquisition.
+
+- `stop <commandline.html#term-stop>`_
+- `status <commandline.html#term-status-running-error-transmitting-finished-waiting-idle>`_
+- `temp_fpga <commandline.html#term-temp_fpga-n_value>`_
+- `reg <commandline.html#term-reg-address-32-bit-value-optional-validate>`_
+- `framesl <commandline.html#term-framesl>`_
+- `triggersl <commandline.html#term-triggersl>`_
+- `delayl <commandline.html#term-delayl>`_
+- `periodl <commandline.html#term-periodl>`_
 
 
 1.1.2 start
 ~~~~~~~~~~~
 
-With `start <commandline.html#term-start>`_, these steps have to be done manually:
+`start <commandline.html#term-start>`_ is a non-blocking command: it returns as soon as the detector has started. If starting fails, the error is shown, but the command does not tell when the acquisition is done. For that, poll `status <commandline.html#term-status-running-error-transmitting-finished-waiting-idle>`_ until it is *idle* (or *stopped*).
+
+Unlike the `sls_detector_acquire <commandline.html#term-acquire>`_ command, these steps have to be done manually:
 
 .. code-block:: bash
 

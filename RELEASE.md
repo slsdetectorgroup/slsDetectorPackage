@@ -6,32 +6,34 @@ This document describes the differences between v10.1.0 and v10.0.1
 **Table of Contents**
 
 - [1 Build and Dependencies](#1-build-and-dependencies)
-- [2 Detector Server](#2-detector-server)
-  - [2.1 Bug Fixes](#21-bug-fixes)
-  - [2.2 Changed Features](#22-changed-features)
-  - [2.3 New Features](#23-new-features)
-- [3 Client](#3-client)
+- [2 Documentation](#2-documentation)
+  - [2.1 New Features](#21-new-features)
+- [3 Detector Server](#3-detector-server)
   - [3.1 Bug Fixes](#31-bug-fixes)
   - [3.2 Changed Features](#32-changed-features)
   - [3.3 New Features](#33-new-features)
-- [4 Receiver](#4-receiver)
+- [4 Client](#4-client)
   - [4.1 Bug Fixes](#41-bug-fixes)
   - [4.2 Changed Features](#42-changed-features)
   - [4.3 New Features](#43-new-features)
-- [5 Gui](#5-gui)
-  - [5.1 Changed Features](#51-changed-features)
-- [6 Calibration](#6-calibration)
+- [5 Receiver](#5-receiver)
+  - [5.1 Bug Fixes](#51-bug-fixes)
+  - [5.2 Changed Features](#52-changed-features)
+  - [5.3 New Features](#53-new-features)
+- [6 Gui](#6-gui)
   - [6.1 Changed Features](#61-changed-features)
-  - [6.2 New Features](#62-new-features)
-- [7 Version Compatibility](#7-version-compatibility)
-  - [7.1 Detector Kernel](#71-detector-kernel)
-  - [7.2 Detector Firmware](#72-detector-firmware)
-  - [7.3 Detector Server](#73-detector-server)
-  - [7.4 Receiver](#74-receiver)
-- [8 Help](#8-help)
-  - [8.1 Download](#81-download)
-  - [8.2 Documentation](#82-documentation)
-  - [8.3 Support](#83-support)
+- [7 Calibration](#7-calibration)
+  - [7.1 Changed Features](#71-changed-features)
+  - [7.2 New Features](#72-new-features)
+- [8 Version Compatibility](#8-version-compatibility)
+  - [8.1 Detector Kernel](#81-detector-kernel)
+  - [8.2 Detector Firmware](#82-detector-firmware)
+  - [8.3 Detector Server](#83-detector-server)
+  - [8.4 Receiver](#84-receiver)
+- [9 Help](#9-help)
+  - [9.1 Download](#91-download)
+  - [9.2 Documentation](#92-documentation)
+  - [9.3 Support](#93-support)
 
 
 <br>
@@ -58,9 +60,22 @@ This document describes the differences between v10.1.0 and v10.0.1
 
 <br>
 
-## 2 Detector Server
+## 2 Documentation
 
-### 2.1 Bug Fixes
+### 2.1 New Features
+ 
+- Added a new **Acquisition Parameters** page under **Getting Started** describing:
+  - acquisition control commands, 
+  - comparison of sls_detector_acquire vs start, 
+  - the common acquisition parameters, 
+  - the timing modes, 
+  - and detector specific settings.
+
+<br>
+
+## 3 Detector Server
+
+### 3.1 Bug Fixes
 
 **Mythen3**
   -  `kernelversion`, `updatekernelversion`<br> 
@@ -75,7 +90,7 @@ This document describes the differences between v10.1.0 and v10.0.1
   Fixed a software limitation that restricted the maximum number of loops in pedestal mode to 8 bits, despite firmware v9.1.0 supporting 16-bit values.
 
 
-### 2.2 Changed Features
+### 3.2 Changed Features
 
 **All**
 - All servers are compiled with `-O2` optimization level
@@ -99,9 +114,9 @@ This document describes the differences between v10.1.0 and v10.0.1
   
 **Gotthard2**
 - `powerchip`:<br>
-  Same as [Mythen3](#22-changed-features).
+  Same as [Mythen3](#32-changed-features).
 
-### 2.3 New Features
+### 3.3 New Features
 
 **Jungfrau**
 - Added Chip v1.2 Features:
@@ -122,10 +137,10 @@ This document describes the differences between v10.1.0 and v10.0.1
 
 <br>
 
-## 3 Client
+## 4 Client
 
 
-### 3.1 Bug Fixes
+### 4.1 Bug Fixes
 
 - Version comparison from v10.0.0<br>
   Fixed. Previously, lexicographic comparison on semantic version string was used (e.g. 9.0.0 > 10.0.0)
@@ -146,13 +161,13 @@ This document describes the differences between v10.1.0 and v10.0.1
   Changing the high water mark now destroys and recreates the ZMQ sockets with the new value set at creation, instead of unbinding and rebinding them, which was unreliable on some systems. The ZMQ socket constructors also accept it directly. Getting `rx_zmqhwm` returns the value actually used by the socket.
 
 
-### 3.2 Changed Features
+### 4.2 Changed Features
 
 - removed unused function `readDataFile`/`writeDataFile` from `file_utils.h`
 
 - Error messages on TCP sockets explicitly state that it is a socket errno, returns the error number and duration of how long the faulty call took.
 
-### 3.3 New Features
+### 4.3 New Features
 
 - Added following `(python)` commands. Previously, only exposed in the C++ API.
   - Command: `patternstart`, C++ API: `startPattern`
@@ -167,9 +182,9 @@ This document describes the differences between v10.1.0 and v10.0.1
 
 <br>
 
-## 4 Receiver 
+## 5 Receiver 
 
-### 4.1 Bug Fixes
+### 5.1 Bug Fixes
 
 - Partial Readout Mode (`readnrows`):
   - Fixed `rx_framescaught`. Previously, always reporting 0.
@@ -189,15 +204,15 @@ This document describes the differences between v10.1.0 and v10.0.1
   Fixed potential deadlock if HDF5 creation throws 
 
 - High water mark (`rx_zmqhwm`):<br>
-  See [Client Bug Fixes](#31-bug-fixes).
+  See [Client Bug Fixes](#41-bug-fixes).
 
 
-### 4.2 Changed Features
+### 5.2 Changed Features
 
 - [Mythen3] [Eiger] `threshold`:<br>
   Can be set up during an acquisition to update metadata. 
 
-### 4.3 New Features
+### 5.3 New Features
 
 - Stream Dummy Header:<br>
   Thanks to @lrlunin!<br>
@@ -209,23 +224,23 @@ This document describes the differences between v10.1.0 and v10.0.1
 
 <br>
 
-## 5 Gui
+## 6 Gui
 
-### 5.1 Changed Features
+### 6.1 Changed Features
 
 - Zoom:<br>
   Preserve the aspect ratio for new acquisitions instead of resetting the zoom level each time.
 
 <br>
 
-## 6 Calibration
+## 7 Calibration
 
-### 6.1 Changed Features
+### 7.1 Changed Features
 
 - <mark>#1364, "Jungfrau 1M root display support": changes the existing ROOT online display (onlinedisp_zmq.cpp/.h, Makefile.zmqrootdisp) so it supports 2 modules in a 1M configuration. </mark>
 
 
-### 6.2 New Features
+### 7.2 New Features
 
 - `jf_online_display_gui`:<br>
   Jungfrau online display GUI with gating and virtual photon counting.<br>
@@ -234,9 +249,9 @@ This document describes the differences between v10.1.0 and v10.0.1
 
 <br> 
 
-## 7 Version Compatibility
+## 8 Version Compatibility
 
-### 7.1 Detector Kernel
+### 8.1 Detector Kernel
 
 **Version**
 
@@ -266,7 +281,7 @@ Instructions available at
 
 <br>
 
-### 7.2 Detector Firmware
+### 8.2 Detector Firmware
 
 **Version**
 
@@ -309,7 +324,7 @@ Instructions available at
 
 <br>
 
-### 7.3 Detector Server
+### 8.3 Detector Server
 
 **Version**
 
@@ -340,7 +355,7 @@ Instructions available at
 
 <br>
 
-### 7.4 Receiver
+### 8.4 Receiver
 
 **Version**
 
@@ -351,16 +366,16 @@ Instructions available at
 
 <br>
 
-## 8 Help
+## 9 Help
 
-### 8.1 Download
+### 9.1 Download
 
 - **The Source Code:**
     - https://github.com/slsdetectorgroup/slsDetectorPackage
 - **RPM Packages:**
     - https://gitea.psi.ch/detectors/-/packages
 
-### 8.2 Documentation
+### 9.2 Documentation
 
 - **Installation:**
     - https://slsdetectorgroup.github.io/slsDetectorPackage/10.1.0/installation.html
@@ -415,7 +430,7 @@ Instructions available at
 - **Info on Releases:**
     - https://slsdetectorgroup.github.io/slsDetectorPackage/index.html
 
-### 8.3 Support
+### 9.3 Support
 
 - erik.frojdh@psi.ch
 - dhanya.thattil@psi.ch

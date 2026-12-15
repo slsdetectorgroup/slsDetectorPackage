@@ -403,7 +403,7 @@ The acquisition ends after the required triggers, each with the given frameshave
 .. note ::
 
     * A trigger that comes while the detector is still busy with the previous series is ignored. So, the time between triggers must be longer than `delay <commandline.html#term-delay-duration-optional-unit-ns-us-ms-s>`_ + `frames <commandline.html#term-frames-n_frames>`_ x `period <commandline.html#term-period-duration-optional-unit-ns-us-ms-s>`_ (`exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_ + dead time for one frame per trigger). If the trigger rate is even slightly too high, every second trigger is lost.
-    * delay 0 does not mean that the exposure starts exactly at the trigger edge. There is a small fixed latency, since the trigger is synchronized to the internal clock of the detector.
+    * delay 0 does not mean that the exposure starts exactly at the trigger edge. There is a small fixed latency, since the trigger is synchronized to the internal clock of the detector. Moreover, for charge integrating systems, a few microseconds for the reset, precharge and CDS phases are required.
     * Instead of a hardware trigger, a software trigger can be sent with the `trigger <commandline.html#term-trigger>`_ command (see :ref:`Acquisition Commands`).
 
 
@@ -495,23 +495,31 @@ The detector only uses the total number of images, `frames <commandline.html#ter
    * - Command
      - Description
    * - `extrastoragecells <commandline.html#term-extrastoragecells-0-15>`_
-     - Number of additional storage cells (0-15, default 0). Only for chip v1.0, advanced users. With n additional storage cells, every frame (or trigger) takes a burst of n + 1 images, one in each storage cell, which are read out afterwards. So::
+     - Number of additional storage cells (0-15, default 0). Only for chip v1.0 and in the future chipv1.2. With n additional storage cells, every frame (or trigger) takes a burst of n + 1 images, one in each storage cell, which are read out afterwards. So::
 
            #images = #frames x #triggers x (#extrastoragecells + 1)
 
        The dead time in this burst mode is different from normal mode.
    * - `storagecell_start <commandline.html#term-storagecell_start-0-max>`_
-     - Storage cell that stores the first image of the series. Advanced.
+     - Storage cell that stores the first image of the series.
    * - `storagecell_delay <commandline.html#term-storagecell_delay-duration-0-1638375-ns-optional-unit-ns-us-ms-s>`_
-     - Additional delay between 2 consecutive exposures in burst mode (storage cells). Only for chip v1.0. Advanced.
+     - Additional delay between 2 consecutive exposures in burst mode (storage cells). Only for chip v1.0 and in the future chipv1.2.
+
+    
+.. note ::
+
+  Before using these features, the users are strongly advised to discuss the mode of operation and its limitations with the detector development team.
 
 
 .. figure:: images/Jungfrau_storage_cells.svg
    :width: 100%
 
-   Jungfrau with additional storage cells (chip v1.0 only), in *trigger* timing mode with 2 frames, 1 trigger and 3 extra storage cells. Each frame is a burst of 4 exposures, one per storage cell, read out after the burst. The first image is stored in the cell set by **storagecell_start**.
+   Jungfrau with additional storage cells, in *trigger* timing mode with 2 frames, 1 trigger and 3 extra storage cells. Each frame is a burst of 4 exposures, one per storage cell, read out after the burst. The first image is stored in the cell set by **storagecell_start**.The figure shows the detector configuration with frames=2 for generality, a more common case would be frames = 1 (one image per trigger).
 
 
+.. tip ::
+
+  Since the delays have offsets and the setup of burst mode operation is complex, it is strongly recommended to always inspect the 'exposure out' signal, along with the 'trigger' signal, on an oscilloscope.
 
 2.5.3 Mythen3
 ~~~~~~~~~~~~~

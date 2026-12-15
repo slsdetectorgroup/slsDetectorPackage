@@ -30,7 +30,13 @@ This page describes how to start and stop an acquisition, and the parameters tha
      - Runs one complete acquisition and returns only when it is done. It also handles the receiver, if one is configured.
 
        See :ref:`acquire vs start`.
-   * - `start <commandline.html#term-start>`_ 
+   * - sls_detector_acquire_zmq
+     - Same as `sls_detector_acquire <commandline.html#term-acquire>`_, but the client also opens zmq sockets to `zmqip <commandline.html#term-zmqip-x.x.x.x>`_ and `zmqport <commandline.html#term-zmqport-port>`_ and returns only when the end of acquisition has also arrived on these zmq streams. The data to the client zmq sockets is discarded.
+
+       Mainly used for Moench, where a processor sits between the receiver and the client: it picks up the zmq stream from the receiver, processes it (and can write the files instead of the receiver) and streams it on to the client. This way, the acquisition only finishes when the processor is also done.
+
+       Only waits for the zmq streams if a receiver is configured. No progress is printed and 'q' does not abort; use `stop <commandline.html#term-stop>`_ instead.
+   * - `start <commandline.html#term-start>`_
      - Starts the detector only and returns immediately. The detector status changes to *running* or *waiting* and goes back to *idle* by itself at the end of the acquisition. Therefore, `stop <commandline.html#term-stop>`_ is not needed unless to abort early.
        
        See :ref:`acquire vs start`.

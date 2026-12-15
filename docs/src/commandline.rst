@@ -52,6 +52,7 @@ Commands can be executed using:
 *   **sls_detector**: automatically infers based on the number of arguments.
 *   **sls_detector_help**: gets help on the specific command
 *   **sls_detector_acquire**: initiates acquisition with the detector. This command blocks until the entire acquisition process is completed.
+*   **sls_detector_acquire_zmq**: same as sls_detector_acquire, but also blocks until the end of acquisition arrives on the client zmq sockets (zmqip, zmqport), if a receiver is configured. The data to the client zmq sockets is discarded. Mainly used for Moench, with a processor between the receiver and the client. No progress is printed; abort with stop, not 'q'.
 
 
 

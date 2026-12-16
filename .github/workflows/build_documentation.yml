@@ -18,6 +18,7 @@ env:
     BUILD_TYPE: RELEASE 
 
 permissions:
+  actions: write   # Required to delete outdated PR artifacts
   contents: write  # Required to push to gh-pages branch
   pages: write     # Required for GitHub Pages deployment
   id-token: write  # Required for GitHub Pages deployment
@@ -75,6 +76,31 @@ jobs:
                 make -j4 
                 make docs
 
+            - name: Upload documentation artifact
+              if: github.event_name == 'pull_request'
+              uses: actions/upload-artifact@v7
+              with:
+                name: documentation-html-pr-${{ github.event.pull_request.number }}
+                path: build/docs/html
+                if-no-files-found: error
+                retention-days: 7
+                overwrite: true
+
+            # Keep only the latest artifact per PR (PRs from forks have a read-only token)
+            - name: Delete older documentation artifacts of this PR
+              if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+              continue-on-error: true
+              run: |
+                ids=$(gh api --paginate \
+                  "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=${ARTIFACT_NAME}&per_page=100" \
+                  --jq ".artifacts[] | select(.expired == false and .workflow_run.id < ${GITHUB_RUN_ID}) | .id")
+                for id in $ids; do
+                  echo "Deleting artifact ${id}"
+                  gh api --method DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/${id}"
+                done
+              env:
+                GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                ARTIFACT_NAME: documentation-html-pr-${{ github.event.pull_request.number }}
 
             - name: Render Documentation index
               if: github.event_name == 'release'

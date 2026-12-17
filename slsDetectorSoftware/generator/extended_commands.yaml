@@ -5686,9 +5686,9 @@ numinterfaces:
   function_alias: numinterfaces
   help: "[1, 2]\n\t[Jungfrau][Moench] Number of udp interfaces to stream data from\
     \ detector. Default: 1.\n\tAlso enables second interface in receiver for listening\
-    \ (Writes a file per interface if writing enabled).\n\tAlso restarts client and\
-    \ receiver zmq sockets if zmq streaming enabled.\n\t[Eiger] Only gets with result\
-    \ 2."
+    \ on port udp_dstport + 1 (Writes a file per interface if writing enabled).\n\t\
+    Also restarts client and receiver zmq sockets if zmq streaming enabled.\n\t[Eiger]\
+    \ Only gets with result 2."
   infer_action: true
   template: true
 overflow:

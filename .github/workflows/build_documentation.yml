@@ -21,6 +21,12 @@ permissions:
   pages: write     # Required for GitHub Pages deployment
   id-token: write  # Required for GitHub Pages deployment
 
+# Cancel an in-progress PR run when a new commit is pushed to the same PR.
+# Push/release runs (which deploy to gh-pages) are never cancelled, only queued.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
     build-and-deploy:
         strategy: 

@@ -98,10 +98,6 @@ zmqsocket - allowing hwm to be set already at the constructor level. As before, 
     Instructions available at
         https://slsdetectorgroup.github.io/slsDetectorPackage/{{VERSION}}/serverupgrade.html
 
-- Arping (`rx_arping`):<br>
-  - Fixed zmq socket bind error ("Could not bind socket") when the receiver zmq socket was recreated after arping was enabled, eg. starting `slsDetectorGui` or setting `rx_zmqhwm`, `rx_zmqport` or `rx_zmqstream`. Previously, the arping process kept the receiver's sockets open if arping was enabled after `rx_zmqstream`.
-  - Fixed misleading error message "No child processes" when enabling arping. The actual arping error is now shown, eg. `Interface "lo" is not ARPable`.
-
 
 
 

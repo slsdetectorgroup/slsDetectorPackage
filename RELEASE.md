@@ -191,6 +191,10 @@ This document describes the differences between v10.1.0 and v10.0.1
 - High water mark (`rx_zmqhwm`):<br>
   See [Client Bug Fixes](#31-bug-fixes).
 
+- Arping (`rx_arping`):<br>
+  - Fixed zmq socket bind error ("Could not bind socket") when the receiver zmq socket was recreated after arping was enabled, eg. starting `slsDetectorGui` or setting `rx_zmqhwm`, `rx_zmqport` or `rx_zmqstream`. Previously, the arping process kept the receiver's sockets open if arping was enabled after `rx_zmqstream`.
+  - Fixed misleading error message "No child processes" when enabling arping. The actual arping error is now shown, eg. `Interface "lo" is not ARPable`.
+
 
 ### 4.2 Changed Features
 

@@ -3597,7 +3597,7 @@ Set up per measurement.</p>
 <dd><p>[Jungfrau][Moench][Gotthard2] Number of udp interfaces to stream data from detector. Default is 1.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>Also enables second interface in receiver for listening (Writes a file per interface if writing enabled).</p>
+<p>Also enables second interface in receiver for listening on port udp_dstport + 1 (Writes a file per interface if writing enabled).</p>
 <p>Also restarts client and receiver zmq sockets if zmq streaming enabled.</p>
 <p>[Gotthard2] second interface enabled to send veto information via 10Gbps for debugging. By default, if veto enabled, it is sent via 2.5 gbps interface.</p>
 </div>

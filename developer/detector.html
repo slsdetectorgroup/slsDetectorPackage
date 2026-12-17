@@ -1726,7 +1726,7 @@ containing results from all modules. (<a class="reference internal" href="result
 <dt class="sig sig-object cpp" id="_CPPv4N3sls8Detector24setNumberofUDPInterfacesEi">
 <span id="_CPPv3N3sls8Detector24setNumberofUDPInterfacesEi"></span><span id="_CPPv2N3sls8Detector24setNumberofUDPInterfacesEi"></span><span id="sls::Detector::setNumberofUDPInterfaces__i"></span><span class="target" id="classsls_1_1Detector_1afb8bae0236f7bd5f7b93e2dcafe80f8e"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">setNumberofUDPInterfaces</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">n</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N3sls8Detector24setNumberofUDPInterfacesEi" title="Link to this definition"></a><br /></dt>
 <dd><p><p>[Jungfrau][Moench][Gotthard2] Number of udp interfaces to stream data from detector. Default is 1.</p>
-<p>Also enables second interface in receiver for listening (Writes a file per interface if writing enabled).</p>
+<p>Also enables second interface in receiver for listening on port udp_dstport + 1 (Writes a file per interface if writing enabled).</p>
 <p>Also restarts client and receiver zmq sockets if zmq streaming enabled.</p>
 <p>[Gotthard2] second interface enabled to send veto information via 10Gbps for debugging. By default, if veto enabled, it is sent via 2.5 gbps interface. \nSetting this resets the receiver roi and any udp datastream disables</p>
 </p>

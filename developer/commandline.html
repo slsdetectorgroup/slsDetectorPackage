@@ -884,7 +884,7 @@
 </dd>
 <dt id="term-numinterfaces-1-2">numinterfaces [1, 2]<a class="headerlink" href="#term-numinterfaces-1-2" title="Link to this term"></a></dt><dd><div class="line-block">
 <div class="line">[Jungfrau][Moench] Number of udp interfaces to stream data from detector. Default: 1.</div>
-<div class="line">Also enables second interface in receiver for listening (Writes a file per interface if writing enabled).</div>
+<div class="line">Also enables second interface in receiver for listening on port udp_dstport + 1 (Writes a file per interface if writing enabled).</div>
 <div class="line">Also restarts client and receiver zmq sockets if zmq streaming enabled.</div>
 <div class="line">[Eiger] Only gets with result 2.</div>
 </div>

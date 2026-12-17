@@ -61,6 +61,7 @@ void Module::setHostname(const std::string &hostname,
             throw;
         }
     }
+    //test
     if (shm()->detType == EIGER) {
         setActivate(true);
     }
@@ -164,6 +165,7 @@ slsDetectorDefs::detectorType Module::getDetectorType() const {
 }
 
 void Module::updateNumberOfChannels() {
+    // another test
     if (shm()->detType == CHIPTESTBOARD ||
         shm()->detType == XILINX_CHIPTESTBOARD) {
         std::array<int, 2> retvals{};
@@ -209,7 +211,8 @@ std::array<int, 3> Module::getAllThresholdEnergy() const {
 
 void Module::setThresholdEnergy(int e_eV, detectorSettings isettings,
                                 bool trimbits) {
-    if (shm()->detType == MYTHEN3) {
+    // test
+    if (shm()->detType == MYTHEN3 || true) {
         throw RuntimeError("Mythen3 should have called with 3 energies");
     }
     // verify e_eV exists in trimEneregies[]

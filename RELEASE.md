@@ -203,8 +203,15 @@ This document describes the differences between v10.1.0 and v10.0.1
 - HDF5<br>
   Fixed potential deadlock if HDF5 creation throws 
 
+- [Jungfrau][Moench][Gotthard2] numinterfaces:
+  Setting numinterfaces to 2 sets the default second udp port (udp_dstport + 1) on the detector. This port was not passed to the receiver, which kept listening on the old port. The receiver is now updated as well.
+
 - High water mark (`rx_zmqhwm`):<br>
   See [Client Bug Fixes](#41-bug-fixes).
+
+- Arping (`rx_arping`):<br>
+  - Fixed zmq socket bind error ("Could not bind socket") when the receiver zmq socket was recreated after arping was enabled, eg. starting `slsDetectorGui` or setting `rx_zmqhwm`, `rx_zmqport` or `rx_zmqstream`. Previously, the arping process kept the receiver's sockets open if arping was enabled after `rx_zmqstream`.
+  - Fixed misleading error message "No child processes" when enabling arping. The actual arping error is now shown, eg. `Interface "lo" is not ARPable`.
 
 
 ### 5.2 Changed Features

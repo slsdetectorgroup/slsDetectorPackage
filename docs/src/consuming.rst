@@ -18,20 +18,23 @@ A minimal CMakeLists.txt could look like this:
 
 .. code-block:: cmake
 
+    cmake_minimum_required(VERSION 3.15)
     project(myDetectorIntegration)
-    cmake_minimum_required(VERSION 3.14)
     add_subdirectory(slsDetectorPackage)
 
     #Add your executable
     add_executable(example main.cpp)
-    target_compile_features(example PRIVATE cxx_std_11)
+    target_compile_features(example PRIVATE cxx_std_17)
 
-    #Link towards slsDetectorShared
-    target_link_libraries(example slsDetectorShared)
+    #Link towards slsDetectorStatic
+    target_link_libraries(example slsDetectorStatic)
 
-A fully working example can be found at:
+.. note:: 
+    By default, slsDetectorPackage only builds static libraries. 
+    
+    To build the shared libraries (``libSls*.so``),use CMake option ``SLS_BUILD_SHARED_LIBRARIES``.
 
-https://github.com/slsdetectorgroup/cmake-subfolder-example
+A fully working example can be found at `Github: cmake-subfolder-example <https://github.com/slsdetectorgroup/cmake-subfolder-example>`__.
 
 
 CMake: find_package(slsDetectorPackage)
@@ -43,12 +46,12 @@ should be needed, otherwise specify cmake prefix path.
 
 .. code-block:: cmake 
 
-    cmake_minimum_required(VERSION 3.14)
+    cmake_minimum_required(VERSION 3.15)
     project(myintegration)
 
-    find_package(slsDetectorPackage 5.0 REQUIRED)
+    find_package(slsDetectorPackage 10.1.0 REQUIRED)
     add_executable(example main.cpp)
-    target_link_libraries(example slsDetectorShared)
+    target_link_libraries(example slsDetectorStatic)
 
 
 Then assuming the slsDetectorPackage is installed in /path/to/sls/install
@@ -60,7 +63,7 @@ you should be able to configure and build your project in this way.
     make
 
 
-A minimal example is available at: https://github.com/slsdetectorgroup/minimal-cmake
+A minimal example is available at: `Gihub: minimal-cmake <https://github.com/slsdetectorgroup/minimal-cmake>`__
 
 
 CMake: find_package and conda
@@ -68,7 +71,7 @@ CMake: find_package and conda
 
 .. note::
 
-    conda can also be used for installing dependencies such as zmq, Qt4 etc. 
+    conda can also be used for installing dependencies such as zmq, Qt5 etc. 
 
 find_package(slsDetectorPackage) also works if you have installed slsDetectorPackage using conda.
 The only difference is that you point CMake to $CONDA_PREFIX 
@@ -113,4 +116,9 @@ manually when invoking g++. This can sometimes be handy for a quick try.
 
 .. code-block:: bash
 
-    g++ -I/install/path/include/  -L/install/path/lib64/ myapp.cpp -lSlsDetector -lSlsSupport -Wl,-rpath=../install/path/lib64
+    g++ -I/install/path/include/  -L/install/path/lib64/ myapp.cpp -lSlsDetector -lSlsSupport -Wl,-rpath=../install/path/lib64 -pthread
+
+.. note:: 
+    By default, slsDetectorPackage only builds static libraries. 
+    
+    To build the shared libraries (as in the above example),use CMake option ``SLS_BUILD_SHARED_LIBRARIES``.

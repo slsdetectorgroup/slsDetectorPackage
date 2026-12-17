@@ -169,10 +169,20 @@ jobs:
                 continue;
               }
 
+              /*
+               * Keep only added/removed lines. Context lines
+               * (leading space) and hunk headers (@@ ... @@)
+               * are not part of the change.
+               */
+              const changedLines = file.patch
+                .split('\n')
+                .filter(line => line.startsWith('+') || line.startsWith('-'))
+                .join('\n');
+
               for (const detector of detectorLabels) {
                 if (
                   containsDetector(
-                    file.patch,
+                    changedLines,
                     detector
                   )
                 ) {

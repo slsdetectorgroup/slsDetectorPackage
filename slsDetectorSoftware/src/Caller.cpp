@@ -6927,7 +6927,7 @@ std::string Caller::numinterfaces(int action) {
     if (action == slsDetectorDefs::HELP_ACTION) {
         os << R"V0G0N([1, 2]
 	[Jungfrau][Moench] Number of udp interfaces to stream data from detector. Default: 1.
-	Also enables second interface in receiver for listening (Writes a file per interface if writing enabled).
+	Also enables second interface in receiver for listening on port udp_dstport + 1 (Writes a file per interface if writing enabled).
 	Also restarts client and receiver zmq sockets if zmq streaming enabled.
 	[Eiger] Only gets with result 2. )V0G0N"
            << std::endl;

@@ -53,6 +53,7 @@ This document describes the differences between v10.1.0 and v10.0.1
 - `Python`
   - Added conda pkgs and PyPI wheels for `python 3.15`
   - Updated minimum build requirement for `scikit-build-core` to v1.1 in pyproject.toml.
+  - Bundled: Upgraded the bundled pybind11 to 3.0.4 as cmake < 3.10 generally no longer supported for newer cmake versions 
 
 - `slsDetectorGui`: Removed unnecessary GUI build dependencies:
   - `libexpat` (eg. `expat-devel` on RHEL).

@@ -426,15 +426,15 @@ if (SLS_USE_PYTHON)
         FetchContent_Declare(
             pybind11
             GIT_REPOSITORY https://github.com/pybind/pybind11
-            GIT_TAG        v2.13.6
+            GIT_TAG        v3.0.4
         )
 
     else()
     # https://github.com/pybind/pybind11/releases
         FetchContent_Declare(
             pybind11
-            URL ${CMAKE_CURRENT_SOURCE_DIR}/libs/pybind11/v2.13.6.tar.gz
-            URL_HASH MD5=a04dead9c83edae6d84e2e343da7feeb
+            URL ${CMAKE_CURRENT_SOURCE_DIR}/libs/pybind11/pybind11-3.0.4.tar.gz
+            URL_HASH MD5=933fa1b6b1fe34c9945ecb3fe67f5c4b
         )
     endif()
     FetchContent_MakeAvailable(pybind11)

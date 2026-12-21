@@ -895,6 +895,9 @@ int readConfigFile() {
     // file doesnt exist (give warning and assume chipv1.0)
     if (access(fname, F_OK) != 0) {
         LOG(logWARNING, ("Could not find config file. Assuming chipv1.0\n"));
+        if (setChipIndex(v1_0, initErrorMessage) == FAIL) {
+            return FAIL;
+        }
         return OK;
     }
 

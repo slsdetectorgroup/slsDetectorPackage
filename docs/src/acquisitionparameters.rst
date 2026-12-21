@@ -56,7 +56,7 @@ These are run with ``sls_detector_put`` / ``sls_detector_get``, or ``sls_detecto
    * - Command
      - Description
    * - `start <commandline.html#term-start>`_
-     - | Starts the detector only and returns immediately. The detector status changes to *running* or *waiting* and goes back to *idle* by itself at the end of the acquisition. Therefore, `stop <commandline.html#term-stop>`_ is not needed unless to abort early.
+     - | Starts the detector only and returns immediately. The detector status changes to *running* or *waiting* and goes back to *idle* by itself at the end of the acquisition. Therefore, `stop command <commandline.html#term-stop>`_ is not needed unless to abort early.
        
        | For further details, see :ref:`here<acquire start stop>`.
 
@@ -98,7 +98,7 @@ These are run with ``sls_detector_put`` / ``sls_detector_get``, or ``sls_detecto
    * - **Command**
      - :ref:`sls_detector_acquire<acquire cycle>`
      - :ref:`sls_detector_acquire_zmq<acquire zmq>`
-     - :ref:`start<acquire start stop>`.
+     - :ref:`start<acquire start stop>`
    * - **What it does**
      - Runs the whole acquisition, including the receiver listener.
      - Same as `sls_detector_acquire <commandline.html#term-acquire>`_, and also waits for the end of acquisition on the zmq streams to the client.
@@ -138,12 +138,12 @@ These are run with ``sls_detector_put`` / ``sls_detector_get``, or ``sls_detecto
 The steps involved in `sls_detector_acquire <commandline.html#term-acquire>`_ are:
 
   #. Sets the *acquiring* flag in shared memory. This prevents another `sls_detector_acquire <commandline.html#term-acquire>`_ to the same detector (for example, from another terminal or process).
-  #. Starts the receiver listener, if a receiver is configured (`rx_start <commandline.html#term-rx_start>`_).
-  #. Starts the detector acquisition (`start <commandline.html#term-start>`_).
-  #. Waits until the detector has finished (blocking), printing progress meanwhile (polls `status <commandline.html#term-status-running-error-transmitting-finished-waiting-idle>`_).
-  #. Stops the receiver listener, if a receiver is configured (`rx_stop <commandline.html#term-rx_stop>`_).
-  #. Increments the file index in the receiver, if a receiver is configured and file writing is enabled, so that the next acquisition does not overwrite the files (`findex <commandline.html#term-findex-n_value>`_).
-  #. Resets the *acquiring* flag (`clearbusy <commandline.html#term-clearbusy>`_ does this manually after an abort).
+  #. Starts the receiver listener, if a receiver is configured (`sls_detector_put rx_start <commandline.html#term-rx_start>`_).
+  #. Starts the detector acquisition (`sls_detector_put start <commandline.html#term-start>`_).
+  #. Waits until the detector has finished (blocking), printing progress meanwhile (polls status using `sls_detector_get status <commandline.html#term-status-running-error-transmitting-finished-waiting-idle>`_).
+  #. Stops the receiver listener, if a receiver is configured (`sls_detector_put rx_stop <commandline.html#term-rx_stop>`_).
+  #. Increments the file index in the receiver, if a receiver is configured and file writing is enabled, so that the next acquisition does not overwrite the files (`sls_detector_put findex 3 <commandline.html#term-findex-n_value>`_).
+  #. Resets the *acquiring* flag (`sls_detector_put clearbusy <commandline.html#term-clearbusy>`_ does this manually after an abort).
 
 .. _stop acquire:
 
@@ -153,7 +153,7 @@ The steps involved in `sls_detector_acquire <commandline.html#term-acquire>`_ ar
 To stop `sls_detector_acquire <commandline.html#term-acquire>`_:
 
 - type 'q' and press Enter in the same terminal, or
-- run `stop <commandline.html#term-stop>`_ in another terminal.
+- run `sls_detector_put stop <commandline.html#term-stop>`_ in another terminal.
 
 Both methods will stop detector acquisition, after which the receiver, if configured, will finish on its own.
 
@@ -197,7 +197,7 @@ sls_detector_acquire_zmq is the same as `sls_detector_acquire <commandline.html#
 
 - The client also opens zmq sockets to `zmqip <commandline.html#term-zmqip-x.x.x.x>`_ and `zmqport <commandline.html#term-zmqport-port>`_. The data arriving on them is discarded.
 - After stopping the receiver listener and incrementing the file index, it also waits until the end of acquisition has arrived on these zmq streams. This is only done if a receiver is configured.
-- No progress is printed and typing 'q' does not stop the acquisition. Use `stop <commandline.html#term-stop>`_ from another terminal instead.
+- No progress is printed and typing 'q' does not stop the acquisition. Use `sls_detector_put stop <commandline.html#term-stop>`_ from another terminal instead.
 
 It is mainly used for Moench, where a post processor sits between the receiver and the client: it picks up the zmq stream from the receiver, processes it (and can write the files instead of the receiver) and streams it on to the client. This way, the command only returns when the post processor is also done.
 
@@ -708,7 +708,7 @@ Gotthard2 also has a burst mode, set with the `burstmode <commandline.html#term-
    * - Command
      - Description
    * - `burstmode <commandline.html#term-burstmode-burst_internal-or-0-burst_external-or-1-cw_internal-or-2-cw_external-or-3>`_
-     - *burst_internal* (default), *burst_external*, *cw_internal* or *cw_external* (see table above).
+     - *burst_internal* (default), *burst_external*, *cw_internal* or *cw_external* (default for continuous mode) (see table above).
    * - `bursts <commandline.html#term-bursts-n_bursts>`_
      - Number of bursts per acquisition. Only in burst mode with auto timing. The maximum number of frames per burst is 2720.
    * - `burstperiod <commandline.html#term-burstperiod-duration-optional-unit-ns-us-ms-s>`_
@@ -716,4 +716,6 @@ Gotthard2 also has a burst mode, set with the `burstmode <commandline.html#term-
    * - `burstsl <commandline.html#term-burstsl>`_
      - Number of bursts left during an acquisition. Only in burst mode with auto timing.
    * - `timingsource <commandline.html#term-timingsource-internal-external>`_
-     - Internal (crystal) or external (system) timing source.
+     - | *internal*: Crystal oscillator on the detector itself.
+
+       *external*: Timing signal from the EuXFEL facility, connected via an RJ45 connector.

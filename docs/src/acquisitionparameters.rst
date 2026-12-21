@@ -32,18 +32,18 @@ These are standalone programs, run directly from the shell:
 
    * - Executable
      - Description
-   * - `sls_detector_acquire <commandline.html#term-acquire>`_
+   * - sls_detector_acquire
      - | Runs one complete acquisition and returns only when it is done. It also handles the receiver, if one is configured. Progress is printed. Also available as ``sls_detector_put acquire``.
 
-       | See :ref:`acquire cycle`.
+       | For further details, see :ref:`here<acquire cycle>`.
        
-       See :ref:`acquisition commands comparison`.
+       For when to use it, see :ref:`here<acquisition commands comparison>`.
    * - sls_detector_acquire_zmq
      - | Same as `sls_detector_acquire <commandline.html#term-acquire>`_, but also waits for the end of acquisition on the zmq streams to the client. Mainly used for Moench with a post processor between the receiver and the client.
 
-       | See :ref:`acquire zmq`.
+       | For further details, see :ref:`here<acquire zmq>`.
 
-       See :ref:`acquisition commands comparison`.
+       For when to use it, see :ref:`here<acquisition commands comparison>`.
 
 **Commands**
 
@@ -58,9 +58,9 @@ These are run with ``sls_detector_put`` / ``sls_detector_get``, or ``sls_detecto
    * - `start <commandline.html#term-start>`_
      - | Starts the detector only and returns immediately. The detector status changes to *running* or *waiting* and goes back to *idle* by itself at the end of the acquisition. Therefore, `stop <commandline.html#term-stop>`_ is not needed unless to abort early.
        
-       | See :ref:`acquire start stop`.
+       | For further details, see :ref:`here<acquire start stop>`.
 
-       See :ref:`acquisition commands comparison`.
+       For when to use it, see :ref:`here<acquisition commands comparison>`.
    * - `stop <commandline.html#term-stop>`_ 
      - | Stops the detector acquisition. When an acquisition is finished or aborted, the status of the detector changes to *idle* or *stopped*.
 
@@ -96,9 +96,9 @@ These are run with ``sls_detector_put`` / ``sls_detector_get``, or ``sls_detecto
    :widths: 16 28 28 28
 
    * - **Command**
-     - `sls_detector_acquire <commandline.html#term-acquire>`_
-     - sls_detector_acquire_zmq
-     - `start <commandline.html#term-start>`_
+     - :ref:`sls_detector_acquire<acquire cycle>`
+     - :ref:`sls_detector_acquire_zmq<acquire zmq>`
+     - :ref:`start<acquire start stop>`.
    * - **What it does**
      - Runs the whole acquisition, including the receiver listener.
      - Same as `sls_detector_acquire <commandline.html#term-acquire>`_, and also waits for the end of acquisition on the zmq streams to the client.

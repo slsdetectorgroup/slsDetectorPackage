@@ -234,24 +234,43 @@ These parameters define how many images are taken and when. They include the num
 2.1 Typical Parameters
 ^^^^^^^^^^^^^^^^^^^^^^
 
-.. figure:: images/Acquisition_settings.svg
+**Example 1: One Frame per External Trigger (most common)**
+
+.. figure:: images/Acquisition_settings_one_frame.svg
    :width: 100%
 
-   Acquisition settings in *trigger* timing mode, with 2 triggers and 3 frames per trigger. In *auto* timing mode there are no triggers, no delay and no *waiting* status: the frames start right after the start command.
-
-**Command line example:**
+   Acquisition settings in *trigger* timing mode, with 3 triggers and 1 frame per trigger. The period is not used, since only one frame is taken per trigger.
 
 .. code-block:: bash
 
   sls_detector_put timing trigger
   sls_detector_put delay 10ms
-  sls_detector_put frames 5
+  sls_detector_put frames 1
   sls_detector_put triggers 3
+  sls_detector_put exptime 2us
+  sls_detector_acquire
+
+After `sls_detector_acquire <commandline.html#term-acquire>`_, the detector waits for a trigger. 10 ms after each trigger, it takes a single frame with 2 us exposure and then waits for the next trigger. After the 3rd trigger (3 images), the acquisition ends and the detector returns to idle. The period is not needed here, as there is only one frame per trigger.
+
+
+**Example 2: Series of Frames per External Trigger**
+
+.. figure:: images/Acquisition_settings.svg
+   :width: 100%
+
+   Acquisition settings in *trigger* timing mode, with 2 triggers and 3 frames per trigger. In *auto* timing mode there are no triggers, no delay and no *waiting* status: the frames start right after the start command.
+
+.. code-block:: bash
+
+  sls_detector_put timing trigger
+  sls_detector_put delay 10ms
+  sls_detector_put frames 3
+  sls_detector_put triggers 2
   sls_detector_put exptime 2us
   sls_detector_put period 2ms
   sls_detector_acquire
 
-After `sls_detector_acquire <commandline.html#term-acquire>`_, the detector waits for a trigger. 10 ms after each trigger, it takes a series of 5 frames, each with 2 us exposure, one every 2 ms. After each series, it waits for the next trigger. After the 3rd series (15 images), the acquisition ends and the detector returns to idle.
+After `sls_detector_acquire <commandline.html#term-acquire>`_, the detector waits for a trigger. 10 ms after each trigger, it takes a series of 3 frames, each with 2 us exposure, one every 2 ms. After each series, it waits for the next trigger. After the 2nd series (6 images), the acquisition ends and the detector returns to idle.
 
 
 2.2 Commands
@@ -614,7 +633,7 @@ If the slaves cannot be stopped in sync mode, see :ref:`Cannot stop slaves<Jungf
 .. figure:: images/Jungfrau_storage_cells.svg
    :width: 100%
 
-   Jungfrau with additional storage cells, in *trigger* timing mode with 2 frames, 1 trigger and 3 extra storage cells. Each frame is a burst of 4 exposures, one per storage cell, read out after the burst. The first image is stored in the cell set by **storagecell_start**.The figure shows the detector configuration with frames=2 for generality, a more common case would be frames = 1 (one image per trigger).
+   Jungfrau with additional storage cells, in *trigger* timing mode with 2 frames, 1 trigger and 3 extra storage cells. Each frame is a burst of 4 exposures, one per storage cell, read out after the burst. The first image is stored in the cell set by **storagecell_start**. The figure shows the detector configuration with frames=2 for generality, a more common case would be frames = 1 (one image per trigger).
 
 
 .. tip ::

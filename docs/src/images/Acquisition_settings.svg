@@ -17,14 +17,14 @@
     <text x="185" y="47">idle</text>
     <rect x="220" y="30" width="93"  height="24" fill="#fde9b8" stroke="#999"/>
     <text x="266" y="47">waiting</text>
-    <rect x="313" y="30" width="287" height="24" fill="#cfe8cf" stroke="#999"/>
-    <text x="456" y="47">running</text>
-    <rect x="600" y="30" width="73"  height="24" fill="#fde9b8" stroke="#999"/>
-    <text x="636" y="47">waiting</text>
-    <rect x="673" y="30" width="287" height="24" fill="#cfe8cf" stroke="#999"/>
-    <text x="816" y="47">running</text>
-    <rect x="960" y="30" width="60"  height="24" fill="#eeeeee" stroke="#999"/>
-    <text x="990" y="47">idle</text>
+    <rect x="313" y="30" width="307" height="24" fill="#cfe8cf" stroke="#999"/>
+    <text x="466" y="47">running</text>
+    <rect x="620" y="30" width="53"  height="24" fill="#fde9b8" stroke="#999"/>
+    <text x="646" y="47">waiting</text>
+    <rect x="673" y="30" width="307" height="24" fill="#cfe8cf" stroke="#999"/>
+    <text x="826" y="47">running</text>
+    <rect x="980" y="30" width="40"  height="24" fill="#eeeeee" stroke="#999"/>
+    <text x="1000" y="47">idle</text>
   </g>
 
   <!-- software start -->
@@ -54,6 +54,14 @@
     <rect x="680" y="155" width="50" height="35" fill="#5b9bd5" stroke="#2e6da4"/>
     <rect x="770" y="155" width="50" height="35" fill="#5b9bd5" stroke="#2e6da4"/>
 
+    <!-- dead time (readout) after each frame -->
+    <rect x="280" y="155" width="20" height="35" fill="#e3e3e3" stroke="#999"/>
+    <rect x="370" y="155" width="20" height="35" fill="#e3e3e3" stroke="#999"/>
+    <rect x="460" y="155" width="20" height="35" fill="#e3e3e3" stroke="#999"/>
+    <rect x="640" y="155" width="20" height="35" fill="#e3e3e3" stroke="#999"/>
+    <rect x="730" y="155" width="20" height="35" fill="#e3e3e3" stroke="#999"/>
+    <rect x="820" y="155" width="20" height="35" fill="#e3e3e3" stroke="#999"/>
+
     <!-- frame numbers -->
     <g font-size="11" fill="#fff" text-anchor="middle">
       <text x="255" y="177">1</text><text x="345" y="177">2</text><text x="435" y="177">3</text>
@@ -64,8 +72,8 @@
     <g stroke="#999" stroke-dasharray="3,3">
       <line x1="173" y1="-6" x2="173" y2="190"/>
       <line x1="533" y1="-6" x2="533" y2="190"/>
-      <line x1="460" y1="-6" x2="460" y2="155"/>
-      <line x1="820" y1="-6" x2="820" y2="155"/>
+      <line x1="480" y1="-6" x2="480" y2="190"/>
+      <line x1="840" y1="-6" x2="840" y2="190"/>
     </g>
 
     <!-- delay -->
@@ -83,12 +91,12 @@
     <!-- exptime and dead time -->
     <line x1="230" y1="205" x2="280" y2="205" stroke="#555" marker-start="url(#arr)" marker-end="url(#arr)"/>
     <text x="255" y="222" text-anchor="middle">exptime</text>
-    <line x1="282" y1="205" x2="318" y2="205" stroke="#555" marker-start="url(#arr)" marker-end="url(#arr)"/>
+    <line x1="282" y1="205" x2="298" y2="205" stroke="#555" marker-start="url(#arr)" marker-end="url(#arr)"/>
     <text x="300" y="238" text-anchor="middle">dead time</text>
 
     <!-- waiting for next trigger -->
-    <text x="497" y="166" text-anchor="middle" font-size="11" fill="#666">waits for</text>
-    <text x="497" y="181" text-anchor="middle" font-size="11" fill="#666">trigger</text>
+    <text x="506" y="166" text-anchor="middle" font-size="11" fill="#666">waits for</text>
+    <text x="506" y="181" text-anchor="middle" font-size="11" fill="#666">trigger</text>
 
     <!-- frames braces -->
     <path d="M230,255 v8 H460 v-8" fill="none" stroke="#555"/>
@@ -97,7 +105,7 @@
     <text x="705" y="280" text-anchor="middle">frames = 3 (per trigger)</text>
 
     <!-- triggers brace -->
-    <path d="M173,298 v8 H820 v-8" fill="none" stroke="#555"/>
-    <text x="496" y="326" text-anchor="middle"><tspan font-weight="bold">triggers = 2</tspan>   →   #images = frames × triggers = 6</text>
+    <path d="M173,298 v8 H840 v-8" fill="none" stroke="#555"/>
+    <text x="506" y="326" text-anchor="middle"><tspan font-weight="bold">triggers = 2</tspan>   →   #images = frames × triggers = 6</text>
   </g>
 </svg>

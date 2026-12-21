@@ -20,16 +20,20 @@ This page describes how to start and stop an acquisition, and the parameters tha
 1. Acquisition Control
 ----------------------
 
-These commands control the acquisition, such as starting and stopping the detector and receiver.
+The acquisition, such as starting and stopping the detector and receiver, is controlled either with dedicated executables, or with commands run through ``sls_detector_put`` / ``sls_detector_get`` (or ``sls_detector``).
+
+**Executables**
+
+These are standalone programs, run directly from the shell:
 
 .. list-table::
    :header-rows: 1
    :widths: 22 78
 
-   * - Command
+   * - Executable
      - Description
    * - `sls_detector_acquire <commandline.html#term-acquire>`_
-     - | Runs one complete acquisition and returns only when it is done. It also handles the receiver, if one is configured. Progress is printed.
+     - | Runs one complete acquisition and returns only when it is done. It also handles the receiver, if one is configured. Progress is printed. Also available as ``sls_detector_put acquire``.
 
        | See :ref:`acquire cycle`.
        
@@ -41,6 +45,16 @@ These commands control the acquisition, such as starting and stopping the detect
 
        See :ref:`acquisition commands comparison`.
 
+**Commands**
+
+These are run with ``sls_detector_put`` / ``sls_detector_get``, or ``sls_detector``, for example ``sls_detector_put start`` or ``sls_detector_get status``. See `Command Execution <commandline.html#command-execution>`_ for details.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 78
+
+   * - Command
+     - Description
    * - `start <commandline.html#term-start>`_
      - | Starts the detector only and returns immediately. The detector status changes to *running* or *waiting* and goes back to *idle* by itself at the end of the acquisition. Therefore, `stop <commandline.html#term-stop>`_ is not needed unless to abort early.
        

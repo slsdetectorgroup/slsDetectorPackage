@@ -607,24 +607,26 @@ If the slaves cannot be stopped in sync mode, see :ref:`Cannot stop slaves<Jungf
 
 **Additional parameters (Jungfrau only):**
 
-.. list-table::
-   :header-rows: 1
-   :widths: 22 78
+**Extra storage cells:** `extrastoragecells <commandline.html#term-extrastoragecells-0-15>`_
 
-   * - Command
-     - Description
-   * - `extrastoragecells <commandline.html#term-extrastoragecells-0-15>`_
-     - Number of additional storage cells (0-15, default 0). Only for chip v1.0 and in the future chipv1.2. With n additional storage cells, every frame (or trigger) takes a burst of n + 1 images, one in each storage cell, which are read out afterwards. So::
+Number of additional storage cells (0-15, default 0). Only for chip v1.0 and in the future chipv1.2. With n additional storage cells, every frame (or trigger) takes a burst of n + 1 images, one in each storage cell, which are read out afterwards. So::
 
-           #images = #frames x #triggers x (#extrastoragecells + 1)
+    #images = #frames x #triggers x (#extrastoragecells + 1)
 
-       The dead time in this burst mode is different from normal mode.
-   * - `storagecell_start <commandline.html#term-storagecell_start-0-max>`_
-     - Storage cell that stores the first image of the series.
-   * - `storagecell_delay <commandline.html#term-storagecell_delay-duration-0-1638375-ns-optional-unit-ns-us-ms-s>`_
-     - Additional delay between 2 consecutive exposures in burst mode (storage cells). Only for chip v1.0 and in the future chipv1.2.
+The dead time in this burst mode is different from normal mode. All n + 1 images are read out after the burst, so the period must be at least::
 
-    
+    period >= (exptime + internal readout time (842 us) + storagecell_delay) x (#extrastoragecells + 1)
+
+**Storage cell start:** `storagecell_start <commandline.html#term-storagecell_start-0-max>`_
+
+Storage cell that stores the first image of the series. Default is 15.
+
+**Storage cell delay:** `storagecell_delay <commandline.html#term-storagecell_delay-duration-0-1638375-ns-optional-unit-ns-us-ms-s>`_
+
+Additional delay between 2 consecutive exposures in burst mode (storage cells). Only for chip v1.0 and in the future chipv1.2.
+
+Extra storage cells can be used in *trigger* or *auto* timing mode.
+
 .. note ::
 
   Before using these features, the users are strongly advised to discuss the mode of operation and its limitations with the detector development team.

@@ -8,6 +8,6 @@
 #define APIMOENCH     "0.0.0 0x261109"
 #define APIEIGER      "0.0.0 0x261105"
 #define APIXILINXCTB  "0.0.0 0x261106"
-#define APIJUNGFRAU   "0.0.0 0x261109"
+#define APIJUNGFRAU   "0.0.0 0x261221"
 #define APIMYTHEN3    "0.0.0 0x261112"
 #define APIMATTERHORN "0.0.0 0x260529"

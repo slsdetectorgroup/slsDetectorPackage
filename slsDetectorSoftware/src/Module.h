@@ -110,6 +110,7 @@ class Module : public virtual slsDetectorDefs {
     void setAllThresholdEnergy(std::array<int, 3> e_eV,
                                detectorSettings isettings, bool trimbits);
     std::string getSettingsDir() const;
+    void updateRxThresholdEnergyMetadata();
     std::string setSettingsDir(const std::string &dir);
     void loadTrimbits(const std::string &fname);
     void saveTrimbits(const std::string &fname);
@@ -206,7 +207,7 @@ class Module : public virtual slsDetectorDefs {
     void startAcquisition();
     void startReadout();
     void stopAcquisition();
-    void restreamStopFromReceiver();
+    void streamRxDummyHeader();
     void startAndReadAll();
     runStatus getRunStatus() const;
     runStatus getReceiverStatus() const;
@@ -416,6 +417,8 @@ class Module : public virtual slsDetectorDefs {
     void setTimingInfoDecoder(const defs::timingInfoDecoder enable);
     defs::collectionMode getCollectionMode() const;
     void setCollectionMode(const defs::collectionMode enable);
+    defs::hdrParameters getHDR() const;
+    void setHDR(const defs::hdrParameters par);
 
     /**************************************************
      *                                                *

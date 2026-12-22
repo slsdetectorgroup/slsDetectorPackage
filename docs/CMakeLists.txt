@@ -11,7 +11,7 @@ add_executable(gendoc src/gendoc.cpp)
 # This is a bit hacky, but better than exposing stuff? 
 target_include_directories(gendoc PRIVATE ${PROJECT_SOURCE_DIR}/slsDetectorSoftware/src)
 target_link_libraries(gendoc PRIVATE
-  slsDetectorShared
+  slsDetectorStatic
 )
 set_target_properties(gendoc PROPERTIES 
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin
@@ -35,12 +35,13 @@ set(SPHINX_SOURCE_FILES
   src/consuming.rst
   src/dependencies.rst
   src/detector.rst
+  src/pyctb.rst
   src/index.rst
   src/installation.rst
   src/pydetector.rst
   src/pyenums.rst
   src/pyexamples.rst
-  src/pyPatternGenerator.rst
+  src/pypatterngenerator.rst
   src/servers.rst
   src/multidet.rst
   src/receiver_api.rst
@@ -70,7 +71,10 @@ set(SPHINX_SOURCE_FILES
   src/dataformat.rst
   src/softwarearchitecture.rst
   src/configcommands.rst
+  src/acquisitionparameters.rst
   src/Versioning.rst
+  src/Testing.rst
+  src/pypower.rst 
 )
 
 foreach(filename ${SPHINX_SOURCE_FILES})
@@ -104,7 +108,7 @@ add_custom_target(docs
               gendoc
               COMMAND python gen_server_doc.py
               COMMAND ${DOXYGEN_EXECUTABLE} ${DOXYGEN_OUT}
-              COMMAND ${SPHINX_EXECUTABLE} -a -b html
+              COMMAND ${SPHINX_EXECUTABLE} -W -a -b html
               -Dbreathe_projects.slsDetectorPackage=${CMAKE_CURRENT_BINARY_DIR}/xml
               -c "${SPHINX_BUILD}"
               ${SPHINX_BUILD}/src 
@@ -112,7 +116,7 @@ add_custom_target(docs
               COMMENT "Generating documentation with Sphinx")
 
 add_custom_target(rst
-              COMMAND ${SPHINX_EXECUTABLE} -a -b html
+              COMMAND ${SPHINX_EXECUTABLE} -W -a -b html
               -Dbreathe_projects.slsDetectorPackage=${CMAKE_CURRENT_BINARY_DIR}/xml
               -c "${SPHINX_BUILD}"
               ${SPHINX_BUILD}/src 

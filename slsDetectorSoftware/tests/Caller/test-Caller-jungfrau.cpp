@@ -17,29 +17,21 @@ using test::PUT;
 
 /* dacs */
 
-TEST_CASE("Setting and reading back Jungfrau dacs", "[.cmdcall][.dacs]") {
+TEST_CASE("jungfrau dac", "[.detectorintegration][dacs]") {
     // vb_comp, vdd_prot, vin_com, vref_prech, vb_pixbuf, vb_ds, vref_ds,
     // vref_comp
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
     if (det_type == defs::JUNGFRAU) {
-        SECTION("vb_comp") { test_dac_caller(defs::VB_COMP, "vb_comp", 1220); }
-        SECTION("vdd_prot") {
-            test_dac_caller(defs::VDD_PROT, "vdd_prot", 3000);
-        }
-        SECTION("vin_com") { test_dac_caller(defs::VIN_COM, "vin_com", 1053); }
-        SECTION("vref_prech") {
-            test_dac_caller(defs::VREF_PRECH, "vref_prech", 1450);
-        }
-        SECTION("vb_pixbuf") {
-            test_dac_caller(defs::VB_PIXBUF, "vb_pixbuf", 750);
-        }
-        SECTION("vb_ds") { test_dac_caller(defs::VB_DS, "vb_ds", 1000); }
-        SECTION("vref_ds") { test_dac_caller(defs::VREF_DS, "vref_ds", 480); }
-        SECTION("vref_comp") {
-            test_dac_caller(defs::VREF_COMP, "vref_comp", 420);
-        }
+        SECTION("vb_comp") { test_dac_caller(defs::VB_COMP, 1220); }
+        SECTION("vdd_prot") { test_dac_caller(defs::VDD_PROT, 3000); }
+        SECTION("vin_com") { test_dac_caller(defs::VIN_COM, 1053); }
+        SECTION("vref_prech") { test_dac_caller(defs::VREF_PRECH, 1450); }
+        SECTION("vb_pixbuf") { test_dac_caller(defs::VB_PIXBUF, 750); }
+        SECTION("vb_ds") { test_dac_caller(defs::VB_DS, 1000); }
+        SECTION("vref_ds") { test_dac_caller(defs::VREF_DS, 480); }
+        SECTION("vref_comp") { test_dac_caller(defs::VREF_COMP, 420); }
         // eiger
         REQUIRE_THROWS(caller.call("vthreshold", {}, -1, GET));
         REQUIRE_THROWS(caller.call("vsvp", {}, -1, GET));
@@ -95,7 +87,7 @@ TEST_CASE("Setting and reading back Jungfrau dacs", "[.cmdcall][.dacs]") {
 
 /* Network Configuration (Detector<->Receiver) */
 
-TEST_CASE("selinterface", "[.cmdcall]") {
+TEST_CASE("selinterface", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -126,7 +118,7 @@ TEST_CASE("selinterface", "[.cmdcall]") {
 
 /* Jungfrau/moench Specific */
 
-TEST_CASE("temp_threshold", "[.cmdcall]") {
+TEST_CASE("temp_threshold", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -156,7 +148,7 @@ TEST_CASE("temp_threshold", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("chipversion", "[.cmdcall]") {
+TEST_CASE("chipversion", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -168,7 +160,7 @@ TEST_CASE("chipversion", "[.cmdcall]") {
     REQUIRE_THROWS(caller.call("chipversion", {"0"}, -1, PUT));
 }
 
-TEST_CASE("temp_control", "[.cmdcall]") {
+TEST_CASE("temp_control", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -198,7 +190,7 @@ TEST_CASE("temp_control", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("temp_event", "[.cmdcall]") {
+TEST_CASE("temp_event", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -219,7 +211,7 @@ TEST_CASE("temp_event", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("autocompdisable", "[.cmdcall]") {
+TEST_CASE("autocompdisable", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -249,7 +241,7 @@ TEST_CASE("autocompdisable", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("compdisabletime", "[.cmdcall]") {
+TEST_CASE("compdisabletime", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -279,13 +271,14 @@ TEST_CASE("compdisabletime", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("extrastoragecells", "[.cmdcall]") {
+TEST_CASE("extrastoragecells", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
     if (det_type == defs::JUNGFRAU) {
-        // chip version 1.0
-        if (det.getChipVersion().squash() * 10 == 10) {
+        auto chipVersion = static_cast<int>(det.getChipVersion().squash() * 10);
+        // currently only chip version 1.0, later firmware for 1.2
+        if (chipVersion == 10) { //} || chipVersion == 12) {
             auto prev_val = det.getNumberOfAdditionalStorageCells().tsquash(
                 "inconsistent #additional storage cells to test");
             {
@@ -322,7 +315,7 @@ TEST_CASE("extrastoragecells", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("storagecell_start", "[.cmdcall]") {
+TEST_CASE("storagecell_start", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -334,7 +327,8 @@ TEST_CASE("storagecell_start", "[.cmdcall]") {
             REQUIRE(oss.str() == "storagecell_start 1\n");
         }
         // chip version 1.0
-        if (det.getChipVersion().squash() * 10 == 10) {
+        auto chipVersion = static_cast<int>(det.getChipVersion().squash() * 10);
+        if (chipVersion == 10 || chipVersion == 12) {
             std::ostringstream oss;
             caller.call("storagecell_start", {"15"}, -1, PUT, oss);
             REQUIRE(oss.str() == "storagecell_start 15\n");
@@ -367,13 +361,14 @@ TEST_CASE("storagecell_start", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("storagecell_delay", "[.cmdcall]") {
+TEST_CASE("storagecell_delay", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
     if (det_type == defs::JUNGFRAU) {
-        // chip version 1.0
-        if (det.getChipVersion().squash() * 10 == 10) {
+        // chip version 1.0 and 1.2
+        auto chipVersion = static_cast<int>(det.getChipVersion().squash() * 10);
+        if (chipVersion == 10 || chipVersion == 12) {
             auto prev_val = det.getStorageCellDelay();
             {
                 std::ostringstream oss;
@@ -408,7 +403,7 @@ TEST_CASE("storagecell_delay", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("gainmode", "[.cmdcall]") {
+TEST_CASE("gainmode", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -457,13 +452,14 @@ TEST_CASE("gainmode", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("filtercells", "[.cmdcall]") {
+TEST_CASE("filtercells", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
     if (det_type == defs::JUNGFRAU) {
         // chip version 1.1
-        if (det.getChipVersion().squash() * 10 == 11) {
+        auto chipVersion = static_cast<int>(det.getChipVersion().squash() * 10);
+        if (chipVersion == 11) {
             auto prev_val = det.getNumberOfFilterCells();
             {
                 std::ostringstream oss;
@@ -490,7 +486,7 @@ TEST_CASE("filtercells", "[.cmdcall]") {
                 det.setNumberOfFilterCells(prev_val[i], {i});
             }
         }
-        // chip version 1.0
+        // chip version 1.0 and 1.2
         else {
             // cannot set/get filter cell
             REQUIRE_THROWS(caller.call("filtercells", {"1"}, -1, PUT));
@@ -501,7 +497,7 @@ TEST_CASE("filtercells", "[.cmdcall]") {
         REQUIRE_THROWS(caller.call("filtercells", {"0"}, -1, PUT));
     }
 }
-TEST_CASE("pedestalmode", "[.cmdcall]") {
+TEST_CASE("pedestalmode", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -520,9 +516,11 @@ TEST_CASE("pedestalmode", "[.cmdcall]") {
 
         REQUIRE_THROWS(caller.call("pedestalmode", {"256", "10"}, -1, PUT));
         REQUIRE_THROWS(caller.call("pedestalmode", {"-1", "10"}, 0, PUT));
-        REQUIRE_THROWS(caller.call("pedestalmode", {"20", "1000"}, 0, PUT));
+        REQUIRE_THROWS(caller.call("pedestalmode", {"20", "65536"}, 0, PUT));
         REQUIRE_THROWS(caller.call("pedestalmode", {"2000", "100"}, 0, PUT));
         REQUIRE_THROWS(caller.call("pedestalmode", {"20", "-1"}, 0, PUT));
+
+        REQUIRE_NOTHROW(caller.call("pedestalmode", {"20", "4000"}, 0, PUT));
 
         {
             std::ostringstream oss;
@@ -657,7 +655,7 @@ TEST_CASE("pedestalmode", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("timing_info_decoder", "[.cmdcall]") {
+TEST_CASE("timing_info_decoder", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     if (det.getDetectorType().squash() == defs::JUNGFRAU &&
@@ -686,7 +684,7 @@ TEST_CASE("timing_info_decoder", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("collectionmode", "[.cmdcall]") {
+TEST_CASE("collectionmode", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     if (det.getDetectorType().squash() == defs::JUNGFRAU) {
@@ -714,7 +712,7 @@ TEST_CASE("collectionmode", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("sync", "[.cmdcall]") {
+TEST_CASE("sync", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -790,6 +788,47 @@ TEST_CASE("sync", "[.cmdcall]") {
     } else {
         REQUIRE_THROWS(caller.call("sync", {}, -1, GET));
         REQUIRE_THROWS(caller.call("sync", {"0"}, -1, PUT));
+    }
+}
+
+TEST_CASE("hdr", "[.detectorintegration]") {
+    Detector det;
+    Caller caller(&det);
+    auto det_type = det.getDetectorType().squash();
+    if (det_type == defs::JUNGFRAU) {
+        // disable and args
+        REQUIRE_THROWS(caller.call("hdr", {"0", "synchrotron"}, -1, PUT));
+        // invalid enable
+        REQUIRE_THROWS(caller.call("hdr", {"2"}, -1, PUT));
+        // no operation mode
+        REQUIRE_THROWS(caller.call("hdr", {"1"}, -1, PUT));
+        // invalid operation mode
+        REQUIRE_THROWS(caller.call("hdr", {"invalid"}, -1, PUT));
+        // TODO: implement get chip type to get hdr, throw if !hdr and trying
+        // fel for oper mode and not throw if hdr
+        {
+            std::ostringstream oss;
+            REQUIRE_NOTHROW(caller.call("hdr", {"synchrotron"}, -1, PUT, oss));
+            REQUIRE(oss.str() == "hdr [enabled synchrotron]\n");
+        }
+        {
+            std::ostringstream oss;
+            REQUIRE_NOTHROW(caller.call("hdr", {}, -1, GET, oss));
+            REQUIRE(oss.str() == "hdr [enabled synchrotron]\n");
+        }
+        {
+            std::ostringstream oss;
+            REQUIRE_NOTHROW(caller.call("hdr", {"0"}, -1, PUT, oss));
+            REQUIRE(oss.str() == "hdr [disabled]\n");
+        }
+        {
+            std::ostringstream oss;
+            REQUIRE_NOTHROW(caller.call("hdr", {}, -1, GET, oss));
+            REQUIRE(oss.str() == "hdr [disabled]\n");
+        }
+    } else {
+        REQUIRE_THROWS(caller.call("hdr", {}, -1, GET));
+        REQUIRE_THROWS(caller.call("hdr", {"0"}, -1, PUT));
     }
 }
 

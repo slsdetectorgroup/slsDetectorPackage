@@ -714,11 +714,11 @@ class Detector {
 
     /** [Jungfrau][Moench][Gotthard2]  Number of udp interfaces to stream data
      * from detector. Default is 1. \n Also enables second interface in receiver
-     * for listening (Writes a file per interface if writing enabled). \n Also
-     * restarts client and receiver zmq sockets if zmq streaming enabled. \n
-     * [Gotthard2] second interface enabled to send veto information via 10Gbps
-     * for debugging. By default, if veto enabled, it is sent via 2.5 gbps
-     * interface. \nSetting this resets the receiver roi */
+     * for listening on port udp_dstport + 1 (Writes a file per interface if
+     * writing enabled). \n Also restarts client and receiver zmq sockets if zmq
+     * streaming enabled. \n [Gotthard2] second interface enabled to send veto
+     * information via 10Gbps for debugging. By default, if veto enabled, it is
+     * sent via 2.5 gbps interface. \nSetting this resets the receiver roi */
     void setNumberofUDPInterfaces(int n, Positions pos = {});
 
     /** [Jungfrau][Moench] */
@@ -1004,6 +1004,9 @@ class Detector {
 
     void clearRxROI();
 
+    /** Returns true if the current ROI covers the complete detector (default)*/
+    bool isCompleteRxRoi() const;
+
     ///@}
 
     /** @name File */
@@ -1161,6 +1164,7 @@ class Detector {
      */
     void setRxZmqHwm(const int limit);
 
+    void streamRxDummyHeader(Positions pos = {}) const;
     ///@}
 
     /** @name Eiger Specific */
@@ -1397,6 +1401,13 @@ class Detector {
 
     /** [Jungfrau] */
     void setCollectionMode(defs::collectionMode value, Positions pos = {});
+
+    /** [Jungfrau] */
+    Result<defs::hdrParameters> getHDR(Positions pos = {}) const;
+
+    /** [Jungfrau] Enabling with FEL mode can only be used with chip version
+     * '1.2 HDR'*/
+    void setHDR(const defs::hdrParameters par, Positions pos = {});
 
     ///@}
 

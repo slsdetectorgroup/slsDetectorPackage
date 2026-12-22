@@ -2009,9 +2009,9 @@ int configureMAC() {
         uint32_t addr = BASE_UDP_RAM;
         // calculate rxr endpoint offset
         addr += (iRxEntry * RXR_ENDPOINT_OFST); // TODO: is there round robin
-        // get struct memory
-        udp_header *udp =
-            (udp_header *)(Nios_getBaseAddress() + addr / (sizeof(u_int32_t)));
+        // build udp header
+        udp_header header;
+        udp_header *udp = &header;
         memset(udp, 0, sizeof(udp_header));
 
         //  mac addresses
@@ -2042,6 +2042,13 @@ int configureMAC() {
         // total length is redefined in firmware
 
         calcChecksum(udp);
+
+        // force FPGA writes to be aligned and in order
+        if (bus_w_block(addr, udp, sizeof(udp_header), false) == FAIL) {
+            LOG(logERROR, ("Failed to write UDP header\n"));
+            return FAIL;
+        }
+
         if (iRxEntry < numUdpDestinations) {
             LOG(logINFO, ("\tIP checksum : 0x%lx\n\n", udp->ip_checksum));
         }
@@ -2197,6 +2204,7 @@ int powerChip(int on) {
         if (on) {
             LOG(logINFO, ("Powering chip: on\n"));
             bus_w(CONTROL_REG, bus_r(CONTROL_REG) | CONTROL_PWR_CHIP_MSK);
+            usleep(50 * 1000); // wait for chip to be ready
         } else {
             LOG(logINFO, ("Powering chip: off\n"));
             bus_w(CONTROL_REG, bus_r(CONTROL_REG) & ~CONTROL_PWR_CHIP_MSK);

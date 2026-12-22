@@ -190,6 +190,7 @@ void Implementation::SetupListener(int i) {
     listener[i]->SetIsOutsideRoi(portRois[i].noRoi());
     listener[i]->SetDetectorDatastream(detectorDataStream[i]);
     listener[i]->SetSilentMode(silentMode);
+    listener[i]->SetReadNRows(readNRows);
 }
 
 void Implementation::SetupDataProcessor(int i) {
@@ -483,10 +484,14 @@ void Implementation::setFileFormat(const fileFormat f) {
     LOG(logINFO) << "File Format: " << ToString(fileFormatType);
 }
 
-std::string Implementation::getFilePath() const { return filePath; }
+std::string Implementation::getFilePath() const { return filePath.string(); }
 
 void Implementation::setFilePath(const std::string &c) {
-    filePath = c;
+    // check if filePath empty and throw error
+    if (c.empty()) {
+        throw ReceiverError("File path cannot be empty");
+    }
+    filePath = std::filesystem::path(c);
     LOG(logINFO) << "File path: " << filePath;
 }
 
@@ -614,14 +619,8 @@ double Implementation::getProgress() const {
 std::vector<int64_t> Implementation::getNumMissingPackets() const {
     std::vector<int64_t> mp(generalData->numUDPInterfaces);
     for (int i = 0; i < generalData->numUDPInterfaces; ++i) {
-        int np = generalData->packetsPerFrame;
-        uint64_t totnp = np;
-        // ReadNRows
-        if (readNRows != (int)generalData->maxRowsPerReadout) {
-            totnp = ((readNRows * np) / generalData->maxRowsPerReadout);
-        }
-        totnp *= numberOfTotalFrames;
-        mp[i] = listener[i]->GetNumMissingPacket(stoppedFlag, totnp);
+        mp[i] =
+            listener[i]->GetNumMissingPacket(stoppedFlag, numberOfTotalFrames);
     }
     return mp;
 }
@@ -651,7 +650,7 @@ void Implementation::startReceiver() {
                 generalData->dynamicRange,
                 numPorts,
                 static_cast<size_t>(generalData->imageSize),
-                filePath,
+                filePath.string(),
                 fileName,
                 fileIndex,
                 quadEnable,
@@ -813,7 +812,8 @@ void Implementation::startReadout() {
                     << "waiting for all packets, previousValue:"
                     << previousValue
                     << " totalPacketsReceived: " << totalPacketsReceived;
-                /* TODO! Need to find optimal time **/
+                /* TODO! Need to find optimal time - xilinx and jungfrau need
+                 * more time */
                 std::this_thread::sleep_for(std::chrono::milliseconds(5));
                 previousValue = totalPacketsReceived;
                 totalPacketsReceived = 0;
@@ -837,10 +837,13 @@ void Implementation::shutDownUDPSockets() {
         it->ShutDownUDPSocket();
 }
 
-void Implementation::restreamStop() {
-    for (const auto &it : dataStreamer)
-        it->RestreamStop();
-    LOG(logINFO) << "Restreaming Dummy Header via ZMQ successful";
+void Implementation::streamRxDummyHeader() {
+    std::string fnametostream = (filePath / fileName).string();
+    for (const auto &it : dataStreamer) {
+        it->SetFileName(fnametostream);
+        it->StreamRxDummyHeader();
+    }
+    LOG(logINFO) << "Streaming Dummy Header via ZMQ successful";
 }
 
 void Implementation::ResetParametersforNewAcquisition() {
@@ -850,11 +853,11 @@ void Implementation::ResetParametersforNewAcquisition() {
         it->ResetParametersforNewAcquisition();
 
     if (dataStreamEnable) {
-        std::ostringstream os;
-        os << filePath << '/' << fileName;
-        std::string fnametostream = os.str();
-        for (const auto &it : dataStreamer)
-            it->ResetParametersforNewAcquisition(fnametostream);
+        std::string fnametostream = (filePath / fileName).string();
+        for (const auto &it : dataStreamer) {
+            it->ResetParametersforNewAcquisition();
+            it->SetFileName(fnametostream);
+        }
     }
 }
 
@@ -873,21 +876,28 @@ void Implementation::CreateUDPSockets() {
 void Implementation::SetupWriter() {
 
     try {
-        // check if filePath empty and throw error
-        if (filePath.empty()) {
-            throw ReceiverError("File path cannot be empty");
-        }
         // check if folder exists and throw if it cant create
-        mkdir_p(filePath);
+        if (filePath.empty()) {
+            throw RuntimeError("File path cannot be empty. Please set file "
+                               "path before starting acquisition.");
+        }
+        if (!std::filesystem::exists(filePath)) {
+            try {
+                std::filesystem::create_directories(filePath);
+            } catch (const std::filesystem::filesystem_error &e) {
+                throw RuntimeError("Could not create directory: " +
+                                   filePath.string() + ". Error: " + e.what());
+            }
+        }
         // create first files
         for (unsigned int i = 0; i < dataProcessor.size(); ++i) {
-            std::ostringstream os;
-            os << filePath << "/" << fileName << "_d"
-               << (modulePos * generalData->numUDPInterfaces + i);
-            std::string fileNamePrefix = os.str();
-            dataProcessor[i]->CreateFirstFiles(fileNamePrefix, fileIndex,
-                                               overwriteEnable, silentMode,
-                                               detectorDataStream[i]);
+
+            std::string fileNamePrefix =
+                fileName + "_d" +
+                std::to_string(modulePos * generalData->numUDPInterfaces + i);
+            dataProcessor[i]->CreateFirstFiles(
+                filePath, fileNamePrefix, fileIndex, overwriteEnable,
+                silentMode, detectorDataStream[i]);
         }
     } catch (const RuntimeError &e) {
         shutDownUDPSockets();
@@ -1132,6 +1142,13 @@ void Implementation::setNumberofUDPInterfaces(const int n) {
 
         // test socket buffer size with current set up
         setUDPSocketBufferSize(0);
+
+        // set up file write if enabled
+        if (fileWriteEnable) {
+            for (const auto &it : dataProcessor)
+                it->SetupFileWriter(fileWriteEnable, fileFormatType,
+                                    &hdf5LibMutex);
+        }
     }
 
     LOG(logINFO) << "Number of Interfaces: " << generalData->numUDPInterfaces;
@@ -1275,7 +1292,26 @@ void Implementation::setStreamingPort(const uint16_t i) {
     LOG(logINFO) << "Streaming Port: " << streamingPort;
 }
 
-int Implementation::getStreamingHwm() const { return streamingHwm; }
+int Implementation::getStreamingHwm() const {
+    switch (dataStreamer.size()) {
+    case 0:
+        return streamingHwm;
+    case 2:
+        if (dataStreamer[0]->GetZmqHwm() != dataStreamer[1]->GetZmqHwm()) {
+            throw RuntimeError(
+                "Streaming Hwm is not same for all data streamers: " +
+                std::to_string(dataStreamer[0]->GetZmqHwm()) + ", " +
+                std::to_string(dataStreamer[1]->GetZmqHwm()));
+        }
+        [[fallthrough]];
+    case 1:
+        return dataStreamer[0]->GetZmqHwm();
+        break;
+    default:
+        throw RuntimeError("Invalid number of data streamers: " +
+                           std::to_string(dataStreamer.size()));
+    }
+}
 
 void Implementation::setStreamingHwm(const int i) {
     streamingHwm = i;
@@ -1684,6 +1720,8 @@ int Implementation::getReadNRows() const { return readNRows; }
 
 void Implementation::setReadNRows(const int value) {
     readNRows = value;
+    for (const auto &it : listener)
+        it->SetReadNRows(readNRows);
     LOG(logINFO) << "Number of rows: " << readNRows;
 }
 

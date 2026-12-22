@@ -153,6 +153,7 @@ class Caller {
     std::string gates(int action);
     std::string getbit(int action);
     std::string hardwareversion(int action);
+    std::string hdr(int action);
     std::string highvoltage(int action);
     std::string hostname(int action);
     std::string im_a(int action);
@@ -161,6 +162,7 @@ class Caller {
     std::string im_d(int action);
     std::string im_io(int action);
     std::string imagetest(int action);
+    std::string include(int action);
     std::string initialchecks(int action);
     std::string inj_ch(int action);
     std::string interpolation(int action);
@@ -258,6 +260,7 @@ class Caller {
     std::string rx_start(int action);
     std::string rx_status(int action);
     std::string rx_stop(int action);
+    std::string rx_streamdummyheader(int action);
     std::string rx_tcpport(int action);
     std::string rx_threads(int action);
     std::string rx_udpsocksize(int action);
@@ -497,6 +500,7 @@ class Caller {
         {"gates", &Caller::gates},
         {"getbit", &Caller::getbit},
         {"hardwareversion", &Caller::hardwareversion},
+        {"hdr", &Caller::hdr},
         {"highvoltage", &Caller::highvoltage},
         {"hostname", &Caller::hostname},
         {"im_a", &Caller::im_a},
@@ -505,6 +509,7 @@ class Caller {
         {"im_d", &Caller::im_d},
         {"im_io", &Caller::im_io},
         {"imagetest", &Caller::imagetest},
+        {"include", &Caller::include},
         {"initialchecks", &Caller::initialchecks},
         {"inj_ch", &Caller::inj_ch},
         {"interpolation", &Caller::interpolation},
@@ -605,6 +610,7 @@ class Caller {
         {"rx_start", &Caller::rx_start},
         {"rx_status", &Caller::rx_status},
         {"rx_stop", &Caller::rx_stop},
+        {"rx_streamdummyheader", &Caller::rx_streamdummyheader},
         {"rx_tcpport", &Caller::rx_tcpport},
         {"rx_threads", &Caller::rx_threads},
         {"rx_udpsocksize", &Caller::rx_udpsocksize},

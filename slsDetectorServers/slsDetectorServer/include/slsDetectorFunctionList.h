@@ -24,6 +24,7 @@
 #include "mythen3.h"
 #endif
 
+#include <stdbool.h>
 #include <stdio.h> // FILE
 #include <stdlib.h>
 #include <sys/types.h>
@@ -95,8 +96,16 @@ u_int16_t getHardwareSerialNumber();
 int isHardwareVersion_1_0();
 #endif
 #if defined(JUNGFRAUD)
-int getChipVersion();
-void setChipVersion(int version);
+int getChipVersionInFPGA();
+int findChipIndex(enum CHIPINDEX *ind, char *cval, char *mess);
+int setChipVersionIntFromConfigFile(int val,
+                                    char *mess); // for backward compatibility
+int setChipVersionStringFromConfigFile(char *cval, char *mess);
+int setChipIndex(enum CHIPINDEX ind, char *mess);
+enum CHIPINDEX getChipIndex();
+int validateChipIndex(enum CHIPINDEX ind, char *mess);
+void setChipIndexAllowedFeatures();
+int setChipVersionInFPGA(char *mess);
 #endif
 #ifndef EIGERD
 u_int32_t getDetectorNumber();
@@ -241,8 +250,13 @@ int getReadoutMode();
 
 // parameters - timer
 #if defined(JUNGFRAUD)
-int selectStoragecellStart(int pos);
-int getMaxStoragecellStart();
+int getStorageCellStartFromStorageCellReg();
+void setStorageCellStartFromStorageCellReg(int pos);
+int getStorageCellStartFromChipConfig();
+void setStorageCellStartFromChipConfig(int pos);
+int getStorageCellStart();
+int setStorageCellStart(int pos);
+int getMaxStorageCellStart();
 #endif
 #if defined(JUNGFRAUD) || defined(MOENCHD) || defined(EIGERD) ||               \
     defined(CHIPTESTBOARDD) || defined(XILINX_CHIPTESTBOARDD) ||               \
@@ -483,9 +497,16 @@ void setFirstUDPDestination(int value);
 #if defined(JUNGFRAUD) || defined(MOENCHD)
 void selectPrimaryInterface(int val);
 int getPrimaryInterface();
-void setupHeader(int iRxEntry, enum interfaceType type, uint32_t destip,
-                 uint64_t destmac, uint16_t destport, uint64_t sourcemac,
-                 uint32_t sourceip, uint16_t sourceport);
+#endif
+#if defined(JUNGFRAUD) || defined(MOENCHD)
+int setupHeader(int iRxEntry, enum interfaceType type, uint32_t destip,
+                uint64_t destmac, uint16_t destport, uint64_t sourcemac,
+                uint32_t sourceip, uint16_t sourceport);
+#endif
+#ifdef GOTTHARD2D
+int setupHeader(int iRxEntry, int vetoInterface, uint32_t destip,
+                uint64_t destmac, uint16_t destport, uint64_t sourcemac,
+                uint32_t sourceip, uint16_t sourceport);
 #endif
 #if defined(JUNGFRAUD) || defined(MOENCHD) || defined(GOTTHARD2D) ||           \
     defined(MYTHEN3D) || defined(CHIPTESTBOARDD) ||                            \
@@ -541,12 +562,22 @@ int getReadNRows();
 void initReadoutConfiguration();
 int powerChip(int on);
 #ifndef MOENCHD
-int isChipConfigured();
+bool requireChipConfiguration();
+bool hasStorageCellsFeature();
+bool hasFilterResistorFeature();
+bool hasFilterCellsFeature();
+bool hasCurrentSourceNormalFeature();
+bool hasCurrentSource64BitSelectionFeature();
+bool hasStorageCellStartInChipConfig();
+bool hasStepReductionFeature();
+bool isChipConfigured();
 void configureChip();
 int autoCompDisable(int on);
 int setComparatorDisableTime(int64_t val);
 int64_t getComparatorDisableTime();
 void configureASICTimer();
+void configureAsicPrechargeTimer();
+void configureAsicDSTimer();
 #endif
 int setReadoutSpeed(int val);
 int getReadoutSpeed(int *retval);
@@ -574,10 +605,14 @@ uint64_t getSelectCurrentSource();
 int getPedestalMode();
 void getPedestalParameters(uint8_t *frames, uint16_t *loops);
 void setPedestalMode(int enable, uint8_t frames, uint16_t loops);
+void enableStepReduction();
 int setTimingInfoDecoder(enum timingInfoDecoder val);
 int getTimingInfoDecoder(enum timingInfoDecoder *retval);
 int getElectronCollectionMode();
 void setElectronCollectionMode(int enable);
+void updateHDRTimeout();
+int setHDR(bool enable, enum operationMode mode);
+void getHDR(bool *enable, enum operationMode *mode);
 #endif
 
 // eiger specific - iodelay, pulse, rate, temp, activate, delay nw parameter

@@ -5,8 +5,8 @@
 #include "sls/sls_detector_defs.h"
 
 #define MIN_REQRD_VRSN_T_RD_API  0x171220
-#define REQRD_FRMWRE_VRSN_BOARD2 0x250209 // 1.0 pcb (version = 010)
-#define REQRD_FRMWRE_VRSN        0x250208 // 2.0 pcb (version = 011)
+#define REQRD_FRMWRE_VRSN_BOARD2 0x260814 // 1.0 pcb (version = 010)
+#define REQRD_FRMWRE_VRSN        0x260813 // 2.0 pcb (version = 011)
 
 #define NUM_HARDWARE_VERSIONS (2)
 #define HARDWARE_VERSION_NUMBERS                                               \
@@ -37,6 +37,9 @@
 #define CONFIG_FILE         ("config_jungfrau.txt")
 
 /** Default Parameters */
+#define DEFAULT_AUTO_COMP_DISABLE        (0)
+#define DEFAULT_COMP_DISABLE_TIME_v1_0   (5 * 1000) // 5us
+#define DEFAULT_COMP_DISABLE_TIME        (2 * 1000) // 2us
 #define DEFAULT_NUM_FRAMES               (100 * 1000 * 1000)
 #define DEFAULT_STARTING_FRAME_NUMBER    (1)
 #define DEFAULT_NUM_CYCLES               (1)
@@ -55,7 +58,7 @@
 #define DEFAULT_STRG_CLL_STRT_CHIP11     (0x3)
 #define DEFAULT_STRG_CLL_DLY             (0)
 #define DEFAULT_FLIP_ROWS                (0)
-#define DEFAULT_FILTER_RESISTOR          (1) // higher resistor
+#define DEFAULT_FILTER_RESISTOR          (0) // lower resistor
 #define DEFAULT_FILTER_CELL              (0)
 #define DEFAULT_PEDESTAL_MODE            (0)
 #define DEFAULT_PEDESTAL_FRAMES          (1)
@@ -63,7 +66,6 @@
 #define DEFAULT_TIMING_INFO_DECODER      (SWISSFEL)
 #define DEFAULT_ELECTRON_COLLECTION_MODE (0)
 
-#define MAX_PEDESTAL_LOOPS   (0xFF) // until fixed in firmware
 #define HIGHVOLTAGE_MIN      (60)
 #define HIGHVOLTAGE_MAX      (200)
 #define DAC_MIN_MV           (0)
@@ -78,7 +80,7 @@
 #define MAX_THRESHOLD_TEMP_VAL      (127999) // millidegrees
 #define MAX_STORAGE_CELL_VAL        (15)     // 0xF
 #define MAX_STORAGE_CELL_CHIP11_VAL (3)
-#define MAX_STORAGE_CELL_DLY_NS_VAL (ASIC_CTRL_EXPSRE_TMR_MAX_VAL)
+#define MAX_STORAGE_CELL_DLY_NS_VAL (STORAGE_CELL_EXPSRE_TMR_MAX_VAL)
 #define ACQ_TIME_MIN_CLOCK          (2)
 #define ASIC_FILTER_MAX_RES_VALUE   (1)
 #define MAX_SELECT_CHIP10_VAL       (63)
@@ -156,6 +158,11 @@
 #define ADC_OFST_HALF_SPEED_BOARD2_VAL    (0x10)
 #define ADC_OFST_QUARTER_SPEED_BOARD2_VAL (0x08)
 
+#define HDR_SYNC_TIMEOUT_PERCENT  (8)
+#define HDR_SYNC_ACT_TIME_CLK_VAL (1) // 25ns
+#define HDR_FEL_TIMEOUT_PERCENT   (0) // undefined
+#define HDR_FEL_ACT_TIME_CLK_VAL  (0) // undefined
+
 /* Struct Definitions */
 typedef struct udp_header_struct {
     uint32_t udp_destmac_msb;
@@ -211,6 +218,22 @@ enum DACINDEX {
         420   /* J_VREF_COMP */                                                \
     };
 
+enum CHIPINDEX {
+    v1_0,
+    v1_1,
+    v1_2_NORMAL,
+    v1_2_LOW_NOISE,
+    v1_2_HDR,
+    v1_3_BURST_MODE,
+    NUM_CHIP_INDICES
+};
+
+#define CHIP_VALS      {10, 11, 120, 121, 122, 13};
+#define CHIP_VALS_HELP "10, 11, 120, 121, 122, 13"
+#define CHIP_NAMES                                                             \
+    "v1.0", "v1.1", "v1.2 Normal", "v1.2 Low Noise", "v1.2 HDR",               \
+        "v1.3 Burst Mode"
+
 enum MASTERINDEX { MASTER_HARDWARE, OW_MASTER, OW_SLAVE };
 #define MASTER_NAMES "hardware", "master", "slave"
 
@@ -221,6 +244,8 @@ enum MASTERINDEX { MASTER_HARDWARE, OW_MASTER, OW_SLAVE };
     { 1450, 480, 420 }
 #define SPECIAL_DEFAULT_DYNAMICHG0_GAIN_VALS                                   \
     { 1550, 450, 620 }
+#define SPECIAL_DEFAULT_V1_2_GAIN_VALS                                         \
+    { 1500, 480, 460 }
 
 enum NETWORKINDEX { TXN_FRAME, FLOWCTRL_10G };
 enum CLKINDEX { RUN_CLK, ADC_CLK, DBIT_CLK, NUM_CLOCKS };

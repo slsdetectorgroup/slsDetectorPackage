@@ -1520,6 +1520,22 @@ int InferAction::hardwareversion() {
     }
 }
 
+int InferAction::hdr() {
+
+    if (args.size() == 0) {
+        return slsDetectorDefs::GET_ACTION;
+    }
+
+    if (args.size() == 1) {
+        return slsDetectorDefs::PUT_ACTION;
+    }
+
+    else {
+
+        throw RuntimeError("Could not infer action: Wrong number of arguments");
+    }
+}
+
 int InferAction::highvoltage() {
 
     if (args.size() == 0) {
@@ -1607,6 +1623,18 @@ int InferAction::imagetest() {
     if (args.size() == 0) {
         return slsDetectorDefs::GET_ACTION;
     }
+
+    if (args.size() == 1) {
+        return slsDetectorDefs::PUT_ACTION;
+    }
+
+    else {
+
+        throw RuntimeError("Could not infer action: Wrong number of arguments");
+    }
+}
+
+int InferAction::include() {
 
     if (args.size() == 1) {
         return slsDetectorDefs::PUT_ACTION;
@@ -2808,6 +2836,18 @@ int InferAction::rx_status() {
 }
 
 int InferAction::rx_stop() {
+
+    if (args.size() == 0) {
+        return slsDetectorDefs::PUT_ACTION;
+    }
+
+    else {
+
+        throw RuntimeError("Could not infer action: Wrong number of arguments");
+    }
+}
+
+int InferAction::rx_streamdummyheader() {
 
     if (args.size() == 0) {
         return slsDetectorDefs::PUT_ACTION;

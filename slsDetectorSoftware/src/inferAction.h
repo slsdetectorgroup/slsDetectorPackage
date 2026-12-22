@@ -108,6 +108,7 @@ class InferAction {
     int gates();
     int getbit();
     int hardwareversion();
+    int hdr();
     int highvoltage();
     int hostname();
     int im_a();
@@ -116,6 +117,7 @@ class InferAction {
     int im_d();
     int im_io();
     int imagetest();
+    int include();
     int initialchecks();
     int inj_ch();
     int interpolation();
@@ -213,6 +215,7 @@ class InferAction {
     int rx_start();
     int rx_status();
     int rx_stop();
+    int rx_streamdummyheader();
     int rx_tcpport();
     int rx_threads();
     int rx_udpsocksize();
@@ -440,6 +443,7 @@ class InferAction {
         {"gates", &InferAction::gates},
         {"getbit", &InferAction::getbit},
         {"hardwareversion", &InferAction::hardwareversion},
+        {"hdr", &InferAction::hdr},
         {"highvoltage", &InferAction::highvoltage},
         {"hostname", &InferAction::hostname},
         {"im_a", &InferAction::im_a},
@@ -448,6 +452,7 @@ class InferAction {
         {"im_d", &InferAction::im_d},
         {"im_io", &InferAction::im_io},
         {"imagetest", &InferAction::imagetest},
+        {"include", &InferAction::include},
         {"initialchecks", &InferAction::initialchecks},
         {"inj_ch", &InferAction::inj_ch},
         {"interpolation", &InferAction::interpolation},
@@ -548,6 +553,7 @@ class InferAction {
         {"rx_start", &InferAction::rx_start},
         {"rx_status", &InferAction::rx_status},
         {"rx_stop", &InferAction::rx_stop},
+        {"rx_streamdummyheader", &InferAction::rx_streamdummyheader},
         {"rx_tcpport", &InferAction::rx_tcpport},
         {"rx_threads", &InferAction::rx_threads},
         {"rx_udpsocksize", &InferAction::rx_udpsocksize},

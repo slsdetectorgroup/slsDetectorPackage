@@ -48,6 +48,15 @@ bool DetectorImpl::isAllPositions(Positions pos) const {
             (pos.size() == modules.size()));
 }
 
+std::vector<int> DetectorImpl::fillInPositions(Positions pos) const {
+    if (isAllPositions(pos)) {
+        std::vector<int> positions(modules.size());
+        std::iota(begin(positions), end(positions), 0);
+        return positions;
+    }
+    return pos;
+}
+
 void DetectorImpl::setAcquiringFlag(bool flag) { shm()->acquiringFlag = flag; }
 
 int DetectorImpl::getDetectorIndex() const { return detectorIndex; }
@@ -470,22 +479,13 @@ void DetectorImpl::createReceivingDataSockets() {
     size_t numSockets = modules.size() * numUDPInterfaces;
 
     for (size_t iSocket = 0; iSocket < numSockets; ++iSocket) {
-        uint32_t portnum =
-            (modules[iSocket / numUDPInterfaces]->getClientStreamingPort());
+        auto imod = iSocket / numUDPInterfaces;
+        uint32_t portnum = modules[imod]->getClientStreamingPort();
         portnum += (iSocket % numUDPInterfaces);
         try {
+            auto ip = modules[imod]->getClientStreamingIP().str();
             zmqSocket.push_back(
-                make_unique<ZmqSocket>(modules[iSocket / numUDPInterfaces]
-                                           ->getClientStreamingIP()
-                                           .str()
-                                           .c_str(),
-                                       portnum));
-            // set high water mark
-            int hwm = shm()->zmqHwm;
-            if (hwm >= 0) {
-                zmqSocket[iSocket]->SetReceiveHighWaterMark(hwm);
-                // need not reconnect. cannot be connected (detector idle)
-            }
+                make_unique<ZmqSocket>(ip.c_str(), portnum, shm()->zmqHwm));
             LOG(logINFO) << "Zmq Client[" << iSocket << "] at "
                          << zmqSocket.back()->GetZmqServerAddress() << "[hwm: "
                          << zmqSocket.back()->GetReceiveHighWaterMark() << "]";
@@ -1064,23 +1064,7 @@ void DetectorImpl::setClientStreamingHwm(const int limit) {
     }
     // update shm
     shm()->zmqHwm = limit;
-
-    // streaming enabled
-    if (client_downstream) {
-        // custom limit, set it directly
-        if (limit >= 0) {
-            for (auto &it : zmqSocket) {
-                it->SetReceiveHighWaterMark(limit);
-                // need not reconnect. cannot be connected (detector idle)
-            }
-            LOG(logINFO) << "Setting Client Zmq socket rcv hwm to " << limit;
-        }
-        // default, disable and enable to get default
-        else {
-            setDataStreamingToClient(false);
-            setDataStreamingToClient(true);
-        }
-    }
+    LOG(logINFO) << "Setting Client Zmq socket rcv hwm to " << limit;
 }
 
 void DetectorImpl::registerAcquisitionFinishedCallback(void (*func)(double, int,
@@ -1151,7 +1135,7 @@ int DetectorImpl::acquire() {
             setJoinThreadFlag(true);
         } else if (receiver) {
             while (numZmqRunning != 0) {
-                Parallel(&Module::restreamStopFromReceiver, {});
+                Parallel(&Module::streamRxDummyHeader, {});
                 std::this_thread::sleep_for(std::chrono::milliseconds(200));
             }
         }
@@ -1809,6 +1793,48 @@ void DetectorImpl::convertGlobalRoiToPortLevel(
     }
 }
 
+void DetectorImpl::validatePortEnable(const defs::portPosition port,
+                                      const bool enable,
+                                      std::vector<int> pos) const {
+    if (shm()->detType != EIGER)
+        return;
+    if (isCompleteRxRoi())
+        return;
+    auto positions = fillInPositions(pos);
+    for (int i : positions) {
+        if (i < 0 || static_cast<size_t>(i) >= modules.size()) {
+            throw RuntimeError("Invalid module index: " + std::to_string(i));
+        }
+        auto modRois = modules[i]->getRxROI();
+        auto portIndex =
+            static_cast<int>(port); // only eiger (no top, bottom for port)
+        validatePortEnableRoiState(i, port, modRois[portIndex], enable);
+    }
+}
+
+/** Assumption:
+ * 1. Check only for Eiger because port disable is only for Eiger now
+ * 2. This function called only when an Roi being set (not complete detector)
+ * ie. complete ROI enabled and some ports disabled is allowed
+ */
+void DetectorImpl::validatePortEnableRoiState(const int moduleIndex,
+                                              defs::portPosition changedPort,
+                                              const defs::ROI &portRoi,
+                                              bool enabled) const {
+    if (shm()->detType != EIGER)
+        return;
+    // enabled or disabled and no roi
+    if (enabled || portRoi.noRoi())
+        return;
+    // diabled but ROI specified
+    std::ostringstream oss;
+    oss << ToString(changedPort) << " port of module " << moduleIndex << " ("
+        << modules[moduleIndex]->getHostname()
+        << ") is not active but ROI is specified for it: " << ToString(portRoi)
+        << ". Please disable the ROI for this port or enable the port.";
+    throw RuntimeError(oss.str());
+}
+
 void DetectorImpl::setRxROI(const std::vector<defs::ROI> &args) {
     if (shm()->detType == CHIPTESTBOARD ||
         shm()->detType == defs::XILINX_CHIPTESTBOARD) {
@@ -1823,23 +1849,47 @@ void DetectorImpl::setRxROI(const std::vector<defs::ROI> &args) {
     }
 
     validateROIs(args);
+
     int nPortsPerModule =
         Parallel(&Module::getNumberofUDPInterfacesFromShm, {})
             .tsquash("Inconsistent number of udp ports set up per module");
+    std::vector<std::vector<defs::ROI>> moduleRois;
 
+    // further validate and create port level rois for each module
     for (size_t iModule = 0; iModule < modules.size(); ++iModule) {
         auto moduleGlobalRoi = getModuleROI(iModule);
         // at most 2 rois per module (for each port)
         std::vector<defs::ROI> portRois(nPortsPerModule);
-
-        // check overlap with module
+        for (auto &roi : portRois) {
+            roi.setNoRoi();
+            if (shm()->numberOfChannels.y == 1) {
+                roi.ymin = -1;
+                roi.ymax = -1;
+            }
+        }
+        // check overlap of each roi with module
         for (const auto &arg : args) {
             if (arg.overlap(moduleGlobalRoi)) {
                 convertGlobalRoiToPortLevel(arg, moduleGlobalRoi, portRois);
             }
         }
-        modules[iModule]->setRxROI(portRois);
+        // validate roi against port enables
+        if (shm()->detType == EIGER) {
+            for (int iport = 0; iport != nPortsPerModule; ++iport) {
+                auto port = static_cast<defs::portPosition>(iport);
+                auto enable = modules[iModule]->getDataStream(port);
+                validatePortEnableRoiState(iModule, port, portRois[iport],
+                                           enable);
+            }
+        }
+        moduleRois.push_back(portRois);
     }
+
+    // set rois for each module
+    for (size_t iModule = 0; iModule < modules.size(); ++iModule) {
+        modules[iModule]->setRxROI(moduleRois[iModule]);
+    }
+
     // metadata
     modules[0]->setRxROIMetadata(args);
 }
@@ -1852,6 +1902,14 @@ void DetectorImpl::clearRxROI() {
         modules[iModule]->setRxROI(std::vector<defs::ROI>(nPortsPerModule));
     }
     modules[0]->setRxROIMetadata(std::vector<defs::ROI>(1));
+}
+
+bool DetectorImpl::isCompleteRxRoi() const {
+    const auto rois = getRxROI();
+    if (rois.empty() || (rois.size() == 1 && rois[0].completeRoi())) {
+        return true;
+    }
+    return false;
 }
 
 void DetectorImpl::getBadChannels(const std::string &fname,

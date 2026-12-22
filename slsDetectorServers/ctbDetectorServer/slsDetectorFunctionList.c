@@ -1840,8 +1840,9 @@ int configureMAC() {
 
     // start addr
     uint32_t addr = RXR_ENDPOINT_START_REG;
-    // get struct memory
-    udp_header *udp = (udp_header *)(Blackfin_getBaseAddress() + addr / 2);
+    // build udp header
+    udp_header header;
+    udp_header *udp = &header;
     memset(udp, 0, sizeof(udp_header));
 
     //  mac addresses
@@ -1872,6 +1873,12 @@ int configureMAC() {
     // total length is redefined in firmware
 
     calcChecksum(udp);
+
+    // force FPGA writes to be aligned and in order
+    if (bus_w_block(addr, udp, sizeof(udp_header), false) == FAIL) {
+        LOG(logERROR, ("Failed to write UDP header\n"));
+        return FAIL;
+    }
 
     cleanFifos(); // FIXME: resetPerpheral() for ctb?
     resetPeripheral();
@@ -2013,7 +2020,7 @@ int validatePhaseinDegrees(enum CLKINDEX ind, int val, int retval) {
 }
 
 int setFrequency(enum CLKINDEX ind, int val) {
-    if (ind < 0 || ind >= NUM_CLOCKS) {
+    if (ind >= NUM_CLOCKS) {
         LOG(logERROR, ("Unknown clock index %d to set frequency\n", ind));
         return FAIL;
     }
@@ -2063,7 +2070,7 @@ int setFrequency(enum CLKINDEX ind, int val) {
 }
 
 int getFrequency(enum CLKINDEX ind) {
-    if (ind < 0 || ind >= NUM_CLOCKS) {
+    if (ind >= NUM_CLOCKS) {
         LOG(logERROR, ("Unknown clock index %d to get frequency\n", ind));
         return -1;
     }
@@ -2345,6 +2352,10 @@ void *start_timer(void *arg) {
             memcpy(packetData + sizeof(sls_detector_header),
                    imageData + srcOffset, dataSize);
             srcOffset += dataSize;
+
+            dataSize = (srcOffset + dataSize > imageSize)
+                           ? (imageSize - srcOffset)
+                           : dataSize;
 
             sendUDPPacket(0, 0, packetData, packetSize);
             // LOG(logINFOBLUE, ("packetsize:%d\n", packetSize));

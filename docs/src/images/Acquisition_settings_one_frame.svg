@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 400" width="1040" height="400" font-family="Lato, Helvetica, Arial, sans-serif" font-size="13" fill="#333">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+  </defs>
+
+  <!-- row labels -->
+  <text x="10" y="47" font-weight="bold">Status</text>
+  <text x="10" y="130" font-weight="bold">Trigger</text>
+  <text x="10" y="146" font-size="11" fill="#666">(hardware or software)</text>
+  <text x="10" y="238" font-weight="bold">Exposure</text>
+
+  <!-- status row -->
+  <g font-size="12" text-anchor="middle">
+    <rect x="150" y="30" width="70"  height="24" fill="#eeeeee" stroke="#999"/>
+    <text x="185" y="47">idle</text>
+    <rect x="220" y="30" width="93"  height="24" fill="#fde9b8" stroke="#999"/>
+    <text x="266" y="47">waiting</text>
+    <rect x="313" y="30" width="127" height="24" fill="#cfe8cf" stroke="#999"/>
+    <text x="376" y="47">running</text>
+    <rect x="440" y="30" width="113" height="24" fill="#fde9b8" stroke="#999"/>
+    <text x="496" y="47">waiting</text>
+    <rect x="553" y="30" width="127" height="24" fill="#cfe8cf" stroke="#999"/>
+    <text x="616" y="47">running</text>
+    <rect x="680" y="30" width="113" height="24" fill="#fde9b8" stroke="#999"/>
+    <text x="736" y="47">waiting</text>
+    <rect x="793" y="30" width="127" height="24" fill="#cfe8cf" stroke="#999"/>
+    <text x="856" y="47">running</text>
+    <rect x="920" y="30" width="100" height="24" fill="#eeeeee" stroke="#999"/>
+    <text x="970" y="47">idle</text>
+  </g>
+
+  <!-- software start -->
+  <line x1="220" y1="54" x2="220" y2="250" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="214" y="80" text-anchor="end" font-weight="bold" fill="#c0392b">start</text>
+  <text x="214" y="94" text-anchor="end" font-size="10" fill="#c0392b">(sls_detector_acquire or start)</text>
+
+  <g transform="translate(140,60)">
+    <!-- trigger signal -->
+    <path d="M10,80 H170 V50 H176 V80 H410 V50 H416 V80 H650 V50 H656 V80 H880" fill="none" stroke="#333" stroke-width="2"/>
+    <text x="173" y="42" text-anchor="middle" font-size="12">trigger 1</text>
+    <text x="413" y="42" text-anchor="middle" font-size="12">trigger 2</text>
+    <text x="653" y="42" text-anchor="middle" font-size="12">trigger 3</text>
+
+    <!-- exposure baseline -->
+    <line x1="10" y1="190" x2="880" y2="190" stroke="#333" stroke-width="2"/>
+
+    <!-- waiting for first trigger -->
+    <text x="126" y="166" text-anchor="middle" font-size="11" fill="#666">waits for</text>
+    <text x="126" y="181" text-anchor="middle" font-size="11" fill="#666">trigger</text>
+
+    <!-- one frame per trigger -->
+    <rect x="230" y="155" width="50" height="35" fill="#5b9bd5" stroke="#2e6da4"/>
+    <rect x="470" y="155" width="50" height="35" fill="#5b9bd5" stroke="#2e6da4"/>
+    <rect x="710" y="155" width="50" height="35" fill="#5b9bd5" stroke="#2e6da4"/>
+
+    <!-- dead time (readout) after each frame -->
+    <rect x="280" y="155" width="20" height="35" fill="#e3e3e3" stroke="#999"/>
+    <rect x="520" y="155" width="20" height="35" fill="#e3e3e3" stroke="#999"/>
+    <rect x="760" y="155" width="20" height="35" fill="#e3e3e3" stroke="#999"/>
+
+    <!-- frame numbers -->
+    <g font-size="11" fill="#fff" text-anchor="middle">
+      <text x="255" y="177">1</text><text x="495" y="177">2</text><text x="735" y="177">3</text>
+    </g>
+
+    <!-- guide lines -->
+    <g stroke="#999" stroke-dasharray="3,3">
+      <line x1="173" y1="-6" x2="173" y2="190"/>
+      <line x1="413" y1="-6" x2="413" y2="190"/>
+      <line x1="653" y1="-6" x2="653" y2="190"/>
+      <line x1="300" y1="-6" x2="300" y2="190"/>
+      <line x1="540" y1="-6" x2="540" y2="190"/>
+      <line x1="780" y1="-6" x2="780" y2="190"/>
+    </g>
+
+    <!-- delay -->
+    <line x1="175" y1="112" x2="228" y2="112" stroke="#555" marker-start="url(#arr)" marker-end="url(#arr)"/>
+    <text x="201" y="105" text-anchor="middle">delay</text>
+    <line x1="415" y1="112" x2="468" y2="112" stroke="#555" marker-start="url(#arr)" marker-end="url(#arr)"/>
+    <text x="441" y="105" text-anchor="middle">delay</text>
+    <line x1="655" y1="112" x2="708" y2="112" stroke="#555" marker-start="url(#arr)" marker-end="url(#arr)"/>
+    <text x="681" y="105" text-anchor="middle">delay</text>
+
+    <!-- exptime and dead time (readout, still running) -->
+    <line x1="230" y1="205" x2="280" y2="205" stroke="#555" marker-start="url(#arr)" marker-end="url(#arr)"/>
+    <text x="255" y="222" text-anchor="middle">exptime</text>
+    <line x1="282" y1="205" x2="298" y2="205" stroke="#555" marker-start="url(#arr)" marker-end="url(#arr)"/>
+    <text x="300" y="238" text-anchor="middle">dead time</text>
+
+    <!-- waiting for next trigger -->
+    <text x="356" y="166" text-anchor="middle" font-size="11" fill="#666">waits for</text>
+    <text x="356" y="181" text-anchor="middle" font-size="11" fill="#666">trigger</text>
+    <text x="596" y="166" text-anchor="middle" font-size="11" fill="#666">waits for</text>
+    <text x="596" y="181" text-anchor="middle" font-size="11" fill="#666">trigger</text>
+
+    <!-- frames braces -->
+    <path d="M230,255 v8 H280 v-8" fill="none" stroke="#555"/>
+    <text x="255" y="280" text-anchor="middle">frames = 1</text>
+    <path d="M470,255 v8 H520 v-8" fill="none" stroke="#555"/>
+    <text x="495" y="280" text-anchor="middle">frames = 1</text>
+    <path d="M710,255 v8 H760 v-8" fill="none" stroke="#555"/>
+    <text x="735" y="280" text-anchor="middle">frames = 1</text>
+
+    <!-- triggers brace -->
+    <path d="M173,298 v8 H780 v-8" fill="none" stroke="#555"/>
+    <text x="476" y="326" text-anchor="middle"><tspan font-weight="bold">triggers = 3</tspan>   →   #images = frames × triggers = 3</text>
+  </g>
+</svg>

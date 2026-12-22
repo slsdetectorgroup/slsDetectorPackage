@@ -515,6 +515,8 @@ void function_table() {
     flist[F_SET_COLLECTION_MODE] = &set_collection_mode;
     flist[F_GET_PATTERN_WAIT_INTERVAL] = &get_pattern_wait_interval;
     flist[F_SET_PATTERN_WAIT_INTERVAL] = &set_pattern_wait_interval;
+    flist[F_SET_HDR] = &set_hdr;
+    flist[F_GET_HDR] = &get_hdr;
     // check
     if (NUM_DET_FUNCTIONS >= RECEIVER_ENUM_START) {
         LOG(logERROR, ("The last detector function enum has reached its "
@@ -1406,6 +1408,7 @@ int validateAndSetDac(enum dacIndex ind, int val, int mV) {
             case E_VCMP_LR:
             case E_VCMP_RL:
             case E_VCMP_RR:
+            case E_VTHRESHOLD:
             case E_VRPREAMP:
             case E_VCP:
                 setSettings(UNDEFINED);
@@ -1949,108 +1952,103 @@ int acquire(int blocking, int file_des) {
         else
 #endif
 #if defined(JUNGFRAUD)
-            // chipv1.1 has to be configured before acquisition
-            if (getChipVersion() == 11 && !isChipConfigured()) {
-                ret = FAIL;
-                strcpy(mess,
-                       "Could not start acquisition. Chip is not configured. "
-                       "Power it on to configure it.\n");
-                LOG(logERROR, (mess));
-            } else
+            if (requireChipConfiguration() && !isChipConfigured()) {
+            ret = FAIL;
+            strcpy(mess, "Could not start acquisition. Chip is not configured. "
+                         "Power it on to configure it.\n");
+            LOG(logERROR, (mess));
+        } else
 #endif
 #if defined(CHIPTESTBOARDD) || defined(XILINX_CHIPTESTBOARDD)
-                if ((getReadoutMode() == ANALOG_AND_DIGITAL ||
-                     getReadoutMode() == ANALOG_ONLY) &&
-                    (getNumAnalogSamples() <= 0)) {
-                ret = FAIL;
-                sprintf(mess,
-                        "Could not start acquisition. Invalid number of analog "
-                        "samples: %d.\n",
-                        getNumAnalogSamples());
-                LOG(logERROR, (mess));
-            } else if ((getReadoutMode() == ANALOG_AND_DIGITAL ||
-                        getReadoutMode() == DIGITAL_ONLY ||
-                        getReadoutMode() == DIGITAL_AND_TRANSCEIVER) &&
-                       (getNumDigitalSamples() <= 0)) {
-                ret = FAIL;
-                sprintf(
-                    mess,
+            if ((getReadoutMode() == ANALOG_AND_DIGITAL ||
+                 getReadoutMode() == ANALOG_ONLY) &&
+                (getNumAnalogSamples() <= 0)) {
+            ret = FAIL;
+            sprintf(mess,
+                    "Could not start acquisition. Invalid number of analog "
+                    "samples: %d.\n",
+                    getNumAnalogSamples());
+            LOG(logERROR, (mess));
+        } else if ((getReadoutMode() == ANALOG_AND_DIGITAL ||
+                    getReadoutMode() == DIGITAL_ONLY ||
+                    getReadoutMode() == DIGITAL_AND_TRANSCEIVER) &&
+                   (getNumDigitalSamples() <= 0)) {
+            ret = FAIL;
+            sprintf(mess,
                     "Could not start acquisition. Invalid number of digital "
                     "samples: %d.\n",
                     getNumDigitalSamples());
-                LOG(logERROR, (mess));
-            } else if ((getReadoutMode() == TRANSCEIVER_ONLY ||
-                        getReadoutMode() == DIGITAL_AND_TRANSCEIVER) &&
-                       (getNumTransceiverSamples() <= 0)) {
-                ret = FAIL;
-                sprintf(mess,
-                        "Could not start acquisition. Invalid number of "
-                        "transceiver "
-                        "samples: %d.\n",
-                        getNumTransceiverSamples());
-                LOG(logERROR, (mess));
-            } else
+            LOG(logERROR, (mess));
+        } else if ((getReadoutMode() == TRANSCEIVER_ONLY ||
+                    getReadoutMode() == DIGITAL_AND_TRANSCEIVER) &&
+                   (getNumTransceiverSamples() <= 0)) {
+            ret = FAIL;
+            sprintf(mess,
+                    "Could not start acquisition. Invalid number of "
+                    "transceiver "
+                    "samples: %d.\n",
+                    getNumTransceiverSamples());
+            LOG(logERROR, (mess));
+        } else
 #endif
 #ifdef EIGERD
-                // check for hardware mac and hardware ip
-                if (udpDetails[0].srcmac != getDetectorMAC()) {
-                    ret = FAIL;
-                    uint64_t sourcemac = getDetectorMAC();
-                    char src_mac[MAC_ADDRESS_SIZE];
-                    getMacAddressinString(src_mac, MAC_ADDRESS_SIZE, sourcemac);
-                    sprintf(mess,
-                            "Invalid udp source mac address for this detector. "
-                            "Must be "
-                            "same as hardware detector mac address %s\n",
-                            src_mac);
-                    LOG(logERROR, (mess));
-                } else if (!enableTenGigabitEthernet(GET_FLAG) &&
-                           (udpDetails[0].srcip != getDetectorIP())) {
-                    ret = FAIL;
-                    uint32_t sourceip = getDetectorIP();
-                    char src_ip[INET_ADDRSTRLEN];
-                    getIpAddressinString(src_ip, sourceip);
-                    sprintf(
-                        mess,
+            // check for hardware mac and hardware ip
+            if (udpDetails[0].srcmac != getDetectorMAC()) {
+                ret = FAIL;
+                uint64_t sourcemac = getDetectorMAC();
+                char src_mac[MAC_ADDRESS_SIZE];
+                getMacAddressinString(src_mac, MAC_ADDRESS_SIZE, sourcemac);
+                sprintf(mess,
+                        "Invalid udp source mac address for this detector. "
+                        "Must be "
+                        "same as hardware detector mac address %s\n",
+                        src_mac);
+                LOG(logERROR, (mess));
+            } else if (!enableTenGigabitEthernet(GET_FLAG) &&
+                       (udpDetails[0].srcip != getDetectorIP())) {
+                ret = FAIL;
+                uint32_t sourceip = getDetectorIP();
+                char src_ip[INET_ADDRSTRLEN];
+                getIpAddressinString(src_ip, sourceip);
+                sprintf(mess,
                         "Invalid udp source ip address for this detector. Must "
                         "be "
                         "same as hardware detector ip address %s in 1G readout "
                         "mode \n",
                         src_ip);
-                    LOG(logERROR, (mess));
-                } else
+                LOG(logERROR, (mess));
+            } else
 #endif
-                    if (configured == FAIL) {
+                if (configured == FAIL) {
+                ret = FAIL;
+                strcpy(mess, "Could not start acquisition because ");
+                strcat(mess, configureMessage);
+                LOG(logERROR, (mess));
+            } else if (sharedMemory_getScanStatus() == RUNNING) {
+                ret = FAIL;
+                strcpy(mess, "Could not start acquisition because a scan is "
+                             "already running!\n");
+                LOG(logERROR, (mess));
+            } else {
+                memset(scanErrMessage, 0, MAX_STR_LENGTH);
+                sharedMemory_setScanStop(0);
+                sharedMemory_setScanStatus(IDLE); // if it was error
+                if (pthread_create(&pthread_tid, NULL, &start_state_machine,
+                                   &blocking)) {
                     ret = FAIL;
-                    strcpy(mess, "Could not start acquisition because ");
-                    strcat(mess, configureMessage);
-                    LOG(logERROR, (mess));
-                } else if (sharedMemory_getScanStatus() == RUNNING) {
-                    ret = FAIL;
-                    strcpy(mess,
-                           "Could not start acquisition because a scan is "
-                           "already running!\n");
+                    strcpy(mess, "Could not start acquisition thread!\n");
                     LOG(logERROR, (mess));
                 } else {
-                    memset(scanErrMessage, 0, MAX_STR_LENGTH);
-                    sharedMemory_setScanStop(0);
-                    sharedMemory_setScanStatus(IDLE); // if it was error
-                    if (pthread_create(&pthread_tid, NULL, &start_state_machine,
-                                       &blocking)) {
-                        ret = FAIL;
-                        strcpy(mess, "Could not start acquisition thread!\n");
-                        LOG(logERROR, (mess));
-                    } else {
-                        // wait for blocking always (scan or not)
-                        // non blocking-no scan also wait (for error message)
-                        // non blcoking-scan dont wait (there is
-                        // scanErrorMessage)
-                        if (blocking || !scan) {
-                            pthread_join(pthread_tid, NULL);
-                        } else
-                            pthread_detach(pthread_tid);
-                    }
+                    // wait for blocking always (scan or not)
+                    // non blocking-no scan also wait (for error message)
+                    // non blcoking-scan dont wait (there is
+                    // scanErrorMessage)
+                    if (blocking || !scan) {
+                        pthread_join(pthread_tid, NULL);
+                    } else
+                        pthread_detach(pthread_tid);
                 }
+            }
     }
     return Server_SendResult(file_des, INT32, NULL, 0);
 }
@@ -2372,15 +2370,15 @@ int set_num_additional_storage_cells(int file_des) {
 #else
     // only set
     if (Server_VerifyLock() == OK) {
-        if (getChipVersion() == 11) {
+        if (!hasStorageCellsFeature() || getChipIndex() > v1_1) {
             ret = FAIL;
-            sprintf(mess,
-                    "Cannot set addl. number of storage cells for chip v1.1\n");
+            sprintf(mess, "Cannot set addl. number of storage cells for this "
+                          "chip version\n");
             LOG(logERROR, (mess));
-        } else if (arg > getMaxStoragecellStart()) {
+        } else if (arg > getMaxStorageCellStart()) {
             ret = FAIL;
             sprintf(mess, "Max Storage cell number should not exceed %d\n",
-                    getMaxStoragecellStart());
+                    getMaxStorageCellStart());
             LOG(logERROR, (mess));
         } else {
             setNumAdditionalStorageCells(arg);
@@ -2816,9 +2814,10 @@ int get_storage_cell_delay(int file_des) {
     functionNotImplemented();
 #else
     // get only
-    if (getChipVersion() == 11) {
+    if (!hasStorageCellsFeature()) {
         ret = FAIL;
-        strcpy(mess, "Storage cell delay is not applicable for chipv 1.1\n");
+        strcpy(mess,
+               "Storage cell delay is not applicable for this chip version\n");
         LOG(logERROR, (mess));
     } else {
         retval = getStorageCellDelay();
@@ -2844,10 +2843,11 @@ int set_storage_cell_delay(int file_des) {
 #else
     // only set
     if (Server_VerifyLock() == OK) {
-        if (getChipVersion() == 11) {
+        if (!hasStorageCellsFeature()) {
             ret = FAIL;
-            strcpy(mess,
-                   "Storage cell delay is not applicable for chipv 1.1\n");
+            strcpy(
+                mess,
+                "Storage cell delay is not applicable for this chip version\n");
             LOG(logERROR, (mess));
         } else if (arg > MAX_STORAGE_CELL_DLY_NS_VAL) {
             ret = FAIL;
@@ -4194,15 +4194,22 @@ int storage_cell_start(int file_des) {
 #else
     // set & get
     if ((arg == GET_FLAG) || (Server_VerifyLock() == OK)) {
-        if (arg > getMaxStoragecellStart()) {
+        if (arg > getMaxStorageCellStart()) {
             ret = FAIL;
             sprintf(mess, "Max Storage cell number should not exceed %d\n",
-                    getMaxStoragecellStart());
+                    getMaxStorageCellStart());
             LOG(logERROR, (mess));
         } else {
-            retval = selectStoragecellStart(arg);
-            LOG(logDEBUG1, ("Storage cell start: %d\n", retval));
-            validate(&ret, mess, arg, retval, "set storage cell start", DEC);
+            if (arg >= 0) {
+                ret = setStorageCellStart(arg);
+                if (ret == FAIL) {
+                    strcpy(mess, "Could not set storage cell start\n");
+                    LOG(logERROR, (mess));
+                }
+            } else {
+                retval = getStorageCellStart();
+                LOG(logDEBUG1, ("Storage cell start: %d\n", retval));
+            }
         }
     }
 #endif
@@ -6799,17 +6806,20 @@ int set_current_source(int file_des) {
             strcpy(mess, "Could not enable/disable current source. Enable can "
                          "be 0 or 1 only.\n");
             LOG(logERROR, (mess));
+            return Server_SendResult(file_des, INT32, NULL, 0);
         }
         // disable
-        else if (enable == 0 && (fix != -1 || normal != -1)) {
-            ret = FAIL;
-            strcpy(
-                mess,
-                "Could not disable current source. Requires no parameters.\n");
-            LOG(logERROR, (mess));
+        if (enable == 0) {
+            if (fix != -1 || normal != -1) {
+                ret = FAIL;
+                strcpy(mess, "Could not disable current source. Requires no "
+                             "parameters.\n");
+                LOG(logERROR, (mess));
+                return Server_SendResult(file_des, INT32, NULL, 0);
+            }
         }
         // enable
-        else if (enable == 1) {
+        else {
 #ifdef GOTTHARD2D
             // no parameters allowed
             if (fix != -1 || normal != -1) {
@@ -6817,65 +6827,60 @@ int set_current_source(int file_des) {
                 strcpy(mess, "Could not enable current source. Fix and normal "
                              "are invalid parameters for this detector.\n");
                 LOG(logERROR, (mess));
+                return Server_SendResult(file_des, INT32, NULL, 0);
             }
 #else
-            int chipVersion = getChipVersion();
-            if (ret == OK) {
-                if (chipVersion == 11) {
-                    // require both
-                    if ((fix != 0 && fix != 1) ||
-                        (normal != 0 && normal != 1)) {
-                        ret = FAIL;
-                        strcpy(mess, "Could not enable current source. Invalid "
-                                     "or insufficient parameters (fix or "
-                                     "normal). or Options: 0 or 1.\n");
-                        LOG(logERROR, (mess));
-                    }
+            // fix
+            if (fix != 0 && fix != 1) {
+                ret = FAIL;
+                strcpy(mess, "Could not enable current source. Invalid value "
+                             "for parameter (fix). Options: 0 or 1.\n");
+                LOG(logERROR, (mess));
+                return Server_SendResult(file_des, INT32, NULL, 0);
+            }
+
+            // normal
+            if (hasCurrentSourceNormalFeature()) {
+                if (normal != 0 && normal != 1) {
+                    ret = FAIL;
+                    strcpy(mess,
+                           "Could not enable current source. Invalid value for "
+                           "parameter (normal). Options: 0 or 1.\n");
+                    LOG(logERROR, (mess));
+                    return Server_SendResult(file_des, INT32, NULL, 0);
                 }
-                // chipv1.0
-                else {
-                    // require only fix
-                    if (fix != 0 && fix != 1) {
-                        ret = FAIL;
-                        strcpy(mess,
-                               "Could not enable current source. Invalid value "
-                               "for parameter (fix). Options: 0 or 1.\n");
-                        LOG(logERROR, (mess));
-                    } else if (normal != -1) {
-                        ret = FAIL;
-                        strcpy(mess, "Could not enable current source. Invalid "
-                                     "parmaeter (normal). Require only fix and "
-                                     "select for chipv1.0.\n");
-                        LOG(logERROR, (mess));
-                    }
-                    // select can only be 0-63
-                    else if (select > MAX_SELECT_CHIP10_VAL) {
-                        ret = FAIL;
-                        strcpy(mess,
-                               "Could not enable current source. Invalid value "
-                               "for parameter (select). Options: 0-63.\n");
-                        LOG(logERROR, (mess));
-                    }
-                }
+            } else if (normal != -1) {
+                ret = FAIL;
+                strcpy(mess,
+                       "Could not enable current source. Invalid parameter "
+                       "(normal). Not supported for this chip version.\n");
+                LOG(logERROR, (mess));
+                return Server_SendResult(file_des, INT32, NULL, 0);
+            }
+
+            // select (only 0-63)
+            if (!hasCurrentSource64BitSelectionFeature() &&
+                select > MAX_SELECT_CHIP10_VAL) {
+                ret = FAIL;
+                strcpy(mess, "Could not enable current source. Invalid value "
+                             "for parameter (select). Options: 0-63.\n");
+                LOG(logERROR, (mess));
+                return Server_SendResult(file_des, INT32, NULL, 0);
             }
 #endif
         }
 
-        if (ret == OK) {
 #if defined(JUNGFRAUD)
-            if (enable == 0) {
-                disableCurrentSource();
-            } else {
-                enableCurrentSource(fix, select, normal);
-            }
+        if (enable == 0)
+            disableCurrentSource();
+        else
+            enableCurrentSource(fix, select, normal);
 #else
-            setCurrentSource(enable);
+        setCurrentSource(enable);
 #endif
-            int retval = getCurrentSource();
-            LOG(logDEBUG1, ("current source enable retval: %u\n", retval));
-            validate(&ret, mess, enable, retval, "set current source enable",
-                     DEC);
-        }
+        int retval = getCurrentSource();
+        LOG(logDEBUG1, ("current source enable retval: %u\n", retval));
+        validate(&ret, mess, enable, retval, "set current source enable", DEC);
     }
 #endif
     return Server_SendResult(file_des, INT32, NULL, 0);
@@ -7974,10 +7979,10 @@ int get_filter_resistor(int file_des) {
 #else
     // get only
 #if defined(JUNGFRAUD)
-    if (getChipVersion() == 10) {
+    if (!hasFilterResistorFeature()) {
         ret = FAIL;
-        strcpy(mess, "Could not get filter cell. Not available for this chip "
-                     "version 1.0.\n");
+        strcpy(mess, "Could not get filter resistor. Not available for this "
+                     "chip version.\n");
         LOG(logERROR, (mess));
     }
 #endif
@@ -8013,10 +8018,11 @@ int set_filter_resistor(int file_des) {
             LOG(logERROR, (mess));
         }
 #if defined(JUNGFRAUD)
-        else if (getChipVersion() == 10) {
+        else if (!hasFilterResistorFeature()) {
             ret = FAIL;
-            strcpy(mess, "Could not set filter cell. Not available for this "
-                         "chip version 1.0.\n");
+            strcpy(mess,
+                   "Could not set filter resistor. Not available for this "
+                   "chip version.\n");
             LOG(logERROR, (mess));
         }
 #endif
@@ -8757,7 +8763,7 @@ int get_chip_version(int file_des) {
 #if !defined(JUNGFRAUD)
     functionNotImplemented();
 #else
-    retval = getChipVersion();
+    retval = getChipVersionInFPGA();
 #endif
     LOG(logDEBUG1, ("chip version retval: %d\n", retval));
     return Server_SendResult(file_des, INT32, &retval, sizeof(retval));
@@ -9037,11 +9043,10 @@ int get_num_filter_cells(int file_des) {
     functionNotImplemented();
 #else
     // get only
-    // only for chipv1.1
-    if (getChipVersion() == 10) {
+    if (!hasFilterCellsFeature()) {
         ret = FAIL;
-        strcpy(mess, "Could not get number of filter cells. Only available for "
-                     "chip version 1.1\n");
+        strcpy(mess, "Could not get number of filter cells. Not available for "
+                     "this chip version.\n");
         LOG(logERROR, (mess));
     } else {
         retval = getNumberOfFilterCells();
@@ -9074,13 +9079,10 @@ int set_num_filter_cells(int file_des) {
                     "0 - %d\n",
                     arg, MAX_FILTER_CELL_VAL);
             LOG(logERROR, (mess));
-        }
-        // only for chipv1.1
-        else if (getChipVersion() == 10) {
+        } else if (!hasFilterCellsFeature()) {
             ret = FAIL;
-            strcpy(mess,
-                   "Could not set number of filter cells. Only available for "
-                   "chip version 1.1\n");
+            strcpy(mess, "Could not set number of filter cells. Not available "
+                         "for this chip version.\n");
             LOG(logERROR, (mess));
         } else {
             setNumberOfFilterCells(arg);
@@ -10832,13 +10834,6 @@ int set_pedestal_mode(int file_des) {
                         "be 0. [%hhu, %hu].\n",
                         frames, loops);
                 LOG(logERROR, (mess));
-            } else if (loops > MAX_PEDESTAL_LOOPS) {
-                ret = FAIL;
-                sprintf(mess,
-                        "Could not set pedestal mode. Loops [%hu] cannot be "
-                        "greater than %d.\n",
-                        loops, MAX_PEDESTAL_LOOPS);
-                LOG(logERROR, (mess));
             } else {
                 setPedestalMode(enable, frames, loops);
                 int retvalEnable = getPedestalMode();
@@ -11077,4 +11072,69 @@ int set_pattern_wait_interval(int file_des) {
 
 #endif
     return Server_SendResult(file_des, INT64, NULL, 0);
+}
+
+int set_hdr(int file_des) {
+    ret = OK;
+    memset(mess, 0, sizeof(mess));
+    int args[2] = {-1, -1};
+    if (receiveData(file_des, args, sizeof(args), INT32) < 0)
+        return printSocketReadError();
+#ifndef JUNGFRAUD
+    functionNotImplemented();
+#else
+
+    if (Server_VerifyLock() == OK) {
+        int enable = args[0];
+        enum operationMode mode = args[1];
+        LOG(logDEBUG1, ("Setting HDR: %u %u\n", enable, mode));
+
+        if (enable != 0 && enable != 1) {
+            ret = FAIL;
+            sprintf(mess,
+                    "Could not set HDR. Invalid enable argument %d. Options: "
+                    "[0, 1]\n",
+                    enable);
+            LOG(logERROR, (mess));
+        } else if (mode != SYNCHROTRON && mode != FEL) {
+            ret = FAIL;
+            sprintf(mess,
+                    "Could not set HDR. Invalid mode argument %d. Options: "
+                    "[SYNCHROTRON, FEL]\n",
+                    mode);
+            LOG(logERROR, (mess));
+        } else if (mode == FEL && getChipIndex() != v1_2_HDR) {
+            ret = FAIL;
+            sprintf(mess, "Could not set HDR. FEL mode is only supported for "
+                          "chip index v1.2 HDR\n");
+            LOG(logERROR, (mess));
+        } else if (check_detector_idle("set HDR") == OK) {
+            ret = setHDR(enable, mode);
+            if (ret == FAIL) {
+                sprintf(mess, "Could not %s HDR to mode: %d\n",
+                        enable ? "enable" : "disable", args[1]);
+                LOG(logERROR, (mess));
+            }
+        }
+    }
+#endif
+    return Server_SendResult(file_des, INT32, NULL, 0);
+}
+
+int get_hdr(int file_des) {
+    ret = OK;
+    memset(mess, 0, sizeof(mess));
+    int retvals[2] = {-1, -1};
+    LOG(logDEBUG1, ("Getting HDR\n"));
+
+#ifndef JUNGFRAUD
+    functionNotImplemented();
+#else
+    bool enable = false;
+    enum operationMode mode = SYNCHROTRON;
+    getHDR(&enable, &mode);
+    retvals[0] = enable;
+    retvals[1] = mode;
+#endif
+    return Server_SendResult(file_des, INT32, retvals, sizeof(retvals));
 }

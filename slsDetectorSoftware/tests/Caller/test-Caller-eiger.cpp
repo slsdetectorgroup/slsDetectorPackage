@@ -19,7 +19,7 @@ using test::PUT;
 
 /** temperature */
 
-TEST_CASE("temp_fpgaext", "[.cmdcall]") {
+TEST_CASE("temp_fpgaext", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -34,7 +34,7 @@ TEST_CASE("temp_fpgaext", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("temp_10ge", "[.cmdcall]") {
+TEST_CASE("temp_10ge", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -49,7 +49,7 @@ TEST_CASE("temp_10ge", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("temp_dcdc", "[.cmdcall]") {
+TEST_CASE("temp_dcdc", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -64,7 +64,7 @@ TEST_CASE("temp_dcdc", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("temp_sodl", "[.cmdcall]") {
+TEST_CASE("temp_sodl", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -79,7 +79,7 @@ TEST_CASE("temp_sodl", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("temp_sodr", "[.cmdcall]") {
+TEST_CASE("temp_sodr", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -94,7 +94,7 @@ TEST_CASE("temp_sodr", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("temp_fpgafl", "[.cmdcall]") {
+TEST_CASE("temp_fpgafl", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -109,7 +109,7 @@ TEST_CASE("temp_fpgafl", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("temp_fpgafr", "[.cmdcall]") {
+TEST_CASE("temp_fpgafr", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -126,36 +126,30 @@ TEST_CASE("temp_fpgafr", "[.cmdcall]") {
 
 /* dacs */
 
-TEST_CASE("Setting and reading back EIGER dacs", "[.cmdcall][.dacs]") {
+TEST_CASE("eiger dac", "[.detectorintegration][dacs]") {
     // vsvp, vtr, vrf, vrs, vsvn, vtgstv, vcmp_ll, vcmp_lr, vcal, vcmp_rl,
     // rxb_rb, rxb_lb, vcmp_rr, vcp, vcn, vis, vthreshold
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
     if (det_type == defs::EIGER) {
-        SECTION("vsvp") { test_dac_caller(defs::VSVP, "vsvp", 5); }
-        SECTION("vtrim") { test_dac_caller(defs::VTRIM, "vtrim", 1200); }
-        SECTION("vrpreamp") {
-            test_dac_caller(defs::VRPREAMP, "vrpreamp", 1500);
-        }
-        SECTION("vrshaper") {
-            test_dac_caller(defs::VRSHAPER, "vrshaper", 1510);
-        }
-        SECTION("vsvn") { test_dac_caller(defs::VSVN, "vsvn", 3800); }
-        SECTION("vtgstv") { test_dac_caller(defs::VTGSTV, "vtgstv", 2550); }
-        SECTION("vcmp_ll") { test_dac_caller(defs::VCMP_LL, "vcmp_ll", 1400); }
-        SECTION("vcmp_lr") { test_dac_caller(defs::VCMP_LR, "vcmp_lr", 1400); }
-        SECTION("vcal") { test_dac_caller(defs::VCAL, "vcal", 1400); }
-        SECTION("vcmp_rl") { test_dac_caller(defs::VCMP_RL, "vcmp_rl", 1400); }
-        SECTION("rxb_rb") { test_dac_caller(defs::RXB_RB, "rxb_rb", 1400); }
-        SECTION("rxb_lb") { test_dac_caller(defs::RXB_LB, "rxb_lb", 1400); }
-        SECTION("vcmp_rr") { test_dac_caller(defs::VCMP_RR, "vcmp_rr", 1400); }
-        SECTION("vcp") { test_dac_caller(defs::VCP, "vcp", 1400); }
-        SECTION("vcn") { test_dac_caller(defs::VCN, "vcn", 1400); }
-        SECTION("vishaper") {
-            test_dac_caller(defs::VISHAPER, "vishaper", 1400);
-        }
-        SECTION("iodelay") { test_dac_caller(defs::IO_DELAY, "iodelay", 1400); }
+        SECTION("vsvp") { test_dac_caller(defs::VSVP, 5); }
+        SECTION("vtrim") { test_dac_caller(defs::VTRIM, 1200); }
+        SECTION("vrpreamp") { test_dac_caller(defs::VRPREAMP, 1500); }
+        SECTION("vrshaper") { test_dac_caller(defs::VRSHAPER, 1510); }
+        SECTION("vsvn") { test_dac_caller(defs::VSVN, 3800); }
+        SECTION("vtgstv") { test_dac_caller(defs::VTGSTV, 2550); }
+        SECTION("vcmp_ll") { test_dac_caller(defs::VCMP_LL, 1400); }
+        SECTION("vcmp_lr") { test_dac_caller(defs::VCMP_LR, 1400); }
+        SECTION("vcal") { test_dac_caller(defs::VCAL, 1400); }
+        SECTION("vcmp_rl") { test_dac_caller(defs::VCMP_RL, 1400); }
+        SECTION("rxb_rb") { test_dac_caller(defs::RXB_RB, 1400); }
+        SECTION("rxb_lb") { test_dac_caller(defs::RXB_LB, 1400); }
+        SECTION("vcmp_rr") { test_dac_caller(defs::VCMP_RR, 1400); }
+        SECTION("vcp") { test_dac_caller(defs::VCP, 1400); }
+        SECTION("vcn") { test_dac_caller(defs::VCN, 1400); }
+        SECTION("vishaper") { test_dac_caller(defs::VISHAPER, 1400); }
+        SECTION("iodelay") { test_dac_caller(defs::IO_DELAY, 1400); }
         SECTION("vthreshold") {
             // Read out individual vcmp to be able to reset after
             // the test is done
@@ -232,7 +226,7 @@ TEST_CASE("Setting and reading back EIGER dacs", "[.cmdcall][.dacs]") {
 
 /* Network Configuration (Detector<->Receiver) */
 
-TEST_CASE("txdelay_left", "[.cmdcall]") {
+TEST_CASE("txdelay_left", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -253,7 +247,7 @@ TEST_CASE("txdelay_left", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("txdelay_right", "[.cmdcall]") {
+TEST_CASE("txdelay_right", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -276,7 +270,7 @@ TEST_CASE("txdelay_right", "[.cmdcall]") {
 
 /* Eiger Specific */
 
-TEST_CASE("subexptime", "[.cmdcall]") {
+TEST_CASE("subexptime", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
 
@@ -297,7 +291,7 @@ TEST_CASE("subexptime", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("subdeadtime", "[.cmdcall]") {
+TEST_CASE("subdeadtime", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
 
@@ -318,7 +312,7 @@ TEST_CASE("subdeadtime", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("overflow", "[.cmdcall]") {
+TEST_CASE("overflow", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -339,7 +333,7 @@ TEST_CASE("overflow", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("ratecorr", "[.cmdcall]") {
+TEST_CASE("ratecorr", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -373,7 +367,7 @@ TEST_CASE("ratecorr", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("interruptsubframe", "[.cmdcall]") {
+TEST_CASE("interruptsubframe", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -397,7 +391,7 @@ TEST_CASE("interruptsubframe", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("measuredperiod", "[.cmdcall]") {
+TEST_CASE("measuredperiod", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -434,7 +428,7 @@ TEST_CASE("measuredperiod", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("measuredsubperiod", "[.cmdcall]") {
+TEST_CASE("measuredsubperiod", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -474,7 +468,7 @@ TEST_CASE("measuredsubperiod", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("activate", "[.cmdcall]") {
+TEST_CASE("activate", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -505,7 +499,7 @@ TEST_CASE("activate", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("partialreset", "[.cmdcall]") {
+TEST_CASE("partialreset", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -527,7 +521,7 @@ TEST_CASE("partialreset", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("pulse", "[.cmdcall]") {
+TEST_CASE("pulse", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -542,7 +536,7 @@ TEST_CASE("pulse", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("pulsenmove", "[.cmdcall]") {
+TEST_CASE("pulsenmove", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -557,7 +551,7 @@ TEST_CASE("pulsenmove", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("pulsechip", "[.cmdcall]") {
+TEST_CASE("pulsechip", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -572,7 +566,7 @@ TEST_CASE("pulsechip", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("quad", "[.cmdcall]") {
+TEST_CASE("quad", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -588,7 +582,7 @@ TEST_CASE("quad", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("datastream", "[.cmdcall]") {
+TEST_CASE("datastream", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();
@@ -628,7 +622,7 @@ TEST_CASE("datastream", "[.cmdcall]") {
     }
 }
 
-TEST_CASE("top", "[.cmdcall]") {
+TEST_CASE("top", "[.detectorintegration]") {
     Detector det;
     Caller caller(&det);
     auto det_type = det.getDetectorType().squash();

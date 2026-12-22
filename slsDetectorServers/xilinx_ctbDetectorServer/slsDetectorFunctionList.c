@@ -143,7 +143,7 @@ void basictests() {
     }
 
     // check for API compatibility - old server
-    if (sw_fw_apiversion > requiredfwversion) {
+    if ((uint64_t)sw_fw_apiversion > requiredfwversion) {
         sprintf(initErrorMessage,
                 "This firmware-software api version (0x%lx) is incompatible "
                 "with the software's minimum required firmware version "
@@ -156,7 +156,7 @@ void basictests() {
     }
 
     // check for firmware compatibility - old firmware
-    if (requiredfwversion > fwversion) {
+    if (requiredfwversion > (uint64_t)fwversion) {
         sprintf(initErrorMessage,
                 "This firmware version (0x%lx) is incompatible.\n"
                 "Please update firmware (min. 0x%lx) to be compatible with "
@@ -1444,8 +1444,9 @@ int configureMAC() {
     }
 #endif
 
-    // get struct memory
-    udp_header *udp = (udp_header *)(Arm_getUDPBaseAddress());
+    // build udp header
+    udp_header header;
+    udp_header *udp = &header;
     memset(udp, 0, sizeof(udp_header));
 
     //  mac addresses
@@ -1476,6 +1477,12 @@ int configureMAC() {
     // total length is redefined in firmware
 
     calcChecksum(udp);
+
+    // force FPGA writes to be aligned and in order
+    if (bus_w_csp1_block(udp, sizeof(udp_header)) == FAIL) {
+        LOG(logERROR, ("Failed to write UDP header\n"));
+        return FAIL;
+    }
 
     return OK;
 }
@@ -1588,6 +1595,10 @@ void *start_timer(void *arg) {
                    imageData + srcOffset, dataSize);
             srcOffset += dataSize;
             dataSent += dataSize;
+
+            dataSize = (srcOffset + dataSize > imageSize)
+                           ? (imageSize - srcOffset)
+                           : dataSize;
 
             sendUDPPacket(0, 0, packetData, packetSize);
         }

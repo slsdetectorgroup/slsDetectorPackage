@@ -546,7 +546,7 @@ int resetToDefaultDacs(int hardReset) {
 
 int getDefaultDac(enum DACINDEX index, enum detectorSettings sett,
                   int *retval) {
-    if (index < 0 || index >= NDAC)
+    if (index >= NDAC)
         return FAIL;
     *retval = defaultDacValues[index];
     return OK;
@@ -554,7 +554,7 @@ int getDefaultDac(enum DACINDEX index, enum detectorSettings sett,
 
 int setDefaultDac(enum DACINDEX index, enum detectorSettings sett, int value) {
     char *dac_names[] = {DAC_NAMES};
-    if (index < 0 || index >= NDAC)
+    if (index >= NDAC)
         return FAIL;
     LOG(logINFO, ("Setting Default Dac [%d - %s]: %d\n", (int)index,
                   dac_names[index], value));
@@ -1120,17 +1120,18 @@ int getPrimaryInterface() {
     return ((bus_r(CONFIG_REG) & CONFIG_INNR_PRIMRY_INTRFCE_MSK) ? 1 : 0);
 }
 
-void setupHeader(int iRxEntry, enum interfaceType type, uint32_t destip,
-                 uint64_t destmac, uint16_t destport, uint64_t sourcemac,
-                 uint32_t sourceip, uint16_t sourceport) {
+int setupHeader(int iRxEntry, enum interfaceType type, uint32_t destip,
+                uint64_t destmac, uint16_t destport, uint64_t sourcemac,
+                uint32_t sourceip, uint16_t sourceport) {
 
     // start addr
     uint32_t addr = (type == INNER ? RXR_ENDPOINT_INNER_START_REG
                                    : RXR_ENDPOINT_OUTER_START_REG);
     // calculate rxr endpoint offset
     addr += (iRxEntry * RXR_ENDPOINT_OFST);
-    // get struct memory
-    udp_header *udp = (udp_header *)(Blackfin_getBaseAddress() + addr / 2);
+    // build udp header
+    udp_header header;
+    udp_header *udp = &header;
     memset(udp, 0, sizeof(udp_header));
 
     //  mac addresses
@@ -1161,9 +1162,17 @@ void setupHeader(int iRxEntry, enum interfaceType type, uint32_t destip,
     // total length is redefined in firmware
 
     calcChecksum(udp);
+
+    // force FPGA writes to be aligned and in order
+    if (bus_w_block(addr, udp, sizeof(udp_header), false) == FAIL) {
+        LOG(logERROR, ("Failed to write UDP header\n"));
+        return FAIL;
+    }
+
     if (iRxEntry < numUdpDestinations) {
         LOG(logINFO, ("\tIP checksum : 0x%lx\n\n", udp->ip_checksum));
     }
+    return OK;
 }
 
 void calcChecksum(udp_header *udp) {
@@ -1280,21 +1289,41 @@ int configureMAC() {
 #endif
         if (numInterfaces == 2) {
             // bottom
-            setupHeader(iRxEntry, OUTER, dstip, dstmac, dstport, srcmac, srcip,
-                        srcport);
+            if (setupHeader(iRxEntry, OUTER, dstip, dstmac, dstport, srcmac,
+                            srcip, srcport) == FAIL) {
+                LOG(logERROR, ("could not set udp header for outer interface "
+                               "[entry:%d]\n",
+                               iRxEntry));
+                return FAIL;
+            }
             // top
-            setupHeader(iRxEntry, INNER, dstip2, dstmac2, dstport2, srcmac2,
-                        srcip2, srcport2);
+            if (setupHeader(iRxEntry, INNER, dstip2, dstmac2, dstport2, srcmac2,
+                            srcip2, srcport2) == FAIL) {
+                LOG(logERROR, ("could not set udp header for inner interface "
+                               "[entry:%d]\n",
+                               iRxEntry));
+                return FAIL;
+            }
         }
         // single interface
         else {
             // default
             if (selInterface == 0) {
-                setupHeader(iRxEntry, OUTER, dstip, dstmac, dstport, srcmac,
-                            srcip, srcport);
+                if (setupHeader(iRxEntry, OUTER, dstip, dstmac, dstport, srcmac,
+                                srcip, srcport) == FAIL) {
+                    LOG(logERROR, ("could not set udp header for outer "
+                                   "interface [entry:%d]\n",
+                                   iRxEntry));
+                    return FAIL;
+                }
             } else {
-                setupHeader(iRxEntry, INNER, dstip, dstmac, dstport, srcmac,
-                            srcip, srcport2);
+                if (setupHeader(iRxEntry, INNER, dstip, dstmac, dstport, srcmac,
+                                srcip, srcport2) == FAIL) {
+                    LOG(logERROR, ("could not set udp header for inner "
+                                   "interface [entry:%d]\n",
+                                   iRxEntry));
+                    return FAIL;
+                }
             }
         }
     }

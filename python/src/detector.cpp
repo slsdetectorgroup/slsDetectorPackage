@@ -944,6 +944,8 @@ void init_det(py::module &m) {
                        py::arg());
     CppDetectorApi.def("clearRxROI",
                        (void (Detector::*)()) & Detector::clearRxROI);
+    CppDetectorApi.def("isCompleteRxRoi", (bool (Detector::*)() const) &
+                                              Detector::isCompleteRxRoi);
     CppDetectorApi.def(
         "getFileFormat",
         (Result<defs::fileFormat>(Detector::*)(sls::Positions) const) &
@@ -1079,6 +1081,10 @@ void init_det(py::module &m) {
     CppDetectorApi.def("setRxZmqHwm",
                        (void (Detector::*)(const int)) & Detector::setRxZmqHwm,
                        py::arg());
+    CppDetectorApi.def("streamRxDummyHeader",
+                       (void (Detector::*)(sls::Positions) const) &
+                           Detector::streamRxDummyHeader,
+                       py::arg() = Positions{});
     CppDetectorApi.def("getSubExptime",
                        (Result<sls::ns>(Detector::*)(sls::Positions) const) &
                            Detector::getSubExptime,
@@ -1301,6 +1307,16 @@ void init_det(py::module &m) {
         "setCollectionMode",
         (void (Detector::*)(defs::collectionMode, sls::Positions)) &
             Detector::setCollectionMode,
+        py::arg(), py::arg() = Positions{});
+    CppDetectorApi.def(
+        "getHDR",
+        (Result<defs::hdrParameters>(Detector::*)(sls::Positions) const) &
+            Detector::getHDR,
+        py::arg() = Positions{});
+    CppDetectorApi.def(
+        "setHDR",
+        (void (Detector::*)(const defs::hdrParameters, sls::Positions)) &
+            Detector::setHDR,
         py::arg(), py::arg() = Positions{});
     CppDetectorApi.def("getNumberOfBursts",
                        (Result<int64_t>(Detector::*)(sls::Positions) const) &

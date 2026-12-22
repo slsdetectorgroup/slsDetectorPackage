@@ -69,13 +69,20 @@ foreach(exe ${MOENCH_EXECUTABLES})
         PUBLIC
         slsSupportStatic
         ${ZeroMQ_LIBRARIES} 
-        pthread 
         tiffio
 
         PRIVATE
         slsProjectWarnings
         slsProjectOptions
     )
+
+    target_compile_options(${exe} PRIVATE 
+        -Wno-unused-but-set-variable 
+        -Wno-format-nonliteral 
+        -Wno-format-security 
+        -Wno-double-promotion 
+        -Wno-unused-variable
+        -Wno-format-overflow)
 
 
     set_target_properties(${exe}  PROPERTIES 

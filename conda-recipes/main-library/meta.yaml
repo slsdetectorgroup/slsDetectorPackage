@@ -28,7 +28,7 @@ requirements:
     - libgl-devel  # [linux]
     - libtiff
     - zlib
-    - expat
+    - zeromq
   
   run:
     - libstdcxx-ng

@@ -167,7 +167,7 @@ int ClientInterface::functionTable(){
 	flist[F_GET_RECEIVER_STREAMING_PORT]	= 	&ClientInterface::get_streaming_port;
 	flist[F_SET_RECEIVER_SILENT_MODE]		= 	&ClientInterface::set_silent_mode;
 	flist[F_GET_RECEIVER_SILENT_MODE]		= 	&ClientInterface::get_silent_mode;
-	flist[F_RESTREAM_STOP_FROM_RECEIVER]	= 	&ClientInterface::restream_stop;
+	flist[F_STREAM_RX_DUMMY_HEADER_FROM_RECEIVER]	= 	&ClientInterface::stream_rx_dummy_header;
 	flist[F_SET_ADDITIONAL_JSON_HEADER]     =   &ClientInterface::set_additional_json_header;
 	flist[F_GET_ADDITIONAL_JSON_HEADER]     =   &ClientInterface::get_additional_json_header;
     flist[F_RECEIVER_UDP_SOCK_BUF_SIZE]     =   &ClientInterface::set_udp_socket_buffer_size;
@@ -554,6 +554,7 @@ int ClientInterface::set_num_analog_samples(Interface &socket) {
     if (detType != CHIPTESTBOARD && detType != XILINX_CHIPTESTBOARD) {
         functionNotImplemented();
     }
+    verifyIdle(socket);
     try {
         impl()->setNumberofAnalogSamples(value);
     } catch (const std::exception &e) {
@@ -570,6 +571,7 @@ int ClientInterface::set_num_digital_samples(Interface &socket) {
     if (detType != CHIPTESTBOARD && detType != XILINX_CHIPTESTBOARD) {
         functionNotImplemented();
     }
+    verifyIdle(socket);
     try {
         impl()->setNumberofDigitalSamples(value);
     } catch (const std::exception &e) {
@@ -1081,14 +1083,14 @@ int ClientInterface::get_silent_mode(Interface &socket) {
     return socket.sendResult(retval);
 }
 
-int ClientInterface::restream_stop(Interface &socket) {
+int ClientInterface::stream_rx_dummy_header(Interface &socket) {
     verifyIdle(socket);
     if (!impl()->getDataStreamEnable()) {
         throw RuntimeError(
-            "Could not restream stop packet as data Streaming is disabled");
+            "Could not stream rx dummy header as data Streaming is disabled");
     } else {
         LOG(logDEBUG1) << "Restreaming stop";
-        impl()->restreamStop();
+        impl()->streamRxDummyHeader();
     }
     return socket.Send(OK);
 }
@@ -1620,7 +1622,8 @@ int ClientInterface::set_threshold(Interface &socket) {
     LOG(logDEBUG) << "Threshold: " << arg << " eV";
     if (detType != EIGER)
         functionNotImplemented();
-    verifyIdle(socket);
+    // allow setting threshold metadata on the fly
+    // without checking for idle state
     impl()->setThresholdEnergy(arg);
     return socket.Send(OK);
 }
@@ -1647,7 +1650,8 @@ int ClientInterface::set_all_threshold(Interface &socket) {
     LOG(logDEBUG) << "Threshold:" << ToString(eVs);
     if (detType != MYTHEN3)
         functionNotImplemented();
-    verifyIdle(socket);
+    // allow setting threshold metadata on the fly
+    // without checking for idle state
     impl()->setThresholdEnergy(eVs);
     return socket.Send(OK);
 }
@@ -1765,6 +1769,7 @@ int ClientInterface::set_num_transceiver_samples(Interface &socket) {
     if (detType != CHIPTESTBOARD && detType != XILINX_CHIPTESTBOARD) {
         functionNotImplemented();
     }
+    verifyIdle(socket);
     try {
         impl()->setNumberofTransceiverSamples(value);
     } catch (const std::exception &e) {

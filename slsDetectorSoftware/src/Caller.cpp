@@ -1419,7 +1419,7 @@ std::string Caller::chipversion(int action) {
     // print help
     if (action == slsDetectorDefs::HELP_ACTION) {
         os << R"V0G0N(
-	[Jungfrau] Returns chip version. Can be 1.0 or 1.1 )V0G0N"
+	[Jungfrau] Returns chip version. Can be 1.0, 1.1 or 1.2 )V0G0N"
            << std::endl;
         return os.str();
     }
@@ -6373,6 +6373,48 @@ std::string Caller::imagetest(int action) {
     return os.str();
 }
 
+std::string Caller::include(int action) {
+
+    std::ostringstream os;
+    // print help
+    if (action == slsDetectorDefs::HELP_ACTION) {
+        os << R"V0G0N(
+	Sets detector measurement parameters to those contained in fname. Set up per measurement. Same as parameters command. )V0G0N"
+           << std::endl;
+        return os.str();
+    }
+
+    // check if action and arguments are valid
+    if (action == slsDetectorDefs::PUT_ACTION) {
+        if (1 && args.size() != 1) {
+            throw RuntimeError("Wrong number of arguments for action PUT");
+        }
+
+        if (args.size() == 1) {
+        }
+
+    }
+
+    else {
+
+        throw RuntimeError(
+            "INTERNAL ERROR: Invalid action: supported actions are ['PUT']");
+    }
+
+    // generate code for each action
+    if (action == slsDetectorDefs::PUT_ACTION) {
+        if (args.size() == 1) {
+            if (det_id != -1) {
+                throw RuntimeError("Cannot execute include at module level");
+            }
+            det->loadParameters(args[0]);
+            os << args.front() << '\n';
+        }
+    }
+
+    return os.str();
+}
+
 std::string Caller::initialchecks(int action) {
 
     std::ostringstream os;
@@ -7276,7 +7318,7 @@ std::string Caller::numinterfaces(int action) {
     if (action == slsDetectorDefs::HELP_ACTION) {
         os << R"V0G0N([1, 2]
 	[Jungfrau][Moench] Number of udp interfaces to stream data from detector. Default: 1.
-	Also enables second interface in receiver for listening (Writes a file per interface if writing enabled).
+	Also enables second interface in receiver for listening on port udp_dstport + 1 (Writes a file per interface if writing enabled).
 	Also restarts client and receiver zmq sockets if zmq streaming enabled.
 	[Eiger] Only gets with result 2. )V0G0N"
            << std::endl;
@@ -11567,6 +11609,45 @@ std::string Caller::rx_stop(int action) {
                 throw RuntimeError("Cannot execute rx_stop at module level");
             }
             det->stopReceiver();
+            os << "successful" << '\n';
+        }
+    }
+
+    return os.str();
+}
+
+std::string Caller::rx_streamdummyheader(int action) {
+
+    std::ostringstream os;
+    // print help
+    if (action == slsDetectorDefs::HELP_ACTION) {
+        os << R"V0G0N(
+	Sends ZMQ dummy header. The detector related fields are not set, the receiver related fields are set. )V0G0N"
+           << std::endl;
+        return os.str();
+    }
+
+    // check if action and arguments are valid
+    if (action == slsDetectorDefs::PUT_ACTION) {
+        if (1 && args.size() != 0) {
+            throw RuntimeError("Wrong number of arguments for action PUT");
+        }
+
+        if (args.size() == 0) {
+        }
+
+    }
+
+    else {
+
+        throw RuntimeError(
+            "INTERNAL ERROR: Invalid action: supported actions are ['PUT']");
+    }
+
+    // generate code for each action
+    if (action == slsDetectorDefs::PUT_ACTION) {
+        if (args.size() == 0) {
+            det->streamRxDummyHeader(std::vector<int>{det_id});
             os << "successful" << '\n';
         }
     }

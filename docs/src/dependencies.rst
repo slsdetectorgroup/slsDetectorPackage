@@ -1,76 +1,81 @@
 Dependencies
-=========================
+=============
 
 While we value few dependencies some libraries are required in 
 order to not have to reinvent the wheel. Due to the state of package
 management in C++ we decided to bundle some of them with our source
-code. These are found in the libs/ directory. 
+code. These are found in the libs/ directory.
 
------------------------
+.. note:: 
+    No pre-installation is required for the libraries bundled in the libs/ directory.
+
+-----
 Core
------------------------
-To use the basic building blocks, meaning sls_detector_get/put and 
-the shared libraries these are needed: 
+-----
+For the libraries and the client executables:
 
  * Linux, preferably recent kernel (currently no cross platform support)
- * CMake >= 3.14 
- * C++17 compatible compiler. (We test with gcc and clang)
+    * POSIX threads (pthread)
+    * librt (only for glibc < 2.34)
+ * CMake >= 3.15
+ * C++17 compatible compiler (tested with gcc and clang)
 
-.. note ::  
-    
-    For v9.x.x of slsDetectorPackage and older, C++11 compatible compiler.
+Additionally the core requires the following dependencies: 
+
+ * ZeroMQ 4.3.5 (packaged in libs)
+ * rapidjson 1.1.0 (packaged in libs)
+
+.. note:: 
+
+    To fetch zeromq from GitHub or use a system installation, refer to the :ref:`zeromq notes<zeromq installation>`.
 
 
------------------------
-Python bindings
------------------------
+--------------
+Python module
+--------------
 
  * Python >= 3.8
  * pybind11 2.13.6 (packaged in libs)
+ * scikit-build-core >= 1.1
+ * numpy
+  
+.. note:: 
+   
+    To fetch pybind11 from GitHub, refer to the :ref:`pybind11 notes<pybind installation>`.
 
-.. note ::  
+--------------
+Documentation
+--------------
 
-    Refer :ref:`pybind11 notes. <pybind for different slsDetectorPackage versions>`  
+For this documentation:
 
------------------------
-ZeroMQ
------------------------
+ * Doxygen (to extract C++ classes etc.)
+ * Breathe (Sphinx plugin to handle doxygen xml)
+ * Sphinx with sphinx_rtd_theme
 
- * Zeromq 4.3.4 (packaged in libs)
-
-.. note ::   
-
-    Refer :ref:`zeromq notes. <zeromq for different slsDetectorPackage versions>` 
-
------------------------
+----
 GUI
------------------------
+----
 
  * Qt 5.9
  * Qwt 6.1.5 (packaged in libs)
 
------------------------
-Moench executables
------------------------
+--------------------------------
+Moench and Jungfrau executables
+--------------------------------
+
+For preprocessing and calibration:
 
  * libtiff
 
------------------------
-Documentation
------------------------
+-----------------------------
+HDF5 file format in Receiver
+-----------------------------
 
-The documentation that you are reading now is built with 
+ * HDF5 >= 1.10 (with C++ bindings)
 
- * Doxygen (to extract C++ classes etc.)
- * Breathe (Sphinx plugin to handle doxygen xml)
- * Sphinx with sphinx_rtd_theme 
+------
+Tests
+------
 
------------------------
-Packaged in libs/
------------------------
-
- * catch2 (unit testing)
- * rapidjson (streaming from receiver)
- * pybind11 (python bindings)  
- * qwt (gui plotting)
- * libzmq (streaming to/from receiver)
+ * Catch2 2.13.8 (packaged in libs)

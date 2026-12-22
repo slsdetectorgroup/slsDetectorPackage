@@ -1087,7 +1087,7 @@ chipversion:
         store_result_in_t: true
   command_name: chipversion
   function_alias: chipversion
-  help: "\n\t[Jungfrau] Returns chip version. Can be 1.0 or 1.1"
+  help: "\n\t[Jungfrau] Returns chip version. Can be 1.0, 1.1 or 1.2"
   infer_action: true
   template: true
 clearbit:
@@ -4752,6 +4752,52 @@ hardwareversion:
     \ on detector."
   infer_action: true
   template: true
+hdr:
+  actions:
+    GET:
+      args:
+      - arg_types: []
+        argc: 0
+        cast_input: []
+        check_det_id: false
+        convert_det_id: true
+        function: ''
+        input: []
+        input_types: []
+        output: []
+        require_det_id: false
+        store_result_in_t: true
+    PUT:
+      args:
+      - arg_types:
+        - defs::operationMode
+        argc: 1
+        cast_input: []
+        check_det_id: false
+        convert_det_id: true
+        function: ''
+        input: []
+        input_types: []
+        output: []
+        require_det_id: false
+        store_result_in_t: false
+      - arg_types:
+        - int
+        argc: 1
+        cast_input: []
+        check_det_id: false
+        convert_det_id: true
+        function: ''
+        input: []
+        input_types: []
+        output: []
+        require_det_id: false
+        store_result_in_t: false
+  command_name: hdr
+  function_alias: hdr
+  help: ''
+  infer_action: true
+  is_description: true
 highvoltage:
   actions:
     GET:
@@ -4984,6 +5030,32 @@ imagetest:
   function_alias: imagetest
   help: "[0, 1]\n\t[Eiger][Jungfrau][Moench] Only for Virtual servers. If 0, each\
     \ pixel intensity incremented by 1. If 1, all pixels almost saturated."
+  infer_action: true
+  template: true
+include:
+  actions:
+    PUT:
+      args:
+      - arg_types:
+        - special::path
+        argc: 1
+        cast_input:
+        - false
+        check_det_id: true
+        convert_det_id: true
+        function: loadParameters
+        input:
+        - args[0]
+        input_types:
+        - std::string
+        output:
+        - args.front()
+        require_det_id: false
+        store_result_in_t: false
+  command_name: include
+  function_alias: include
+  help: "\n\tSets detector measurement parameters to those contained in fname. Set\
+    \ up per measurement. Same as parameters command."
   infer_action: true
   template: true
 initialchecks:
@@ -5582,9 +5654,9 @@ numinterfaces:
   function_alias: numinterfaces
   help: "[1, 2]\n\t[Jungfrau][Moench] Number of udp interfaces to stream data from\
     \ detector. Default: 1.\n\tAlso enables second interface in receiver for listening\
-    \ (Writes a file per interface if writing enabled).\n\tAlso restarts client and\
-    \ receiver zmq sockets if zmq streaming enabled.\n\t[Eiger] Only gets with result\
-    \ 2."
+    \ on port udp_dstport + 1 (Writes a file per interface if writing enabled).\n\t\
+    Also restarts client and receiver zmq sockets if zmq streaming enabled.\n\t[Eiger]\
+    \ Only gets with result 2."
   infer_action: true
   template: true
 overflow:
@@ -8964,6 +9036,28 @@ rx_stop:
   function_alias: rx_stop
   help: "\n\tStops receiver listener for detector data packets and closes current\
     \ data file (if file write enabled)."
+  infer_action: true
+  template: true
+rx_streamdummyheader:
+  actions:
+    PUT:
+      args:
+      - arg_types: []
+        argc: 0
+        cast_input: []
+        check_det_id: false
+        convert_det_id: true
+        function: streamRxDummyHeader
+        input: []
+        input_types: []
+        output:
+        - '"successful"'
+        require_det_id: true
+        store_result_in_t: false
+  command_name: rx_streamdummyheader
+  function_alias: rx_streamdummyheader
+  help: "\n\tSends ZMQ dummy header. The detector related fields are not set, the\
+    \ receiver related fields are set."
   infer_action: true
   template: true
 rx_tcpport:

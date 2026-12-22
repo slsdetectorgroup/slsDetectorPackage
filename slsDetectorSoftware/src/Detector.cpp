@@ -1096,29 +1096,36 @@ void Detector::setNumberofUDPInterfaces_(int n, Positions pos) {
     if (!size()) {
         throw RuntimeError("No modules added.");
     }
-    bool previouslyClientStreaming = pimpl->getDataStreamingToClient();
-    uint16_t clientStartingPort = getClientZmqPort({0}).squash(0);
+
+    // get starting ports and disable zmq streaming
+    // rx
     bool useReceiver = getUseReceiverFlag().squash(false);
     bool previouslyReceiverStreaming = false;
     uint16_t rxStartingPort = 0;
     if (useReceiver) {
-        previouslyReceiverStreaming = getRxZmqDataStream(pos).squash(true);
+        previouslyReceiverStreaming = getRxZmqDataStream().squash(true);
+        setRxZmqDataStream(false);
         rxStartingPort = getRxZmqPort({0}).squash(0);
     }
-    pimpl->Parallel(&Module::setNumberofUDPInterfaces, pos, n);
+    // client
+    bool previouslyClientStreaming = pimpl->getDataStreamingToClient();
+    uint16_t clientStartingPort = getClientZmqPort({0}).squash(0);
+    pimpl->setDataStreamingToClient(false);
+
+    pimpl->Parallel(&Module::setNumberofUDPInterfaces, {}, n);
+
     // ensure receiver zmq socket ports are multiplied by 2 (2 interfaces)
     setClientZmqPort(clientStartingPort, -1);
-    if (getUseReceiverFlag().squash(false)) {
+    if (useReceiver) {
         setRxZmqPort(rxStartingPort, -1);
     }
+
     // redo the zmq sockets if enabled
     if (previouslyClientStreaming) {
-        pimpl->setDataStreamingToClient(false);
         pimpl->setDataStreamingToClient(true);
     }
-    if (previouslyReceiverStreaming) {
-        setRxZmqDataStream(false, pos);
-        setRxZmqDataStream(true, pos);
+    if (useReceiver && previouslyReceiverStreaming) {
+        setRxZmqDataStream(true);
     }
 }
 
@@ -1456,6 +1463,8 @@ void Detector::setRxROI(const std::vector<defs::ROI> &args) {
 
 void Detector::clearRxROI() { pimpl->clearRxROI(); }
 
+bool Detector::isCompleteRxRoi() const { return pimpl->isCompleteRxRoi(); }
+
 // File
 
 Result<defs::fileFormat> Detector::getFileFormat(Positions pos) const {
@@ -1620,7 +1629,12 @@ void Detector::setClientZmqIp(const IpAddr ip, Positions pos) {
 int Detector::getClientZmqHwm() const { return pimpl->getClientStreamingHwm(); }
 
 void Detector::setClientZmqHwm(const int limit) {
+    bool previouslyClientStreaming = pimpl->getDataStreamingToClient();
     pimpl->setClientStreamingHwm(limit);
+    if (previouslyClientStreaming) {
+        pimpl->setDataStreamingToClient(false);
+        pimpl->setDataStreamingToClient(true);
+    }
 }
 
 Result<int> Detector::getRxZmqHwm(Positions pos) const {
@@ -1634,6 +1648,10 @@ void Detector::setRxZmqHwm(const int limit) {
         setRxZmqDataStream(false, {});
         setRxZmqDataStream(true, {});
     }
+}
+
+void Detector::streamRxDummyHeader(Positions pos) const {
+    pimpl->Parallel(&Module::streamRxDummyHeader, pos);
 }
 
 // Eiger Specific
@@ -1753,6 +1771,7 @@ Result<bool> Detector::getDataStream(const defs::portPosition port,
 
 void Detector::setDataStream(const defs::portPosition port, const bool enable,
                              Positions pos) {
+    pimpl->validatePortEnable(port, enable, pos);
     pimpl->Parallel(&Module::setDataStream, pos, port, enable);
 }
 
@@ -1886,6 +1905,14 @@ Result<defs::collectionMode> Detector::getCollectionMode(Positions pos) const {
 
 void Detector::setCollectionMode(defs::collectionMode value, Positions pos) {
     pimpl->Parallel(&Module::setCollectionMode, pos, value);
+}
+
+Result<defs::hdrParameters> Detector::getHDR(Positions pos) const {
+    return pimpl->Parallel(&Module::getHDR, pos);
+}
+
+void Detector::setHDR(const defs::hdrParameters par, Positions pos) {
+    pimpl->Parallel(&Module::setHDR, pos, par);
 }
 
 // Gotthard2 Specific

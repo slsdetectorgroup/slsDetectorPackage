@@ -197,6 +197,7 @@ void Module::setSettings(detectorSettings isettings) {
             "Cannot set settings for Eiger. Use threshold energy.");
     }
     sendToDetector<int>(F_SET_SETTINGS, isettings);
+    updateRxThresholdEnergyMetadata();
 }
 
 int Module::getThresholdEnergy() const {
@@ -415,9 +416,14 @@ void Module::setAllThresholdEnergy(std::array<int, 3> e_eV,
         throw RuntimeError("setThresholdEnergyAndSettings: Could not set "
                            "settings in Module");
     }
+}
 
+void Module::updateRxThresholdEnergyMetadata() {
     if (shm()->useReceiverFlag) {
-        sendToReceiver(F_RECEIVER_SET_ALL_THRESHOLD, e_eV, nullptr);
+        if (shm()->detType == MYTHEN3) {
+            auto e_eV = getAllThresholdEnergy();
+            sendToReceiver(F_RECEIVER_SET_ALL_THRESHOLD, e_eV, nullptr);
+        }
     }
 }
 
@@ -478,6 +484,7 @@ int Module::getAllTrimbits() const {
 
 void Module::setAllTrimbits(int val) {
     sendToDetector<int>(F_SET_ALL_TRIMBITS, val);
+    updateRxThresholdEnergyMetadata();
 }
 
 std::vector<int> Module::getTrimEn() const {
@@ -805,6 +812,7 @@ void Module::resetToDefaultDacs(const bool hardReset) {
 void Module::setDAC(int val, dacIndex index, bool mV) {
     int args[]{static_cast<int>(index), static_cast<int>(mV), val};
     sendToDetector<int>(F_SET_DAC, args);
+    updateRxThresholdEnergyMetadata();
 }
 
 bool Module::getPowerChip() const {
@@ -946,15 +954,15 @@ void Module::stopAcquisition() {
     try {
         if (shm()->useReceiverFlag && getReceiverStreaming()) {
             if (detStatus == IDLE && getReceiverStatus() == IDLE) {
-                restreamStopFromReceiver();
+                streamRxDummyHeader();
             }
         }
     } catch (...) {
     }
 }
 
-void Module::restreamStopFromReceiver() {
-    sendToReceiver(F_RESTREAM_STOP_FROM_RECEIVER);
+void Module::streamRxDummyHeader() {
+    sendToReceiver(F_STREAM_RX_DUMMY_HEADER_FROM_RECEIVER);
 }
 
 void Module::startAndReadAll() {
@@ -1089,6 +1097,9 @@ void Module::setNumberofUDPInterfaces(int n) {
     shm()->numUDPInterfaces = n;
     if (shm()->useReceiverFlag) {
         sendToReceiver(F_SET_RECEIVER_NUM_INTERFACES, n, nullptr);
+        // update udp port in receiver as well
+        uint16_t udpPort2 = sendToDetector<uint16_t>(F_GET_DEST_UDP_PORT2);
+        sendToReceiver(F_SET_RECEIVER_UDP_PORT2, udpPort2, nullptr);
     }
 }
 
@@ -2043,6 +2054,14 @@ defs::collectionMode Module::getCollectionMode() const {
 
 void Module::setCollectionMode(const defs::collectionMode value) {
     sendToDetector(F_SET_COLLECTION_MODE, static_cast<int>(value), nullptr);
+}
+
+defs::hdrParameters Module::getHDR() const {
+    return sendToDetector<defs::hdrParameters>(F_GET_HDR);
+}
+
+void Module::setHDR(const defs::hdrParameters par) {
+    sendToDetector(F_SET_HDR, par, nullptr);
 }
 
 // Gotthard2 Specific
@@ -3605,6 +3624,7 @@ void Module::setModule(sls_detector_module &module, bool trimbits) {
         throw DetectorError("Module " + std::to_string(moduleIndex) +
                             " returned error: " + client.readErrorMessage());
     }
+    updateRxThresholdEnergyMetadata();
 }
 
 sls_detector_module Module::getModule() {

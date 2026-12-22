@@ -16,7 +16,6 @@
 
 namespace sls {
 
-
 // close all fds inherited from the receiver (zmq/udp/tcp sockets) except
 // stdin/out/err, so the child does not keep the receiver's ports bound
 // (eg. zmq socket cannot be bound again after rx_zmqhwm/rx_zmqport change)

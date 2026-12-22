@@ -72,6 +72,7 @@ set(SPHINX_SOURCE_FILES
   src/dataformat.rst
   src/softwarearchitecture.rst
   src/configcommands.rst
+  src/acquisitionparameters.rst
   src/Versioning.rst
   src/Testing.rst
   src/pypower.rst 

@@ -1,6 +1,6 @@
-.. _setup commands:
+.. _setup parameters:
 
-Setup Commands
+Setup Parameters
 ================================
 
 

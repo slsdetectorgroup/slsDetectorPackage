@@ -77,7 +77,7 @@ To use the basic building blocks, meaning sls_detector_get/put and the shared li
 
 * Linux, preferably recent kernel (currently no cross platform support)
 
-* CMake >= 3.14
+* CMake >= 3.15
 
 * C++17 compatible compiler. (We test with gcc and clang)
 
@@ -89,7 +89,7 @@ Additionally the core requires the following dependencies:
  * ZeroMQ 4.3.5 (packaged in libs)
  * rapidjson 1.1.0 (packaged in libs)
 
-> **Note:** Both ZeroMQ and rapidjson are bundled in libs. One does not need to pre-install them on the system. Alternatively, one can fetch ZeroMQ from GitHub by passing the cmake options ``-DSLS_FETCH_ZEROMQ_FROM_GITHUB=ON``.
+> **Note:** Both ZeroMQ and rapidjson are bundled in libs. One does not need to pre-install them on the system. Alternatively, one can fetch ZeroMQ from GitHub by passing the cmake options ``-DSLS_FETCH_ZMQ_FROM_GITHUB=ON``.
 
 > **Note:** Refer [zeromq notes](#4-pybind-and-zeromq).
 
@@ -98,7 +98,7 @@ Additionally the core requires the following dependencies:
 To build the python module the following dependencies are needed: 
 
  * Python >= 3.8
- * pybind11 2.13.6 (packaged in libs)
+ * pybind11 3.0.4 (packaged in libs)
   
 > **Note:** pybind11 is bundled in libs. One does not need to pre-install it on the system. Alternatively, one can fetch pybind11 from GitHub by passing the cmake option ``-DSLS_FETCH_PYBIND11_FROM_GITHUB=ON``. 
 
@@ -326,8 +326,9 @@ make rst # rst only, saves time in case the API did not change
 ### Pybind11 for Python
 **v8.0.0+**:
 pybind11 is built
-* by default from tar file in repo (libs/pybind/v2.1x.0.tar.gz)
+* by default from tar file in repo (libs/pybind11/)
 * or use advanced option SLS_FETCH_PYBIND11_FROM_GITHUB [link].
+   * v10.1.0+: pybind11 (v3.0.4)
    * v9.0.0+: pybind11 (v2.13.6)
    * v8.x.x : pybind11 (v2.11.0)
 

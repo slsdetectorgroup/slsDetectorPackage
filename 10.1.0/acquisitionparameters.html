@@ -1,0 +1,1138 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acquisition Parameters &mdash; slsDetectorPackage 10.1.0  documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/css/extra.css?v=2be88464" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Detector Image Size and Format" href="dataformat.html" />
+    <link rel="prev" title="Setup Parameters" href="configcommands.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            slsDetectorPackage 10.1.0
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Installation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dependencies.html">Dependencies</a></li>
+<li class="toctree-l1"><a class="reference internal" href="consuming.html">Consuming slsDetectorPackage</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="quick_start_guide.html">Quick Start Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="softwarearchitecture.html">Software Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="configcommands.html">Setup Parameters</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Acquisition Parameters</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#acquisition-control">1. Acquisition Control</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#comparison-of-acquisition-commands">1.1 Comparison of Acquisition Commands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#acquisition-cycle-with-sls-detector-acquire">1.2 Acquisition Cycle with sls_detector_acquire</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#stopping-the-acquisition">1.2.1 Stopping the Acquisition</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#aborted-with-ctrl-c">1.2.2 Aborted with Ctrl + C</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#blocked-commands-during-acquisition">1.2.3 Blocked Commands During Acquisition</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#acquisition-with-sls-detector-acquire-zmq">1.2.4 Acquisition with sls_detector_acquire_zmq</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#acquisition-cycle-with-individual-commands-start-stop-etc">1.3 Acquisition Cycle with Individual Commands (start/stop etc.)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#acquisition-settings">2. Acquisition Settings</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#commands">2.1 Commands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#typical-examples">2.2 Typical Examples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#actual-period-reality-may-run-longer">2.3 Actual Period: Reality May Run Longer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#timing-modes">2.4 Timing Modes</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#auto">2.4.1 auto</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id47">2.4.2 trigger</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#gating">2.4.3 gating</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#burst-trigger">2.4.4 burst_trigger</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#trigger-gating">2.4.5 trigger_gating</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#master-slaves-and-synchronization">2.5 Master, Slaves and Synchronization</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#detector-specific-acquisition-settings">2.6 Detector Specific Acquisition Settings</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#eiger">2.6.1 Eiger</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#jungfrau-and-moench">2.6.2 Jungfrau and Moench</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mythen3">2.6.3 Mythen3</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#gotthard2">2.6.4 Gotthard2</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="dataformat.html">Detector Image Size and Format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multidet.html">Using multiple detectors</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">C++ API</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="detector.html">Detector</a></li>
+<li class="toctree-l1"><a class="reference internal" href="result.html">Result</a></li>
+<li class="toctree-l1"><a class="reference internal" href="receiver_api.html">Receiver</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Examples</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Python API</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="pygettingstarted.html">Getting Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pydetector.html">Detector</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pyctb.html">Ctb</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pyenums.html">Enums</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pypower.html">Power Supply</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pyexamples.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pypatterngenerator.html">PatternGenerator</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pattern.html">Pattern</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Command line</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="commandline.html">Command line interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Firmware</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="firmware.html">Firmware Upgrade</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Detector Server</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="servers.html">Getting Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="serverupgrade.html">Upgrade</a></li>
+<li class="toctree-l1"><a class="reference internal" href="virtualserver.html">Simulators</a></li>
+<li class="toctree-l1"><a class="reference internal" href="serverdefaults.html">Default Values</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Detector UDP Header</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="udpheader.html">Format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="udpconfig.html">Config file</a></li>
+<li class="toctree-l1"><a class="reference internal" href="udpdetspec.html">Detector Specific Fields</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Receiver</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="slsreceiver.html">In-built Receiver</a></li>
+<li class="toctree-l1"><a class="reference internal" href="receivers.html">Custom Receiver</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Receiver Files</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="fileformat.html">File format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="slsreceiverheaderformat.html">SLS Receiver Header Format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dataformat.html">Detector Image Size and Format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="masterfileattributes.html">Master File Attributes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="binaryfileformat.html">Binary File Format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hdf5fileformat.html">HDF5 File Format</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Receiver ZMQ Stream</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="zmqjsonheaderformat.html">ZMQ: Json Header Format</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Troubleshooting</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="container_utils.html">ContainerUtils</a></li>
+<li class="toctree-l1"><a class="reference internal" href="type_traits.html">TypeTraits</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ToString.html">ToString</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Versioning.html">Package Versioning</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Testing.html">Testing</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">slsDetectorPackage 10.1.0</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Acquisition Parameters</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/acquisitionparameters.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="acquisition-parameters">
+<span id="id1"></span><h1>Acquisition Parameters<a class="headerlink" href="#acquisition-parameters" title="Link to this heading"></a></h1>
+<nav class="contents local" id="contents">
+<ul class="simple">
+<li><p><a class="reference internal" href="#acquisition-control" id="id131">1. Acquisition Control</a></p>
+<ul>
+<li><p><a class="reference internal" href="#comparison-of-acquisition-commands" id="id132">1.1 Comparison of Acquisition Commands</a></p></li>
+<li><p><a class="reference internal" href="#acquisition-cycle-with-sls-detector-acquire" id="id133">1.2 Acquisition Cycle with sls_detector_acquire</a></p></li>
+<li><p><a class="reference internal" href="#acquisition-cycle-with-individual-commands-start-stop-etc" id="id134">1.3 Acquisition Cycle with Individual Commands (start/stop etc.)</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#acquisition-settings" id="id135">2. Acquisition Settings</a></p>
+<ul>
+<li><p><a class="reference internal" href="#commands" id="id136">2.1 Commands</a></p></li>
+<li><p><a class="reference internal" href="#typical-examples" id="id137">2.2 Typical Examples</a></p></li>
+<li><p><a class="reference internal" href="#actual-period-reality-may-run-longer" id="id138">2.3 Actual Period: Reality May Run Longer</a></p></li>
+<li><p><a class="reference internal" href="#timing-modes" id="id139">2.4 Timing Modes</a></p></li>
+<li><p><a class="reference internal" href="#master-slaves-and-synchronization" id="id140">2.5 Master, Slaves and Synchronization</a></p></li>
+<li><p><a class="reference internal" href="#detector-specific-acquisition-settings" id="id141">2.6 Detector Specific Acquisition Settings</a></p></li>
+</ul>
+</li>
+</ul>
+</nav>
+<p>This page describes how to start and stop an acquisition, and the parameters that define <em>how many</em> images are taken and <em>when</em>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>For detector specific limits (minimum exposure time, dead time, maximum frame rate etc.), refer to the <a class="reference external" href="https://www.psi.ch/en/detectors/documentation">detector documentation</a>.</p>
+</div>
+<section id="acquisition-control">
+<span id="acquisition-commands"></span><h2><a class="toc-backref" href="#contents" role="doc-backlink">1. Acquisition Control</a><a class="headerlink" href="#acquisition-control" title="Link to this heading"></a></h2>
+<p>This section covers the commands to control an acquisition, including starting and stopping the detector and the receiver (if configured).</p>
+<p><strong>Starting an Acquisition</strong></p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 78.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Command</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>sls_detector_acquire</p></td>
+<td><div class="line-block">
+<div class="line">Runs one complete acquisition and returns only when it is done. It also starts and stops the receiver listener and writer, if one is configured. Progress is printed. Also available as <code class="docutils literal notranslate"><span class="pre">sls_detector_put</span> <span class="pre">acquire</span></code>.</div>
+</div>
+<div class="line-block">
+<div class="line">For further details, see <a class="reference internal" href="#acquire-cycle"><span class="std std-ref">here</span></a>.</div>
+</div>
+<p>For when to use it, see <a class="reference internal" href="#acquisition-commands-comparison"><span class="std std-ref">here</span></a>.</p>
+</td>
+</tr>
+<tr class="row-odd"><td><p>sls_detector_acquire_zmq</p></td>
+<td><div class="line-block">
+<div class="line">Same as <a class="reference external" href="commandline.html#term-acquire">sls_detector_acquire</a>, but also blocks until the acquisition data has been fully streamed to the client (if a receiver streams data back to the client over zmq). Mainly used for Moench with a post processor between the receiver and the client.</div>
+</div>
+<div class="line-block">
+<div class="line">For further details, see <a class="reference internal" href="#acquire-zmq"><span class="std std-ref">here</span></a>.</div>
+</div>
+<p>For when to use it, see <a class="reference internal" href="#acquisition-commands-comparison"><span class="std std-ref">here</span></a>.</p>
+</td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="commandline.html#term-start">sls_detector_put start</a></p></td>
+<td><div class="line-block">
+<div class="line">Starts only the detector and returns immediately. The detector status changes to <em>running</em> or <em>waiting</em> and goes back to <em>idle</em> by itself at the end of the acquisition. Therefore, <a class="reference external" href="commandline.html#term-stop">stop command</a> is not needed unless to abort early.</div>
+</div>
+<div class="line-block">
+<div class="line">For further details, see <a class="reference internal" href="#acquire-start-stop"><span class="std std-ref">here</span></a>.</div>
+</div>
+<p>For when to use it, see <a class="reference internal" href="#acquisition-commands-comparison"><span class="std std-ref">here</span></a>.</p>
+</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Supporting Commands</strong></p>
+<p>These are run with <code class="docutils literal notranslate"><span class="pre">sls_detector_put</span></code> / <code class="docutils literal notranslate"><span class="pre">sls_detector_get</span></code>, or <code class="docutils literal notranslate"><span class="pre">sls_detector</span></code>, for example <code class="docutils literal notranslate"><span class="pre">sls_detector_put</span> <span class="pre">stop</span></code> or <code class="docutils literal notranslate"><span class="pre">sls_detector_get</span> <span class="pre">status</span></code>. See <a class="reference external" href="commandline.html#command-execution">Command Execution</a> for details.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 78.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Command</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference external" href="commandline.html#term-stop">stop</a></p></td>
+<td><div class="line-block">
+<div class="line">Stops the detector acquisition. When an acquisition is finished or aborted, the status of the detector changes to <em>idle</em> or <em>stopped</em>.</div>
+</div>
+<div class="line-block">
+<div class="line">If a receiver is configured with <a class="reference external" href="commandline.html#term-acquire">sls_detector_acquire</a>, stopping the detector triggers the receiver to stop next, completing the acquisition.</div>
+</div>
+<p>See <a class="reference internal" href="#stop-acquire"><span class="std std-ref">how to stop *sls_detector_acquire*</span></a>.</p>
+</td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="commandline.html#term-status-running-error-transmitting-finished-waiting-idle">status</a></p></td>
+<td><p>Gets the detector status: <em>idle</em>, <em>running</em>, <em>waiting</em> (for a trigger), <em>transmitting</em>, <em>stopped</em> or <em>error</em>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="commandline.html#term-trigger">trigger</a></p></td>
+<td><div class="line-block">
+<div class="line">Sends a software trigger, used instead of a hardware trigger in trigger timing mode. [Eiger][Jungfrau][Moench][Mythen3]</div>
+</div>
+<p>The trigger is sent over the network, so its latency is variable and not deterministic. Use a hardware trigger when precise timing is required. With synchronization enabled, all modules start together from the master; otherwise each module is triggered independently (see <a class="reference internal" href="#master-slaves-synchronization"><span class="std std-ref">2.5 Master, Slaves and Synchronization</span></a>).</p>
+</td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="commandline.html#term-blockingtrigger">blockingtrigger</a></p></td>
+<td><p>Same as <a class="reference external" href="commandline.html#term-trigger">trigger</a>, but blocks until the frames for this trigger have been sent out. [Eiger][Jungfrau][Moench]</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="commandline.html#term-rx_start">rx_start</a></p></td>
+<td><p>Starts the receiver listener and starts a new file index (if file writing enabled). Only needed with <a class="reference external" href="commandline.html#term-start">start</a>, since <a class="reference external" href="commandline.html#term-acquire">sls_detector_acquire</a> does it automatically.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="commandline.html#term-rx_stop">rx_stop</a></p></td>
+<td><p>Stops the receiver listener. Only needed with <a class="reference external" href="commandline.html#term-start">start</a>, since <a class="reference external" href="commandline.html#term-acquire">sls_detector_acquire</a> does it automatically. Returns only after the receiver has processed all the frames sent out by the detector.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="commandline.html#term-rx_status-running-idle-transmitting">rx_status</a></p></td>
+<td><p>Gets the receiver listener status: <em>idle</em>, <em>running</em> or <em>transmitting</em>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="commandline.html#term-clearbusy">clearbusy</a></p></td>
+<td><p>If <a class="reference external" href="commandline.html#term-acquire">sls_detector_acquire</a> was aborted (for example with Ctrl+C), clears the <em>acquiring</em> flag in shared memory, so that the next acquisition can be started.</p></td>
+</tr>
+</tbody>
+</table>
+<section id="comparison-of-acquisition-commands">
+<span id="acquisition-commands-comparison"></span><h3><a class="toc-backref" href="#contents" role="doc-backlink">1.1 Comparison of Acquisition Commands</a><a class="headerlink" href="#comparison-of-acquisition-commands" title="Link to this heading"></a></h3>
+<style>
+.rst-content table.docutils.centered-header td {
+    vertical-align: top;
+}
+</style><table class="centered-header docutils align-default">
+<colgroup>
+<col style="width: 14.0%" />
+<col style="width: 28.0%" />
+<col style="width: 30.0%" />
+<col style="width: 28.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p><strong>Command</strong></p></th>
+<th class="head"><p><a class="reference internal" href="#acquire-cycle"><span class="std std-ref">sls_detector_acquire</span></a></p></th>
+<th class="head"><p><a class="reference internal" href="#acquire-zmq"><span class="std std-ref">sls_detector_acquire_zmq</span></a></p></th>
+<th class="head"><p><a class="reference internal" href="#acquire-start-stop"><span class="std std-ref">start</span></a></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>What it does</strong></p></td>
+<td><p>Runs the whole acquisition, including the receiver listener.</p></td>
+<td><p>Same as <a class="reference external" href="commandline.html#term-acquire">sls_detector_acquire</a>, and also waits for the end of acquisition on the zmq streams to the client.</p></td>
+<td><p>Starts the detector acquisition only.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>When it returns</strong></p></td>
+<td><p>Blocking:</p>
+<p>When the acquisition is finished</p>
+</td>
+<td><p>Blocking:</p>
+<p>When the acquisition is finished and the end of acquisition has arrived on the zmq streams</p>
+</td>
+<td><p>Non-blocking:</p>
+<p>Immediately</p>
+</td>
+</tr>
+<tr class="row-even"><td><p><strong>When to use</strong></p></td>
+<td><p>For normal measurements.</p></td>
+<td><p>Moench with a post processor between the receiver and the client.</p></td>
+<td><div class="line-block">
+<div class="line">When detector must be started without blocking.</div>
+</div>
+<p>Examples:</p>
+<ul class="simple">
+<li><p>scripts that do other work during the acquisition.</p></li>
+<li><p>multiple acquisitions in a single file.</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p><strong>How to abort</strong></p></td>
+<td><p>One can either:</p>
+<ul class="simple">
+<li><p>Type ‘q’ and press Enter in the same terminal, or</p></li>
+<li><p>run <a class="reference external" href="commandline.html#term-stop">sls_detector_put stop</a> in another terminal.</p></li>
+</ul>
+</td>
+<td><p>run <a class="reference external" href="commandline.html#term-stop">sls_detector_put stop</a> in another terminal.</p></td>
+<td><p>run <a class="reference external" href="commandline.html#term-stop">sls_detector_put stop</a> in same terminal as its not blocking.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>How to see progress</strong></p></td>
+<td><p>One can either:</p>
+<ul class="simple">
+<li><p>see progress in % in the same terminal (number of frames processed by the receiver, if configured).</p></li>
+<li><p>use <a class="reference internal" href="#blocked-commands"><span class="std std-ref">1.2.3 Blocked Commands During Acquisition</span></a> from another terminal to get progress.</p></li>
+</ul>
+</td>
+<td><p>use <a class="reference internal" href="#blocked-commands"><span class="std std-ref">1.2.3 Blocked Commands During Acquisition</span></a> from another terminal to get progress.</p></td>
+<td><p>One can either:</p>
+<ul class="simple">
+<li><p>use <a class="reference internal" href="#blocked-commands"><span class="std std-ref">1.2.3 Blocked Commands During Acquisition</span></a> from another terminal to get progress.</p></li>
+<li><p>poll receiver progress(if configured) using <a class="reference external" href="commandline.html#term-rx_status-running-idle-transmitting">sls_detector_get rx_status</a> and detector using <a class="reference external" href="commandline.html#term-rx_framescaught">sls_detector_get rx_framescaught</a>.</p></li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="acquisition-cycle-with-sls-detector-acquire">
+<span id="acquire-cycle"></span><h3><a class="toc-backref" href="#contents" role="doc-backlink">1.2 Acquisition Cycle with sls_detector_acquire</a><a class="headerlink" href="#acquisition-cycle-with-sls-detector-acquire" title="Link to this heading"></a></h3>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The executable <a class="reference external" href="commandline.html#term-acquire">sls_detector_acquire</a> (also called with <code class="docutils literal notranslate"><span class="pre">sls_detector_put</span> <span class="pre">acquire</span></code>) is a blocking command. It returns only when the detector acquisition is done and the receiver, if configured, has finished processing the frames from the detector.</p>
+</div>
+<p>The steps involved in <a class="reference external" href="commandline.html#term-acquire">sls_detector_acquire</a> are:</p>
+<blockquote>
+<div><ol class="arabic simple">
+<li><p>Sets the <em>acquiring</em> flag in shared memory. This prevents another <a class="reference external" href="commandline.html#term-acquire">sls_detector_acquire</a> to the same detector (for example, from another terminal or process).</p></li>
+<li><p>Starts the receiver listener, if a receiver is configured (<a class="reference external" href="commandline.html#term-rx_start">sls_detector_put rx_start</a>).</p></li>
+<li><p>Starts the detector acquisition (<a class="reference external" href="commandline.html#term-start">sls_detector_put start</a>).</p></li>
+<li><p>Waits until the detector has finished (blocking), printing progress meanwhile (polls status using <a class="reference external" href="commandline.html#term-status-running-error-transmitting-finished-waiting-idle">sls_detector_get status</a>).</p></li>
+<li><p>Stops the receiver listener, if a receiver is configured (<a class="reference external" href="commandline.html#term-rx_stop">sls_detector_put rx_stop</a>).</p></li>
+<li><p>Increments the file index in the receiver, if a receiver is configured and file writing is enabled, so that the next acquisition does not overwrite the files (<a class="reference external" href="commandline.html#term-findex-n_value">sls_detector_put findex 3</a>).</p></li>
+<li><p>Resets the <em>acquiring</em> flag (<a class="reference external" href="commandline.html#term-clearbusy">sls_detector_put clearbusy</a> does this manually after an abort).</p></li>
+</ol>
+</div></blockquote>
+<section id="stopping-the-acquisition">
+<span id="stop-acquire"></span><h4>1.2.1 Stopping the Acquisition<a class="headerlink" href="#stopping-the-acquisition" title="Link to this heading"></a></h4>
+<p>To stop <a class="reference external" href="commandline.html#term-acquire">sls_detector_acquire</a>:</p>
+<ul class="simple">
+<li><p>type ‘q’ and press Enter in the same terminal, or</p></li>
+<li><p>run <a class="reference external" href="commandline.html#term-stop">sls_detector_put stop</a> in another terminal.</p></li>
+</ul>
+<p>Both methods will stop detector acquisition, after which the receiver, if configured, will finish on its own.</p>
+</section>
+<section id="aborted-with-ctrl-c">
+<h4>1.2.2 Aborted with Ctrl + C<a class="headerlink" href="#aborted-with-ctrl-c" title="Link to this heading"></a></h4>
+<p>If aborted using ‘Ctrl + C’ by mistake,</p>
+<blockquote>
+<div><div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># stop detector acquisition</span>
+sls_detector_put<span class="w"> </span>stop
+<span class="c1"># stop receiver (if configured)</span>
+sls_detector_put<span class="w"> </span>rx_stop
+<span class="c1"># clear acquiring flag in client shared memory.</span>
+<span class="c1"># Otherwise, it will fail at the next sls_detector_acquire command.</span>
+sls_detector_put<span class="w"> </span>clearbusy
+</pre></div>
+</div>
+</div></blockquote>
+</section>
+<section id="blocked-commands-during-acquisition">
+<span id="blocked-commands"></span><h4>1.2.3 Blocked Commands During Acquisition<a class="headerlink" href="#blocked-commands-during-acquisition" title="Link to this heading"></a></h4>
+<p>During <a class="reference external" href="commandline.html#term-acquire">sls_detector_acquire</a>, commands to the detector’s control server (which handles most commands) are blocked until the acquisition finishes. However, some commands, such as the following, go to the stop server, which exists so they can be executed even during an acquisition.</p>
+<ul class="simple">
+<li><p><a class="reference external" href="commandline.html#term-stop">stop</a></p></li>
+<li><p><a class="reference external" href="commandline.html#term-status-running-error-transmitting-finished-waiting-idle">status</a></p></li>
+<li><p><a class="reference external" href="commandline.html#term-temp_fpga-n_value">temp_fpga</a></p></li>
+<li><p><a class="reference external" href="commandline.html#term-reg-address-32-bit-value-optional-validate">reg</a></p></li>
+<li><p><a class="reference external" href="commandline.html#term-framesl">framesl</a></p></li>
+<li><p><a class="reference external" href="commandline.html#term-triggersl">triggersl</a></p></li>
+<li><p><a class="reference external" href="commandline.html#term-delayl">delayl</a></p></li>
+<li><p><a class="reference external" href="commandline.html#term-periodl">periodl</a></p></li>
+</ul>
+</section>
+<section id="acquisition-with-sls-detector-acquire-zmq">
+<span id="acquire-zmq"></span><h4>1.2.4 Acquisition with sls_detector_acquire_zmq<a class="headerlink" href="#acquisition-with-sls-detector-acquire-zmq" title="Link to this heading"></a></h4>
+<p>sls_detector_acquire_zmq is the same as <a class="reference external" href="commandline.html#term-acquire">sls_detector_acquire</a>, with these differences:</p>
+<ul class="simple">
+<li><p>The client also opens zmq sockets to <a class="reference external" href="commandline.html#term-zmqip-x.x.x.x">zmqip</a> and <a class="reference external" href="commandline.html#term-zmqport-port">zmqport</a>. The data arriving on them is discarded.</p></li>
+<li><p>After stopping the receiver listener and incrementing the file index, it also waits until the end of acquisition has arrived on these zmq streams. This is only done if a receiver is configured.</p></li>
+<li><p>No progress is printed and typing ‘q’ does not stop the acquisition. Use <a class="reference external" href="commandline.html#term-stop">sls_detector_put stop</a> from another terminal instead.</p></li>
+</ul>
+<p>It is mainly used for Moench, where a post processor sits between the receiver and the client: it picks up the zmq stream from the receiver, processes it (and can write the files instead of the receiver) and streams it on to the client. This way, the command only returns when the post processor is also done.</p>
+</section>
+</section>
+<section id="acquisition-cycle-with-individual-commands-start-stop-etc">
+<span id="acquire-start-stop"></span><h3><a class="toc-backref" href="#contents" role="doc-backlink">1.3 Acquisition Cycle with Individual Commands (start/stop etc.)</a><a class="headerlink" href="#acquisition-cycle-with-individual-commands-start-stop-etc" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="commandline.html#term-start">start</a> is a non-blocking command: it returns as soon as the detector has started. If starting fails, the error is shown, but the command does not tell when the acquisition is done. For that, poll <a class="reference external" href="commandline.html#term-status-running-error-transmitting-finished-waiting-idle">status</a> until it is <em>idle</em> (or <em>stopped</em>).</p>
+<p>Unlike the <a class="reference external" href="commandline.html#term-acquire">sls_detector_acquire</a> command, these steps have to be done manually:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># equivalent of sls_detector_acquire, with a receiver</span>
+sls_detector_put<span class="w"> </span>rx_start
+sls_detector_put<span class="w"> </span>start
+<span class="c1"># poll until status is idle (or stopped).</span>
+<span class="c1"># `stop` is not needed for a normal acquisition (not aborted early)</span>
+sls_detector_get<span class="w"> </span>status
+sls_detector_put<span class="w"> </span>rx_stop
+<span class="c1"># only if file writing is enabled</span>
+sls_detector_put<span class="w"> </span>findex<span class="w"> </span>&lt;next<span class="w"> </span>index&gt;
+</pre></div>
+</div>
+</section>
+</section>
+<section id="acquisition-settings">
+<h2><a class="toc-backref" href="#contents" role="doc-backlink">2. Acquisition Settings</a><a class="headerlink" href="#acquisition-settings" title="Link to this heading"></a></h2>
+<p>These parameters define how many images are taken and when. They include the number of frames and triggers, exposure time, period, delay and timing mode. Set them before starting an acquisition.</p>
+<section id="commands">
+<h3><a class="toc-backref" href="#contents" role="doc-backlink">2.1 Commands</a><a class="headerlink" href="#commands" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 18.0%" />
+<col style="width: 82.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Command</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference external" href="commandline.html#term-timing-auto-trigger-gating-burst_trigger-trigger_gating">timing</a></p></td>
+<td><p>Timing mode. Decides what starts the acquisition, each frame or series of frames, and what defines the exposure.</p>
+<p>See <a class="reference internal" href="#timing-modes"><span class="std std-ref">2.4 Timing Modes</span></a> and use <a class="reference external" href="commandline.html#term-timinglist">timinglist</a> to get the timing modes available for the connected detector.</p>
+</td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="commandline.html#term-triggers-n_triggers">triggers</a></p></td>
+<td><p>Number of triggers per acquisition. Basically, triggers a frame series.Only used in modes with external triggers (or software triggers). In <em>auto</em> timing mode, it is ignored. Cannot be set for a single module.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="commandline.html#term-frames-n_frames">frames</a></p></td>
+<td><p>Number of frames per acquisition. In a mode with external triggers, it is the number of frames per trigger. Cannot be set for a single module.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s">exptime</a></p></td>
+<td><p>Exposure time of each frame. Ignored in gating modes, where the external gate signal defines the exposure.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="commandline.html#term-period-duration-optional-unit-ns-us-ms-s">period</a></p></td>
+<td><p>Time from the start of one frame to the start of the next, within one series of frames. It includes the exposure time and the dead time of the detector. The wait to reach this period is ignored if there is only one frame.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="commandline.html#term-delay-duration-optional-unit-ns-us-ms-s">delay</a></p></td>
+<td><p>Delay after the trigger before the first frame starts. Only used with external triggers. [Jungfrau][Moench][Mythen3][Gotthard2]</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="commandline.html#term-gates-n_gates">gates</a></p></td>
+<td><p>Number of external gates per acquisition. Only used in gating modes. [Mythen3]</p></td>
+</tr>
+</tbody>
+</table>
+<p>All time commands accept an optional unit (ns, us, ms, s).</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sls_detector_put<span class="w"> </span>exptime<span class="w"> </span><span class="m">10</span><span class="w"> </span>us
+sls_detector_put<span class="w"> </span>period<span class="w"> </span>1ms
+sls_detector_get<span class="w"> </span>exptime<span class="w"> </span>ms
+</pre></div>
+</div>
+<p>The total number of images in one acquisition is:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1">#images = #frames x #triggers</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Some detectors are also affected by extra parameters such as <a class="reference external" href="commandline.html#term-bursts-n_bursts">bursts</a>  for Gotthard2 and <a class="reference external" href="commandline.html#term-extrastoragecells-0-15">extrastoragecells</a> for Jungfrau (see <a class="reference internal" href="#detector-specific-acquisition-parameters"><span class="std std-ref">2.6 Detector Specific Acquisition Settings</span></a>).</p>
+</div>
+<p>During an acquisition, <a class="reference external" href="commandline.html#term-framesl">framesl</a>, <a class="reference external" href="commandline.html#term-triggersl">triggersl</a>, <a class="reference external" href="commandline.html#term-delayl">delayl</a> and <a class="reference external" href="commandline.html#term-periodl">periodl</a> gives what is left of the number of frames, triggers, delay and period. [Jungfrau][Moench][Mythen3][Gotthard2]</p>
+</section>
+<section id="typical-examples">
+<h3><a class="toc-backref" href="#contents" role="doc-backlink">2.2 Typical Examples</a><a class="headerlink" href="#typical-examples" title="Link to this heading"></a></h3>
+<p><strong>Example 1: One Frame per External Trigger (most common)</strong></p>
+<figure class="align-default" id="id128">
+<a class="reference internal image-reference" href="_images/Acquisition_settings_one_frame.svg"><img alt="_images/Acquisition_settings_one_frame.svg" src="_images/Acquisition_settings_one_frame.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Acquisition settings in <em>trigger</em> timing mode, with 3 triggers and 1 frame per trigger. The period is not used, since only one frame is taken per trigger.</span><a class="headerlink" href="#id128" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sls_detector_put<span class="w"> </span>timing<span class="w"> </span>trigger
+sls_detector_put<span class="w"> </span>delay<span class="w"> </span>10ms
+sls_detector_put<span class="w"> </span>frames<span class="w"> </span><span class="m">1</span>
+sls_detector_put<span class="w"> </span>triggers<span class="w"> </span><span class="m">3</span>
+sls_detector_put<span class="w"> </span>exptime<span class="w"> </span>2us
+sls_detector_acquire
+</pre></div>
+</div>
+<p>After <a class="reference external" href="commandline.html#term-acquire">sls_detector_acquire</a>, the detector waits for a trigger. 10 ms after each trigger, it takes a single frame with 2 us exposure and then waits for the next trigger. After the 3rd trigger (3 images), the acquisition ends and the detector returns to idle. The period is not needed here, as there is only one frame per trigger.</p>
+<p><strong>Example 2: Series of Frames per External Trigger</strong></p>
+<figure class="align-default" id="id129">
+<a class="reference internal image-reference" href="_images/Acquisition_settings.svg"><img alt="_images/Acquisition_settings.svg" src="_images/Acquisition_settings.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Acquisition settings in <em>trigger</em> timing mode, with 2 triggers and 3 frames per trigger. In <em>auto</em> timing mode there are no triggers, no delay and no <em>waiting</em> status: the frames start right after the start command.</span><a class="headerlink" href="#id129" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sls_detector_put<span class="w"> </span>timing<span class="w"> </span>trigger
+sls_detector_put<span class="w"> </span>delay<span class="w"> </span>10ms
+sls_detector_put<span class="w"> </span>frames<span class="w"> </span><span class="m">3</span>
+sls_detector_put<span class="w"> </span>triggers<span class="w"> </span><span class="m">2</span>
+sls_detector_put<span class="w"> </span>exptime<span class="w"> </span>2us
+sls_detector_put<span class="w"> </span>period<span class="w"> </span>2ms
+sls_detector_acquire
+</pre></div>
+</div>
+<p>After <a class="reference external" href="commandline.html#term-acquire">sls_detector_acquire</a>, the detector waits for a trigger. 10 ms after each trigger, it takes a series of 3 frames, each with 2 us exposure, one every 2 ms. After each series, it waits for the next trigger. After the 2nd series (6 images), the acquisition ends and the detector returns to idle.</p>
+<p>The different timing modes, and which detectors support each one, are described in detail in <a class="reference internal" href="#timing-modes"><span class="std std-ref">2.4 Timing Modes</span></a>.</p>
+</section>
+<section id="actual-period-reality-may-run-longer">
+<h3><a class="toc-backref" href="#contents" role="doc-backlink">2.3 Actual Period: Reality May Run Longer</a><a class="headerlink" href="#actual-period-reality-may-run-longer" title="Link to this heading"></a></h3>
+<p>Every detector usually needs some time between the end of one exposure and the start of the next one (for readout, reset etc.). This is the dead time. So, the period must be at least:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">period</span> <span class="o">&gt;=</span> <span class="n">exptime</span> <span class="o">+</span> <span class="n">dead</span> <span class="n">time</span>
+</pre></div>
+</div>
+<p>The dead time depends on the detector, the firmware version and some settings (for example readout speed or dynamic range).</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The software does not check this limit. If the period is set shorter than possible, the exposure time has priority and the frames are taken at the fastest possible rate, which means the actual period is longer than the period that is set. The actual period can be checked from the timestamp in the image header or from the resulting frame rate.</p>
+</div>
+</section>
+<section id="timing-modes">
+<span id="id31"></span><h3><a class="toc-backref" href="#contents" role="doc-backlink">2.4 Timing Modes</a><a class="headerlink" href="#timing-modes" title="Link to this heading"></a></h3>
+<p>The timing mode is set with the <a class="reference external" href="commandline.html#term-timing-auto-trigger-gating-burst_trigger-trigger_gating">timing</a> command. Not every detector supports every mode.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 29.4%" />
+<col style="width: 17.6%" />
+<col style="width: 17.6%" />
+<col style="width: 17.6%" />
+<col style="width: 17.6%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Timing mode</p></th>
+<th class="head"><p>Eiger</p></th>
+<th class="head"><p>Jungfrau, Moench</p></th>
+<th class="head"><p>Mythen3</p></th>
+<th class="head"><p>Gotthard2</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>auto</p></td>
+<td><p>x</p></td>
+<td><p>x</p></td>
+<td><p>x</p></td>
+<td><p>x</p></td>
+</tr>
+<tr class="row-odd"><td><p>trigger</p></td>
+<td><p>x</p></td>
+<td><p>x</p></td>
+<td><p>x</p></td>
+<td><p>x</p></td>
+</tr>
+<tr class="row-even"><td><p>gating</p></td>
+<td><p>x</p></td>
+<td></td>
+<td><p>x</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>burst_trigger</p></td>
+<td><p>x</p></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>trigger_gating</p></td>
+<td></td>
+<td></td>
+<td><p>x</p></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># list the timing modes of this detector</span>
+sls_detector_get<span class="w"> </span>timinglist
+
+<span class="c1"># set timing mode</span>
+sls_detector_put<span class="w"> </span>timing<span class="w"> </span>trigger
+</pre></div>
+</div>
+<p>The table below shows which parameters are used in each timing mode (x = used, blank = ignored):</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 16.0%" />
+<col style="width: 14.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 16.0%" />
+<col style="width: 18.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head stub"><p>Parameter</p></th>
+<th class="head"><p>auto</p></th>
+<th class="head"><p>trigger</p></th>
+<th class="head"><p>gating</p></th>
+<th class="head"><p>burst_trigger</p></th>
+<th class="head"><p>trigger_gating</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><th class="stub"><p><a class="reference external" href="commandline.html#term-frames-n_frames">frames</a></p></th>
+<td><p>x</p></td>
+<td><p>x<sup>1</sup></p></td>
+<td><p>x<sup>3</sup></p></td>
+<td><p>x</p></td>
+<td><p>x (per trigger)</p></td>
+</tr>
+<tr class="row-odd"><th class="stub"><p><a class="reference external" href="commandline.html#term-triggers-n_triggers">triggers</a></p></th>
+<td></td>
+<td><p>x</p></td>
+<td><p>x<sup>3</sup> (Eiger only)</p></td>
+<td><p>x<sup>2</sup></p></td>
+<td><p>x</p></td>
+</tr>
+<tr class="row-even"><th class="stub"><p><a class="reference external" href="commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s">exptime</a></p></th>
+<td><p>x</p></td>
+<td><p>x</p></td>
+<td></td>
+<td><p>x</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><th class="stub"><p><a class="reference external" href="commandline.html#term-period-duration-optional-unit-ns-us-ms-s">period</a></p></th>
+<td><p>x<sup>4</sup></p></td>
+<td><p>x<sup>4</sup></p></td>
+<td><p>x (Mythen3 only)</p></td>
+<td><p>x</p></td>
+<td><p>x<sup>4</sup></p></td>
+</tr>
+<tr class="row-even"><th class="stub"><p><a class="reference external" href="commandline.html#term-delay-duration-optional-unit-ns-us-ms-s">delay</a></p></th>
+<td></td>
+<td><p>x<sup>5</sup></p></td>
+<td></td>
+<td></td>
+<td><p>x</p></td>
+</tr>
+<tr class="row-odd"><th class="stub"><p><a class="reference external" href="commandline.html#term-gates-n_gates">gates</a></p></th>
+<td></td>
+<td></td>
+<td><p>x (Mythen3 only)</p></td>
+<td></td>
+<td><p>x</p></td>
+</tr>
+</tbody>
+</table>
+<div class="line-block">
+<div class="line"><sup>1</sup> Eiger: frames is fixed to 1 in trigger mode and cannot be set. Use triggers for the number of images.</div>
+<div class="line"><sup>2</sup> Eiger: triggers is fixed to 1 in burst trigger mode and cannot be set. Use frames for the number of images to take for the single trigger.</div>
+<div class="line"><sup>3</sup> Eiger: only the total number of images, frames x triggers, matters.</div>
+<div class="line"><sup>4</sup> Only if frames &gt; 1.</div>
+<div class="line"><sup>5</sup> Not available for Eiger.</div>
+</div>
+<section id="auto">
+<h4>2.4.1 auto<a class="headerlink" href="#auto" title="Link to this heading"></a></h4>
+<p>The detector runs on its internal clock. The acquisition starts with <a class="reference external" href="commandline.html#term-acquire">sls_detector_acquire</a> (or <a class="reference external" href="commandline.html#term-start">start</a>) and takes the given number of frames, each with the given exposure time and given period if possible. During this time, it is in ‘running’ state. After acquisition, it returns to idle. There is no external trigger or gate signal involved.</p>
+<ul class="simple">
+<li><p>Parameters used: <a class="reference external" href="commandline.html#term-frames-n_frames">frames</a>, <a class="reference external" href="commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s">exptime</a>, <a class="reference external" href="commandline.html#term-period-duration-optional-unit-ns-us-ms-s">period</a> (only if frames &gt; 1)</p></li>
+<li><p>Parameters ignored: <a class="reference external" href="commandline.html#term-triggers-n_triggers">triggers</a>, <a class="reference external" href="commandline.html#term-delay-duration-optional-unit-ns-us-ms-s">delay</a>, <a class="reference external" href="commandline.html#term-gates-n_gates">gates</a></p></li>
+</ul>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sls_detector_put<span class="w"> </span>timing<span class="w"> </span>auto
+sls_detector_put<span class="w"> </span>frames<span class="w"> </span><span class="m">1000</span>
+sls_detector_put<span class="w"> </span>exptime<span class="w"> </span>10us
+sls_detector_put<span class="w"> </span>period<span class="w"> </span>1ms
+sls_detector_acquire
+</pre></div>
+</div>
+<p>For systems with several modules, see <a class="reference internal" href="#master-slaves-synchronization"><span class="std std-ref">2.5 Master, Slaves and Synchronization</span></a>.</p>
+</section>
+<section id="id47">
+<h4>2.4.2 trigger<a class="headerlink" href="#id47" title="Link to this heading"></a></h4>
+<p>After the acquisition is started, the detector waits for an external trigger (status: <em>waiting</em>). The external trigger only starts a series of frames. The trigger does <em>not</em> define the exposure time or the period: these still come from <a class="reference external" href="commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s">exptime</a> and <a class="reference external" href="commandline.html#term-period-duration-optional-unit-ns-us-ms-s">period</a>.</p>
+<p>For every trigger:</p>
+<ol class="arabic simple">
+<li><p>The trigger waits for a delay.</p></li>
+<li><p>When the delay is over, the first series of frames start, with given exposure time.</p></li>
+<li><p>The next frame starts after the given period, decrementing the number of frames left. This continuesuntil all the given frames have been taken.</p></li>
+<li><p>The detector goes back to waiting for the next trigger, and the number of triggers left goes down by one.</p></li>
+</ol>
+<p>The acquisition ends after the required triggers, each with the given frameshave been taken and the detector returns to idle.</p>
+<ul class="simple">
+<li><p>Parameters used: <a class="reference external" href="commandline.html#term-frames-n_frames">frames</a> (per trigger), <a class="reference external" href="commandline.html#term-triggers-n_triggers">triggers</a>, <a class="reference external" href="commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s">exptime</a>, <a class="reference external" href="commandline.html#term-period-duration-optional-unit-ns-us-ms-s">period</a> (only if frames &gt; 1), <a class="reference external" href="commandline.html#term-delay-duration-optional-unit-ns-us-ms-s">delay</a></p></li>
+<li><p>Parameters ignored: <a class="reference external" href="commandline.html#term-gates-n_gates">gates</a></p></li>
+</ul>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>This allows a burst of images for each trigger, but the most common use is simpler: one image per trigger or a series of images for a single trigger.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sls_detector_put<span class="w"> </span>timing<span class="w"> </span>trigger
+<span class="c1"># one frame per trigger, so period does not matter</span>
+sls_detector_put<span class="w"> </span>frames<span class="w"> </span><span class="m">1</span>
+<span class="c1"># number of images</span>
+sls_detector_put<span class="w"> </span>triggers<span class="w"> </span><span class="m">1000</span>
+sls_detector_put<span class="w"> </span>exptime<span class="w"> </span>10us
+<span class="c1"># moves the exposure window in time relative to the trigger</span>
+sls_detector_put<span class="w"> </span>delay<span class="w"> </span><span class="m">0</span>
+sls_detector_acquire
+</pre></div>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<ul class="simple">
+<li><p>A trigger that comes while the detector is still busy with the previous series is ignored. So, the time between triggers must be longer than <a class="reference external" href="commandline.html#term-delay-duration-optional-unit-ns-us-ms-s">delay</a> + <a class="reference external" href="commandline.html#term-frames-n_frames">frames</a> x <a class="reference external" href="commandline.html#term-period-duration-optional-unit-ns-us-ms-s">period</a> (<a class="reference external" href="commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s">exptime</a> + dead time for one frame per trigger). If the trigger rate is even slightly too high, every second trigger is lost.</p></li>
+<li><p>delay 0 does not mean that the exposure starts exactly at the trigger edge. There is a small fixed latency, since the trigger is synchronized to the internal clock of the detector. Moreover, for charge integrating systems, a few microseconds for the reset, precharge and CDS phases are required.</p></li>
+<li><p>Instead of a hardware trigger, a software trigger can be sent with the <a class="reference external" href="commandline.html#term-trigger">trigger</a> command (see <a class="reference internal" href="#acquisition-commands"><span class="std std-ref">1. Acquisition Control</span></a>).</p></li>
+<li><p>For systems with several modules, see <a class="reference internal" href="#master-slaves-synchronization"><span class="std std-ref">2.5 Master, Slaves and Synchronization</span></a>.</p></li>
+</ul>
+</div>
+</section>
+<section id="gating">
+<h4>2.4.3 gating<a class="headerlink" href="#gating" title="Link to this heading"></a></h4>
+<p>[Eiger][Mythen3] The exposure is defined by an external gate signal: the detector counts while the gate is active.</p>
+<ul class="simple">
+<li><p>Eiger: each gate signal starts and stops one image.</p>
+<ul>
+<li><p>Parameters used: <a class="reference external" href="commandline.html#term-frames-n_frames">frames</a> x <a class="reference external" href="commandline.html#term-triggers-n_triggers">triggers</a> (total number of images, one per gate signal)</p></li>
+<li><p>Parameters ignored: <a class="reference external" href="commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s">exptime</a>, <a class="reference external" href="commandline.html#term-period-duration-optional-unit-ns-us-ms-s">period</a></p></li>
+</ul>
+</li>
+<li><p>Mythen3: the frames start on the internal clock, as in <em>auto</em> mode. Within each frame, the detector counts during the external gate signals.</p>
+<ul>
+<li><p>Parameters used: <a class="reference external" href="commandline.html#term-frames-n_frames">frames</a>, <a class="reference external" href="commandline.html#term-period-duration-optional-unit-ns-us-ms-s">period</a>, <a class="reference external" href="commandline.html#term-gates-n_gates">gates</a> (number of gate signals per frame)</p></li>
+<li><p>Parameters ignored: <a class="reference external" href="commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s">exptime</a>, <a class="reference external" href="commandline.html#term-triggers-n_triggers">triggers</a>, <a class="reference external" href="commandline.html#term-delay-duration-optional-unit-ns-us-ms-s">delay</a></p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="burst-trigger">
+<h4>2.4.4 burst_trigger<a class="headerlink" href="#burst-trigger" title="Link to this heading"></a></h4>
+<p>[Eiger] Almost similar to the <em>trigger</em> mode, except there is only one trigger. One external trigger starts the whole acquisition of a series of frames. The frames are then taken with the internal <a class="reference external" href="commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s">exptime</a> and <a class="reference external" href="commandline.html#term-period-duration-optional-unit-ns-us-ms-s">period</a>.</p>
+<ul class="simple">
+<li><p>Parameters used: <a class="reference external" href="commandline.html#term-frames-n_frames">frames</a> x <a class="reference external" href="commandline.html#term-triggers-n_triggers">triggers</a> (total number of images, all started by the one trigger), <a class="reference external" href="commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s">exptime</a>, <a class="reference external" href="commandline.html#term-period-duration-optional-unit-ns-us-ms-s">period</a></p></li>
+<li><p>Parameters ignored: <a class="reference external" href="commandline.html#term-delay-duration-optional-unit-ns-us-ms-s">delay</a>, <a class="reference external" href="commandline.html#term-gates-n_gates">gates</a></p></li>
+</ul>
+</section>
+<section id="trigger-gating">
+<h4>2.4.5 trigger_gating<a class="headerlink" href="#trigger-gating" title="Link to this heading"></a></h4>
+<p>[Mythen3] An external trigger starts each frame and an external gate signal defines the exposure. It combines <em>trigger</em> (frame start) and <em>gating</em> (exposure).</p>
+<ul class="simple">
+<li><p>Parameters used: <a class="reference external" href="commandline.html#term-triggers-n_triggers">triggers</a>, <a class="reference external" href="commandline.html#term-frames-n_frames">frames</a> (per trigger), <a class="reference external" href="commandline.html#term-period-duration-optional-unit-ns-us-ms-s">period</a> (only if frames &gt; 1), <a class="reference external" href="commandline.html#term-delay-duration-optional-unit-ns-us-ms-s">delay</a>, <a class="reference external" href="commandline.html#term-gates-n_gates">gates</a> (number of gate signals per frame)</p></li>
+<li><p>Parameters ignored: <a class="reference external" href="commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s">exptime</a></p></li>
+</ul>
+</section>
+</section>
+<section id="master-slaves-and-synchronization">
+<span id="master-slaves-synchronization"></span><h3><a class="toc-backref" href="#contents" role="doc-backlink">2.5 Master, Slaves and Synchronization</a><a class="headerlink" href="#master-slaves-and-synchronization" title="Link to this heading"></a></h3>
+<p>In a detector with several modules, one module can be the master and the others its slaves. How the modules are synchronized depends on the timing mode and the detector:</p>
+<ul class="simple">
+<li><p><em>trigger</em> mode: typically, the external trigger is connected to the master and all the slaves, so that they start together via hardware. For Mythen3, the slaves instead get their trigger from the trigger output signal of the master.</p></li>
+<li><p><em>auto</em> mode: Jungfrau and Moench can also be synchronized in auto mode, with the <a class="reference external" href="commandline.html#term-sync-0-1">sync</a> command (see <a class="reference internal" href="#jungfrau-moench-synchronization"><span class="std std-ref">Jungfrau and Moench synchronization</span></a>). For Mythen3, this happens automatically, without a sync command: only the master runs in auto mode, and the slaves are triggered by its trigger output signal.</p></li>
+<li><p>Eiger: the master and slaves are synchronized by the hardware via the flatband cabling, without a sync command. The master waits for all the slaves to finish before it returns.</p></li>
+</ul>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 78.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Command</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference external" href="commandline.html#term-master-0-1">master</a></p></td>
+<td><p>Sets one module as master and all the others as slaves, or returns true if a module is the master. For Eiger, it applies to half modules. For Mythen3, the master is detected automatically and cannot be changed.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="commandline.html#term-sync-0-1">sync</a></p></td>
+<td><p>[Jungfrau][Moench] Enables or disables synchronization between the modules.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Both can only be changed when the detector is idle.</p>
+<p>For some detectors, the order in which the master and the slaves receive a command matters and this is internally handled by the client:</p>
+<ul class="simple">
+<li><p><a class="reference external" href="commandline.html#term-start">start</a> and software <a class="reference external" href="commandline.html#term-trigger">trigger</a>: slaves first, then the master. The slaves are then already waiting when the master starts.</p></li>
+<li><p><a class="reference external" href="commandline.html#term-stop">stop</a>: master first, then the slaves.</p></li>
+</ul>
+<p>Otherwise, the command is sent to all modules in parallel. This depends on the detector:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Detector</p></th>
+<th class="head"><p>Set master</p></th>
+<th class="head"><p>sync command</p></th>
+<th class="head"><p>Client sends start/trigger/stop in master/slave order</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Jungfrau, Moench</p></td>
+<td><p>yes</p></td>
+<td><p>yes</p></td>
+<td><p>only if sync is 1 (otherwise in parallel)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Gotthard2</p></td>
+<td><p>yes (25um modules: detected at startup; 50um modules: all start as master, so it must be set)</p></td>
+<td><p>no</p></td>
+<td><p>always</p></td>
+</tr>
+<tr class="row-even"><td><p>Mythen3</p></td>
+<td><p>no, get only (detected by the hardware)</p></td>
+<td><p>no</p></td>
+<td><p>always</p></td>
+</tr>
+<tr class="row-odd"><td><p>Eiger</p></td>
+<td><p>yes, but normally not needed (set by the hardware)</p></td>
+<td><p>no</p></td>
+<td><p>no, in parallel (hardware synchronizes the modules)</p></td>
+</tr>
+</tbody>
+</table>
+<p>A detector with a single module does not need any of this.</p>
+</section>
+<section id="detector-specific-acquisition-settings">
+<span id="detector-specific-acquisition-parameters"></span><h3><a class="toc-backref" href="#contents" role="doc-backlink">2.6 Detector Specific Acquisition Settings</a><a class="headerlink" href="#detector-specific-acquisition-settings" title="Link to this heading"></a></h3>
+<section id="eiger">
+<h4>2.6.1 Eiger<a class="headerlink" href="#eiger" title="Link to this heading"></a></h4>
+<p><strong>Timing modes:</strong> auto, trigger, gating, burst_trigger</p>
+<p>The detector only uses the total number of images, <a class="reference external" href="commandline.html#term-frames-n_frames">frames</a> x <a class="reference external" href="commandline.html#term-triggers-n_triggers">triggers</a>. The difference between frames and triggers does not matter to the detector itself.</p>
+<ul class="simple">
+<li><p><em>trigger</em>: each trigger starts one image with <a class="reference external" href="commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s">exptime</a> exposure time. Frames is fixed to 1 and cannot be set, so <a class="reference external" href="commandline.html#term-triggers-n_triggers">triggers</a> is the number of images.</p></li>
+<li><p><em>burst_trigger</em>: one trigger starts all <a class="reference external" href="commandline.html#term-frames-n_frames">frames</a> x <a class="reference external" href="commandline.html#term-triggers-n_triggers">triggers</a> images, which are then taken with the internal <a class="reference external" href="commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s">exptime</a> and <a class="reference external" href="commandline.html#term-period-duration-optional-unit-ns-us-ms-s">period</a>.</p></li>
+<li><p><em>gating</em>: each image starts and stops with the external signal. <a class="reference external" href="commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s">exptime</a> is ignored.</p></li>
+<li><p><a class="reference external" href="commandline.html#term-delay-duration-optional-unit-ns-us-ms-s">delay</a> is not available.</p></li>
+<li><p>A software <a class="reference external" href="commandline.html#term-trigger">trigger</a> fails with an error if the detector is not yet ready for the next trigger.</p></li>
+</ul>
+<p><strong>Additional parameters:</strong></p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 28.0%" />
+<col style="width: 72.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Command</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference external" href="commandline.html#term-subexptime-duration-optional-unit-ns-us-ms-s">subexptime</a></p></td>
+<td><p>Exposure time of a sub frame in 32 bit mode (<a class="reference external" href="commandline.html#term-dr-value">dr</a> 32). Each frame is then made of several sub frames, which are summed up. <a class="reference external" href="commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s">exptime</a> is still the total exposure time of the frame.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="commandline.html#term-subdeadtime-duration-optional-unit-ns-us-ms-s">subdeadtime</a></p></td>
+<td><p>Dead time between sub frames in 32 bit mode. Sub frame period = <a class="reference external" href="commandline.html#term-subexptime-duration-optional-unit-ns-us-ms-s">subexptime</a> + <a class="reference external" href="commandline.html#term-subdeadtime-duration-optional-unit-ns-us-ms-s">subdeadtime</a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="commandline.html#term-measuredperiod-optional-unit-ns-us-ms-s">measuredperiod</a></p></td>
+<td><p>Measured period between the last two frames (needs at least 2 frames).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="commandline.html#term-measuredsubperiod-optional-unit-ns-us-ms-s">measuredsubperiod</a></p></td>
+<td><p>Measured period between the last two sub frames.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="jungfrau-and-moench">
+<h4>2.6.2 Jungfrau and Moench<a class="headerlink" href="#jungfrau-and-moench" title="Link to this heading"></a></h4>
+<p><strong>Timing modes:</strong> auto, trigger</p>
+<ul class="simple">
+<li><p>The trigger mode works exactly as described in <a class="reference internal" href="#timing-modes"><span class="std std-ref">2.4 Timing Modes</span></a> (trigger): the trigger only starts a series of <a class="reference external" href="commandline.html#term-frames-n_frames">frames</a> frames after <a class="reference external" href="commandline.html#term-delay-duration-optional-unit-ns-us-ms-s">delay</a>. It is not a gated mode.</p></li>
+<li><p>The dead time is the same in auto and trigger mode.</p></li>
+<li><p>In auto mode, there is no software limit on the period. If it is shorter than exptime + dead time, the exposure time has priority and the real period is longer.</p></li>
+<li><p>In trigger mode, if the trigger rate is higher than 1 / (<a class="reference external" href="commandline.html#term-delay-duration-optional-unit-ns-us-ms-s">delay</a> + <a class="reference external" href="commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s">exptime</a> + dead time) for one frame per trigger, every second trigger is lost.</p></li>
+</ul>
+<p class="rubric" id="jungfrau-moench-synchronization">Synchronization</p>
+<p>In auto mode, there is no external trigger to start the modules together. The <a class="reference external" href="commandline.html#term-sync-0-1">sync</a> command synchronizes them in this case:</p>
+<ul class="simple">
+<li><p>sync 0: each module starts when it receives the start command over the network, so the modules do not start at exactly the same time.</p></li>
+<li><p>sync 1: the slaves wait for the master, and all modules start together.</p></li>
+</ul>
+<p>In trigger mode, the external trigger is typically connected to the master and all the slaves, which then start together via hardware. In this case, it does not matter if sync is 0 or 1.</p>
+<p>Synchronization with sync 1 requires:</p>
+<ul class="simple">
+<li><p>one module set as <a class="reference external" href="commandline.html#term-master-0-1">master</a>. Otherwise, the acquisition fails to start with the error <em>No master module found</em>.</p></li>
+<li><p>flatband cabling between the master and the slaves, with a termination board.</p></li>
+</ul>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># module 0 is the master, all the others become slaves</span>
+sls_detector_put<span class="w"> </span><span class="m">0</span>:master<span class="w"> </span><span class="m">1</span>
+<span class="c1"># then enable synchronization</span>
+sls_detector_put<span class="w"> </span>sync<span class="w"> </span><span class="m">1</span>
+</pre></div>
+</div>
+<p>If the slaves cannot be stopped in sync mode, see <a class="reference internal" href="troubleshooting.html#jungfrau-troubleshooting-sync-slaves-cannot-stop"><span class="std std-ref">Cannot stop slaves</span></a>.</p>
+<p><strong>Additional parameters (Jungfrau only):</strong></p>
+<p><strong>Extra storage cells:</strong> <a class="reference external" href="commandline.html#term-extrastoragecells-0-15">extrastoragecells</a></p>
+<p>Number of additional storage cells (0-15, default 0). Only for chip v1.0 and in the future chipv1.2. With n additional storage cells, every frame (or trigger) takes a burst of n + 1 images, one in each storage cell, which are read out afterwards. So:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1">#images = #frames x #triggers x (#extrastoragecells + 1)</span>
+</pre></div>
+</div>
+<p>The dead time in this burst mode is different from normal mode. All n + 1 images are read out after the burst, so the period must be at least:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">period</span> <span class="o">&gt;=</span> <span class="p">(</span><span class="n">exptime</span> <span class="o">+</span> <span class="n">internal</span> <span class="n">readout</span> <span class="n">time</span> <span class="p">(</span><span class="mi">842</span> <span class="n">us</span><span class="p">)</span> <span class="o">+</span> <span class="n">storagecell_delay</span><span class="p">)</span> <span class="n">x</span> <span class="p">(</span><span class="c1">#extrastoragecells + 1)</span>
+</pre></div>
+</div>
+<p><strong>Storage cell start:</strong> <a class="reference external" href="commandline.html#term-storagecell_start-0-max">storagecell_start</a></p>
+<p>Storage cell that stores the first image of the series. Default is 15.</p>
+<p><strong>Storage cell delay:</strong> <a class="reference external" href="commandline.html#term-storagecell_delay-duration-0-1638375-ns-optional-unit-ns-us-ms-s">storagecell_delay</a></p>
+<p>Additional delay between 2 consecutive exposures in burst mode (storage cells). Only for chip v1.0 and in the future chipv1.2.</p>
+<p>Extra storage cells can be used in <em>trigger</em> or <em>auto</em> timing mode.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Before using these features, the users are strongly advised to discuss the mode of operation and its limitations with the detector development team.</p>
+</div>
+<figure class="align-default" id="id130">
+<a class="reference internal image-reference" href="_images/Jungfrau_storage_cells.svg"><img alt="_images/Jungfrau_storage_cells.svg" src="_images/Jungfrau_storage_cells.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Jungfrau with additional storage cells, in <em>trigger</em> timing mode with 2 frames, 1 trigger and 3 extra storage cells. Each frame is a burst of 4 exposures, one per storage cell, read out after the burst. The first image is stored in the cell set by <strong>storagecell_start</strong>. The figure shows the detector configuration with frames=2 for generality, a more common case would be frames = 1 (one image per trigger).</span><a class="headerlink" href="#id130" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Since the delays have offsets and the setup of burst mode operation is complex, it is strongly recommended to always inspect the ‘exposure out’ signal, along with the ‘trigger’ signal, on an oscilloscope.</p>
+</div>
+</section>
+<section id="mythen3">
+<h4>2.6.3 Mythen3<a class="headerlink" href="#mythen3" title="Link to this heading"></a></h4>
+<p><strong>Timing modes:</strong> auto, trigger, gating, trigger_gating</p>
+<p>Mythen3 has 3 counters, each with its own gate signal. The timing mode decides where the frame start and the gates come from:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Timing mode</p></th>
+<th class="head"><p>Frame start</p></th>
+<th class="head"><p>Gate (exposure)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>auto</p></td>
+<td><p>internal</p></td>
+<td><p>internal</p></td>
+</tr>
+<tr class="row-odd"><td><p>trigger</p></td>
+<td><p>external trigger</p></td>
+<td><p>internal</p></td>
+</tr>
+<tr class="row-even"><td><p>gating</p></td>
+<td><p>internal</p></td>
+<td><p>external gate</p></td>
+</tr>
+<tr class="row-odd"><td><p>trigger_gating</p></td>
+<td><p>external trigger</p></td>
+<td><p>external gate</p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p>In a multi-module system, only the master module can run in auto mode. The other modules are set to trigger mode and are triggered by the master (see <a class="reference internal" href="#master-slaves-synchronization"><span class="std std-ref">2.5 Master, Slaves and Synchronization</span></a>).</p></li>
+<li><p>In parallel readout mode (<a class="reference external" href="commandline.html#term-parallel-0-1">parallel</a> 1), if <a class="reference external" href="commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s">exptime</a> is too short, the acquisition ends with status <em>error</em> and takes fewer frames than expected.</p></li>
+</ul>
+<p><strong>Additional parameters:</strong></p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 78.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Command</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference external" href="commandline.html#term-exptime1-n_value">exptime1</a>, <a class="reference external" href="commandline.html#term-exptime2-n_value">exptime2</a>, <a class="reference external" href="commandline.html#term-exptime3-n_value">exptime3</a></p></td>
+<td><p>Exposure time of each gate, with internal gating (auto and trigger). <a class="reference external" href="commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s">exptime</a> sets all 3 at once.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="commandline.html#term-gatedelay-duration-optional-unit-ns-us-ms-s">gatedelay</a>, <a class="reference external" href="commandline.html#term-gatedelay1-duration-optional-unit-ns-us-ms-s">gatedelay1</a>, <a class="reference external" href="commandline.html#term-gatedelay2-duration-optional-unit-ns-us-ms-s">gatedelay2</a>, <a class="reference external" href="commandline.html#term-gatedelay3-duration-optional-unit-ns-us-ms-s">gatedelay3</a></p></td>
+<td><p>Delay of all or each gate, with internal gating (auto and trigger).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="commandline.html#term-gates-n_gates">gates</a></p></td>
+<td><p>Number of external gate signals per frame, with external gating (gating and trigger_gating). <a class="reference external" href="commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s">exptime</a> is then ignored.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="commandline.html#term-extsig-n_signal-signal_type">extsig</a></p></td>
+<td><p>Configures the external signals (trigger edge, polarity inversion).</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="gotthard2">
+<h4>2.6.4 Gotthard2<a class="headerlink" href="#gotthard2" title="Link to this heading"></a></h4>
+<p><strong>Timing modes:</strong> auto, trigger</p>
+<p>Gotthard2 also has a burst mode, set with the <a class="reference external" href="commandline.html#term-burstmode-burst_internal-or-0-burst_external-or-1-cw_internal-or-2-cw_external-or-3">burstmode</a> command: <em>burst_internal</em> (default), <em>burst_external</em>, <em>cw_internal</em> or <em>cw_external</em>. <em>cw</em> is continuous mode. The burst mode changes how <a class="reference external" href="commandline.html#term-frames-n_frames">frames</a>, <a class="reference external" href="commandline.html#term-triggers-n_triggers">triggers</a> and <a class="reference external" href="commandline.html#term-period-duration-optional-unit-ns-us-ms-s">period</a> are used (internal and external variants behave the same here):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Burst mode</p></th>
+<th class="head"><p>Timing mode</p></th>
+<th class="head"><p>Behaviour</p></th>
+<th class="head"><p>#images</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>burst</p></td>
+<td><p>auto</p></td>
+<td><p><a class="reference external" href="commandline.html#term-bursts-n_bursts">bursts</a> bursts, one every <a class="reference external" href="commandline.html#term-burstperiod-duration-optional-unit-ns-us-ms-s">burstperiod</a>. Each burst has <a class="reference external" href="commandline.html#term-frames-n_frames">frames</a> frames, one every <a class="reference external" href="commandline.html#term-period-duration-optional-unit-ns-us-ms-s">period</a>.</p></td>
+<td><p>frames x bursts</p></td>
+</tr>
+<tr class="row-odd"><td><p>burst</p></td>
+<td><p>trigger</p></td>
+<td><p>Each trigger starts one burst of <a class="reference external" href="commandline.html#term-frames-n_frames">frames</a> frames.</p></td>
+<td><p>frames x triggers</p></td>
+</tr>
+<tr class="row-even"><td><p>continuous</p></td>
+<td><p>auto</p></td>
+<td><p>Same as auto mode above: <a class="reference external" href="commandline.html#term-frames-n_frames">frames</a> frames, one every <a class="reference external" href="commandline.html#term-period-duration-optional-unit-ns-us-ms-s">period</a>.</p></td>
+<td><p>frames</p></td>
+</tr>
+<tr class="row-odd"><td><p>continuous</p></td>
+<td><p>trigger</p></td>
+<td><p>Each trigger takes one frame. <a class="reference external" href="commandline.html#term-frames-n_frames">frames</a> and <a class="reference external" href="commandline.html#term-period-duration-optional-unit-ns-us-ms-s">period</a> are ignored.</p></td>
+<td><p>triggers</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Additional parameters:</strong></p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 78.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Command</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference external" href="commandline.html#term-burstmode-burst_internal-or-0-burst_external-or-1-cw_internal-or-2-cw_external-or-3">burstmode</a></p></td>
+<td><p><em>burst_internal</em> (default), <em>burst_external</em>, <em>cw_internal</em> or <em>cw_external</em> (default for continuous mode) (see table above).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="commandline.html#term-bursts-n_bursts">bursts</a></p></td>
+<td><p>Number of bursts per acquisition. Only in burst mode with auto timing. The maximum number of frames per burst is 2720.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="commandline.html#term-burstperiod-duration-optional-unit-ns-us-ms-s">burstperiod</a></p></td>
+<td><p>Period between 2 bursts. Only in burst mode with auto timing.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="commandline.html#term-burstsl">burstsl</a></p></td>
+<td><p>Number of bursts left during an acquisition. Only in burst mode with auto timing.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="commandline.html#term-timingsource-internal-external">timingsource</a></p></td>
+<td><div class="line-block">
+<div class="line"><em>internal</em>: Crystal oscillator on the detector itself.</div>
+</div>
+<p><em>external</em>: Timing signal from the EuXFEL facility, connected via an RJ45 connector.</p>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="configcommands.html" class="btn btn-neutral float-left" title="Setup Parameters" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="dataformat.html" class="btn btn-neutral float-right" title="Detector Image Size and Format" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2020, PSD Detector Group.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

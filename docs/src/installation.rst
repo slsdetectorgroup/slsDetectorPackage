@@ -370,8 +370,8 @@ is to use conda
 .. _pybind installation:
 
 | **Pybind11 for Python**
-| pybind11 (v2.13.6) is built
-|  * by default from tar file in repo (libs/pybind11/v2.13.6.tar.gz) 
+| pybind11 (v3.0.4) is built
+|  * by default from tar file in repo (libs/pybind11/pybind11-3.0.4.tar.gz)
 |  * or use advanced option ``SLS_FETCH_PYBIND11_FROM_GITHUB`` [`Github: pybind11 <https://github.com/pybind/pybind11>`__].
 
 .. _zeromq installation:

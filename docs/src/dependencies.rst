@@ -35,7 +35,7 @@ Python module
 --------------
 
  * Python >= 3.8
- * pybind11 2.13.6 (packaged in libs)
+ * pybind11 3.0.4 (packaged in libs)
  * scikit-build-core >= 1.1
  * numpy
   

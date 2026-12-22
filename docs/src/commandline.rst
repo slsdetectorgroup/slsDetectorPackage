@@ -49,9 +49,12 @@ Commands can be executed using:
 
 *   **sls_detector_put**: setting values
 *   **sls_detector_get**: getting values
-*   **sls_detector**: automatically infers based on the number of arguments.
+*   **sls_detector**: automatically infers the above two commands based on the number of arguments.
 *   **sls_detector_help**: gets help on the specific command
-*   **sls_detector_acquire**: initiates acquisition with the detector. This command blocks until the entire acquisition process is completed.
+
+*   **sls_detector_acquire**: initiates acquisition with the detector. This command blocks until the entire acquisition process is completed. See :ref:`Acquisition using sls_detector_acquire <acquire cycle>` for further details.
+
+*   **sls_detector_acquire_zmq**: same as sls_detector_acquire, but also blocks until the acquisition data has been fully streamed to the client (if a receiver streams data back to the client over zmq). Mainly used for Moench, with a post processor between the receiver and the client.See :ref:`Acquisition using sls_detector_acquire_zmq <acquire zmq>` for further details.
 
 
 

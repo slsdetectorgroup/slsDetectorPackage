@@ -1,4 +1,4 @@
-SLS Detector Package Minor Release 10.1.0 released on 2026-12-07
+SLS Detector Package Minor Release 10.1.0 released on 2026-12-22
 ================================================================
 
 This document describes the differences between v10.1.0 and v10.0.1

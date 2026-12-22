@@ -109,7 +109,7 @@ jobs:
               if: github.event_name == 'release'
               run: |
                 gh release list --json tagName,publishedAt > releases.json
-                python docs/main_index/render_main_index.py --json_releases releases.json --new_version ${{ steps.version.outputs.version }}
+                python docs/main_index/render_main_index.py --json_releases releases.json 
               env: 
                 GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
                 

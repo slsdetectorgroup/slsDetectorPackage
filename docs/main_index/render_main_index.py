@@ -74,28 +74,11 @@ def render_template(template_path: Path, output_path: Path, versions : list):
 
     print(f"✓ Rendered {output_path}")
 
-def add_version(version: str, versions : list):
-    """Add a version to the versions dict if it is not already present."""
-    tuple_version = parse_version(version)
-    if not any(v['version'] == version for v in versions):
-        versions.insert(0,{
-            'version': version,
-            'type': release_type(tuple_version),
-            'date': date.today().strftime("%Y-%m-%d"),
-            'has_docs': tuple_version >= MIN_DOCS_VERSION,
-            '_key': tuple_version,
-        })
-        
-    versions.sort(key=lambda v: v['_key'], reverse=True)
-
 def main():
     parser = argparse.ArgumentParser(description='Render main index HTML from release data')
     parser.add_argument('--json_releases', type=Path,
                         help='Path to releases JSON data file')
     
-    parser.add_argument('--new_version', type=str,
-                        help='New version to add to the releases data')
-
     # Options for rendering
     parser.add_argument('--template', type=Path, default=Path(SCRIPT_DIR + "/index.html.j2"),
                         help='Path to Jinja2 template file')
@@ -105,9 +88,6 @@ def main():
     args = parser.parse_args()
 
     versions = read_release_json(args.json_releases)
-
-    if args.new_version: 
-        add_version(args.new_version, versions)
 
     # Render template if requested
     if args.template and args.output:

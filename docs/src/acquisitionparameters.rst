@@ -406,6 +406,62 @@ The timing mode is set with the `timing <commandline.html#term-timing-auto-trigg
     # set timing mode
     sls_detector_put timing trigger
 
+The table below shows which parameters are used in each timing mode (x = used, blank = ignored):
+
+.. list-table::
+   :header-rows: 1
+   :stub-columns: 1
+   :widths: 16 14 18 18 16 18
+
+   * - Parameter
+     - auto
+     - trigger
+     - gating
+     - burst_trigger
+     - trigger_gating
+   * - `frames <commandline.html#term-frames-n_frames>`_
+     - x
+     - x\ :sup:`1`
+     - x\ :sup:`3`
+     - x
+     - x (per trigger)
+   * - `triggers <commandline.html#term-triggers-n_triggers>`_
+     -
+     - x
+     - x\ :sup:`3` (Eiger only)
+     - x\ :sup:`2`
+     - x
+   * - `exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_
+     - x
+     - x
+     -
+     - x
+     -
+   * - `period <commandline.html#term-period-duration-optional-unit-ns-us-ms-s>`_
+     - x\ :sup:`4`
+     - x\ :sup:`4`
+     - x (Mythen3 only)
+     - x
+     - x\ :sup:`4`
+   * - `delay <commandline.html#term-delay-duration-optional-unit-ns-us-ms-s>`_
+     -
+     - x\ :sup:`5`
+     -
+     -
+     - x
+   * - `gates <commandline.html#term-gates-n_gates>`_
+     -
+     -
+     - x (Mythen3 only)
+     -
+     - x
+
+| :sup:`1` Eiger: frames is fixed to 1 in trigger mode and cannot be set. Use triggers for the number of images.
+| :sup:`2` Eiger: triggers is fixed to 1 in burst trigger mode and cannot be set. Use frames for the number of images to take for the single trigger.
+| :sup:`3` Eiger: only the total number of images, frames x triggers, matters.
+| :sup:`4` Only if frames > 1.
+| :sup:`5` Not available for Eiger.
+
 
 2.4.1 auto
 ~~~~~~~~~~
@@ -413,7 +469,7 @@ The timing mode is set with the `timing <commandline.html#term-timing-auto-trigg
 The detector runs on its internal clock. The acquisition starts with `sls_detector_acquire <commandline.html#term-acquire>`_ (or `start <commandline.html#term-start>`_) and takes the given number of frames, each with the given exposure time and given period if possible. During this time, it is in 'running' state. After acquisition, it returns to idle. There is no external trigger or gate signal involved.
 
 * Parameters used: `frames <commandline.html#term-frames-n_frames>`_, `exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_, `period <commandline.html#term-period-duration-optional-unit-ns-us-ms-s>`_ (only if frames > 1)
-* Parameters ignored: `triggers <commandline.html#term-triggers-n_triggers>`_, `delay <commandline.html#term-delay-duration-optional-unit-ns-us-ms-s>`_
+* Parameters ignored: `triggers <commandline.html#term-triggers-n_triggers>`_, `delay <commandline.html#term-delay-duration-optional-unit-ns-us-ms-s>`_, `gates <commandline.html#term-gates-n_gates>`_
 
 .. code-block:: bash
 
@@ -441,6 +497,7 @@ For every trigger:
 The acquisition ends after the required triggers, each with the given frameshave been taken and the detector returns to idle.
 
 * Parameters used: `frames <commandline.html#term-frames-n_frames>`_ (per trigger), `triggers <commandline.html#term-triggers-n_triggers>`_, `exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_, `period <commandline.html#term-period-duration-optional-unit-ns-us-ms-s>`_ (only if frames > 1), `delay <commandline.html#term-delay-duration-optional-unit-ns-us-ms-s>`_
+* Parameters ignored: `gates <commandline.html#term-gates-n_gates>`_
 
 .. tip ::
 
@@ -486,10 +543,10 @@ The acquisition ends after the required triggers, each with the given frameshave
 2.4.4 burst_trigger
 ~~~~~~~~~~~~~~~~~~~
 
-[Eiger] One external trigger starts the whole acquisition of a series of frames. The frames are then taken with the internal `exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_ and `period <commandline.html#term-period-duration-optional-unit-ns-us-ms-s>`_.
+[Eiger] Almost similar to the *trigger* mode, except there is only one trigger. One external trigger starts the whole acquisition of a series of frames. The frames are then taken with the internal `exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_ and `period <commandline.html#term-period-duration-optional-unit-ns-us-ms-s>`_.
 
 * Parameters used: `frames <commandline.html#term-frames-n_frames>`_ x `triggers <commandline.html#term-triggers-n_triggers>`_ (total number of images, all started by the one trigger), `exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_, `period <commandline.html#term-period-duration-optional-unit-ns-us-ms-s>`_
-
+* Parameters ignored: `delay <commandline.html#term-delay-duration-optional-unit-ns-us-ms-s>`_, `gates <commandline.html#term-gates-n_gates>`_
 
 2.4.5 trigger_gating
 ~~~~~~~~~~~~~~~~~~~~
@@ -570,7 +627,7 @@ A detector with a single module does not need any of this.
 
 The detector only uses the total number of images, `frames <commandline.html#term-frames-n_frames>`_ x `triggers <commandline.html#term-triggers-n_triggers>`_. The difference between frames and triggers does not matter to the detector itself.
 
-* *trigger*: each trigger starts one image with `exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_ exposure time. Typically, frames is set to 1 and `triggers <commandline.html#term-triggers-n_triggers>`_ to the number of images.
+* *trigger*: each trigger starts one image with `exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_ exposure time. Frames is fixed to 1 and cannot be set, so `triggers <commandline.html#term-triggers-n_triggers>`_ is the number of images.
 * *burst_trigger*: one trigger starts all `frames <commandline.html#term-frames-n_frames>`_ x `triggers <commandline.html#term-triggers-n_triggers>`_ images, which are then taken with the internal `exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_ and `period <commandline.html#term-period-duration-optional-unit-ns-us-ms-s>`_.
 * *gating*: each image starts and stops with the external signal. `exptime <commandline.html#term-exptime-duration-optional-unit-ns-us-ms-s>`_ is ignored.
 * `delay <commandline.html#term-delay-duration-optional-unit-ns-us-ms-s>`_ is not available.

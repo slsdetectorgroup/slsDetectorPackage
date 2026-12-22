@@ -97,7 +97,8 @@
   <td><p><a class="reference external" href="https://github.com/slsdetectorgroup/slsDetectorPackage/releases/tag/{{ v["version"] }}">{{ v["version"] }}</a></p></td>
   <td><p>{{ v["type"] }}</p></td>
   <td><p>{{ v["date"] }}</p></td>
-  <td><p><a class="reference external" href="https://slsdetectorgroup.github.io/slsDetectorPackage/releases/RELEASE_v{{ v["version"] }}{{ release_ext }}">{{ v["version"] }} Release Notes</a></p></td>
+{% set notes_base = 'https://github.com/slsdetectorgroup/slsDetectorPackage/blob/gh-pages/releases/' if is_new_format else 'https://slsdetectorgroup.github.io/slsDetectorPackage/releases/' %}
+  <td><p><a class="reference external" href="{{ notes_base }}RELEASE_v{{ v["version"] }}{{ release_ext }}">{{ v["version"] }} Release Notes</a></p></td>
   <td><p>{% if v["has_docs"] %}<a class="reference external" href="https://slsdetectorgroup.github.io/slsDetectorPackage/{{ v["version"] }}/index.html">{{ v["version"] }} Docs</a>{% else %}&nbsp;{% endif %}</p></td>
 </tr>
 {% endfor %}

@@ -77,7 +77,7 @@ def render_template(template_path: Path, output_path: Path, versions : list):
 def add_version(version: str, versions : list):
     """Add a version to the versions dict if it is not already present."""
     tuple_version = parse_version(version)
-    if version not in versions:
+    if not any(v['version'] == version for v in versions):
         versions.insert(0,{
             'version': version,
             'type': release_type(tuple_version),

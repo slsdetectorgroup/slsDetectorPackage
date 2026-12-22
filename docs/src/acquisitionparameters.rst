@@ -20,34 +20,9 @@ This page describes how to start and stop an acquisition, and the parameters tha
 1. Acquisition Control
 ----------------------
 
-The acquisition, such as starting and stopping the detector and receiver, is controlled either with dedicated executables, or with commands run through ``sls_detector_put`` / ``sls_detector_get`` (or ``sls_detector``).
+This section covers the commands to control an acquisition, including starting and stopping the detector and the receiver (if configured).
 
-**Executables**
-
-These are standalone programs, run directly from the shell:
-
-.. list-table::
-   :header-rows: 1
-   :widths: 22 78
-
-   * - Executable
-     - Description
-   * - sls_detector_acquire
-     - | Runs one complete acquisition and returns only when it is done. It also handles the receiver, if one is configured. Progress is printed. Also available as ``sls_detector_put acquire``.
-
-       | For further details, see :ref:`here<acquire cycle>`.
-       
-       For when to use it, see :ref:`here<acquisition commands comparison>`.
-   * - sls_detector_acquire_zmq
-     - | Same as `sls_detector_acquire <commandline.html#term-acquire>`_, but also waits for the end of acquisition on the zmq streams to the client. Mainly used for Moench with a post processor between the receiver and the client.
-
-       | For further details, see :ref:`here<acquire zmq>`.
-
-       For when to use it, see :ref:`here<acquisition commands comparison>`.
-
-**Commands**
-
-These are run with ``sls_detector_put`` / ``sls_detector_get``, or ``sls_detector``, for example ``sls_detector_put start`` or ``sls_detector_get status``. See `Command Execution <commandline.html#command-execution>`_ for details.
+**Starting an Acquisition**
 
 .. list-table::
    :header-rows: 1
@@ -55,13 +30,36 @@ These are run with ``sls_detector_put`` / ``sls_detector_get``, or ``sls_detecto
 
    * - Command
      - Description
-   * - `start <commandline.html#term-start>`_
-     - | Starts the detector only and returns immediately. The detector status changes to *running* or *waiting* and goes back to *idle* by itself at the end of the acquisition. Therefore, `stop command <commandline.html#term-stop>`_ is not needed unless to abort early.
+   * - sls_detector_acquire
+     - | Runs one complete acquisition and returns only when it is done. It also starts and stops the receiver listener and writer, if one is configured. Progress is printed. Also available as ``sls_detector_put acquire``.
+
+       | For further details, see :ref:`here<acquire cycle>`.
        
+       For when to use it, see :ref:`here<acquisition commands comparison>`.
+   * - sls_detector_acquire_zmq
+     - | Same as `sls_detector_acquire <commandline.html#term-acquire>`_, but also blocks until the acquisition data has been fully streamed to the client (if a receiver streams data back to the client over zmq). Mainly used for Moench with a post processor between the receiver and the client.
+
+       | For further details, see :ref:`here<acquire zmq>`.
+
+       For when to use it, see :ref:`here<acquisition commands comparison>`.
+   * - `sls_detector_put start <commandline.html#term-start>`_
+     - | Starts only the detector and returns immediately. The detector status changes to *running* or *waiting* and goes back to *idle* by itself at the end of the acquisition. Therefore, `stop command <commandline.html#term-stop>`_ is not needed unless to abort early.
+
        | For further details, see :ref:`here<acquire start stop>`.
 
        For when to use it, see :ref:`here<acquisition commands comparison>`.
-   * - `stop <commandline.html#term-stop>`_ 
+
+**Supporting Commands**
+
+These are run with ``sls_detector_put`` / ``sls_detector_get``, or ``sls_detector``, for example ``sls_detector_put stop`` or ``sls_detector_get status``. See `Command Execution <commandline.html#command-execution>`_ for details.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 78
+
+   * - Command
+     - Description
+   * - `stop <commandline.html#term-stop>`_
      - | Stops the detector acquisition. When an acquisition is finished or aborted, the status of the detector changes to *idle* or *stopped*.
 
        | If a receiver is configured with `sls_detector_acquire <commandline.html#term-acquire>`_, stopping the detector triggers the receiver to stop next, completing the acquisition.
@@ -90,10 +88,18 @@ These are run with ``sls_detector_put`` / ``sls_detector_get``, or ``sls_detecto
 1.1 Comparison of Acquisition Commands
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+.. raw:: html
+
+   <style>
+   .rst-content table.docutils.centered-header td {
+       vertical-align: top;
+   }
+   </style>
+
 .. list-table::
    :header-rows: 1
    :class: centered-header
-   :widths: 16 28 28 28
+   :widths: 14 28 30 28
 
    * - **Command**
      - :ref:`sls_detector_acquire<acquire cycle>`
@@ -124,7 +130,23 @@ These are run with ``sls_detector_put`` / ``sls_detector_get``, or ``sls_detecto
 
        - scripts that do other work during the acquisition.
        - multiple acquisitions in a single file.
+   * - **How to abort**
+     - One can either:
 
+       - Type ‘q’ and press Enter in the same terminal, or
+       - run `sls_detector_put stop <commandline.html#term-stop>`_ in another terminal.
+     - run `sls_detector_put stop <commandline.html#term-stop>`_ in another terminal.
+     - run `sls_detector_put stop <commandline.html#term-stop>`_ in same terminal as its not blocking.
+   * - **How to see progress**
+     - One can either:
+      
+       - see progress in % in the same terminal (number of frames processed by the receiver, if configured).
+       - use :ref:`blocked commands` from another terminal to get progress.
+     - use :ref:`blocked commands` from another terminal to get progress.
+     - One can either:
+      
+       - use :ref:`blocked commands` from another terminal to get progress.    
+       - poll receiver progress(if configured) using `sls_detector_get rx_status <commandline.html#term-rx_status-running-idle-transmitting>`_ and detector using `sls_detector_get rx_framescaught <commandline.html#term-rx_framescaught>`_.
 
 .. _acquire cycle:
 
@@ -172,6 +194,8 @@ If aborted using 'Ctrl + C' by mistake,
   # Otherwise, it will fail at the next sls_detector_acquire command.
   sls_detector_put clearbusy
 
+
+.. _blocked commands:
 
 1.2.3 Blocked Commands During Acquisition
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -23,8 +23,7 @@ This document describes the differences between v10.1.0 and v10.0.1
 - [6 Gui](#6-gui)
   - [6.1 Changed Features](#61-changed-features)
 - [7 Calibration](#7-calibration)
-  - [7.1 Changed Features](#71-changed-features)
-  - [7.2 New Features](#72-new-features)
+  - [7.1 New Features](#71-new-features)
 - [8 Version Compatibility](#8-version-compatibility)
   - [8.1 Detector Kernel](#81-detector-kernel)
   - [8.2 Detector Firmware](#82-detector-firmware)
@@ -243,12 +242,8 @@ This document describes the differences between v10.1.0 and v10.0.1
 
 ## 7 Calibration
 
-### 7.1 Changed Features
 
-- <mark>#1364, "Jungfrau 1M root display support": changes the existing ROOT online display (onlinedisp_zmq.cpp/.h, Makefile.zmqrootdisp) so it supports 2 modules in a 1M configuration. </mark>
-
-
-### 7.2 New Features
+### 7.1 New Features
 
 - `jf_online_display_gui`:<br>
   Jungfrau online display GUI with gating and virtual photon counting.<br>

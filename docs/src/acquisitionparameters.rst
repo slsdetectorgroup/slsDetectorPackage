@@ -255,49 +255,7 @@ Unlike the `sls_detector_acquire <commandline.html#term-acquire>`_ command, thes
 
 These parameters define how many images are taken and when. They include the number of frames and triggers, exposure time, period, delay and timing mode. Set them before starting an acquisition.
 
-2.1 Typical Parameters
-^^^^^^^^^^^^^^^^^^^^^^
-
-**Example 1: One Frame per External Trigger (most common)**
-
-.. figure:: images/Acquisition_settings_one_frame.svg
-   :width: 100%
-
-   Acquisition settings in *trigger* timing mode, with 3 triggers and 1 frame per trigger. The period is not used, since only one frame is taken per trigger.
-
-.. code-block:: bash
-
-  sls_detector_put timing trigger
-  sls_detector_put delay 10ms
-  sls_detector_put frames 1
-  sls_detector_put triggers 3
-  sls_detector_put exptime 2us
-  sls_detector_acquire
-
-After `sls_detector_acquire <commandline.html#term-acquire>`_, the detector waits for a trigger. 10 ms after each trigger, it takes a single frame with 2 us exposure and then waits for the next trigger. After the 3rd trigger (3 images), the acquisition ends and the detector returns to idle. The period is not needed here, as there is only one frame per trigger.
-
-
-**Example 2: Series of Frames per External Trigger**
-
-.. figure:: images/Acquisition_settings.svg
-   :width: 100%
-
-   Acquisition settings in *trigger* timing mode, with 2 triggers and 3 frames per trigger. In *auto* timing mode there are no triggers, no delay and no *waiting* status: the frames start right after the start command.
-
-.. code-block:: bash
-
-  sls_detector_put timing trigger
-  sls_detector_put delay 10ms
-  sls_detector_put frames 3
-  sls_detector_put triggers 2
-  sls_detector_put exptime 2us
-  sls_detector_put period 2ms
-  sls_detector_acquire
-
-After `sls_detector_acquire <commandline.html#term-acquire>`_, the detector waits for a trigger. 10 ms after each trigger, it takes a series of 3 frames, each with 2 us exposure, one every 2 ms. After each series, it waits for the next trigger. After the 2nd series (6 images), the acquisition ends and the detector returns to idle.
-
-
-2.2 Commands
+2.1 Commands
 ^^^^^^^^^^^^
 
 .. list-table::
@@ -340,6 +298,51 @@ The total number of images in one acquisition is::
   Some detectors are also affected by extra parameters such as `bursts <commandline.html#term-bursts-n_bursts>`_  for Gotthard2 and `extrastoragecells <commandline.html#term-extrastoragecells-0-15>`_ for Jungfrau (see :ref:`Detector Specific Acquisition Parameters`).
 
 During an acquisition, `framesl <commandline.html#term-framesl>`_, `triggersl <commandline.html#term-triggersl>`_, `delayl <commandline.html#term-delayl>`_ and `periodl <commandline.html#term-periodl>`_ gives what is left of the number of frames, triggers, delay and period. [Jungfrau][Moench][Mythen3][Gotthard2]
+
+
+2.2 Typical Examples
+^^^^^^^^^^^^^^^^^^^^^^
+
+**Example 1: One Frame per External Trigger (most common)**
+
+.. figure:: images/Acquisition_settings_one_frame.svg
+   :width: 100%
+
+   Acquisition settings in *trigger* timing mode, with 3 triggers and 1 frame per trigger. The period is not used, since only one frame is taken per trigger.
+
+.. code-block:: bash
+
+  sls_detector_put timing trigger
+  sls_detector_put delay 10ms
+  sls_detector_put frames 1
+  sls_detector_put triggers 3
+  sls_detector_put exptime 2us
+  sls_detector_acquire
+
+After `sls_detector_acquire <commandline.html#term-acquire>`_, the detector waits for a trigger. 10 ms after each trigger, it takes a single frame with 2 us exposure and then waits for the next trigger. After the 3rd trigger (3 images), the acquisition ends and the detector returns to idle. The period is not needed here, as there is only one frame per trigger.
+
+
+**Example 2: Series of Frames per External Trigger**
+
+.. figure:: images/Acquisition_settings.svg
+   :width: 100%
+
+   Acquisition settings in *trigger* timing mode, with 2 triggers and 3 frames per trigger. In *auto* timing mode there are no triggers, no delay and no *waiting* status: the frames start right after the start command.
+
+.. code-block:: bash
+
+  sls_detector_put timing trigger
+  sls_detector_put delay 10ms
+  sls_detector_put frames 3
+  sls_detector_put triggers 2
+  sls_detector_put exptime 2us
+  sls_detector_put period 2ms
+  sls_detector_acquire
+
+After `sls_detector_acquire <commandline.html#term-acquire>`_, the detector waits for a trigger. 10 ms after each trigger, it takes a series of 3 frames, each with 2 us exposure, one every 2 ms. After each series, it waits for the next trigger. After the 2nd series (6 images), the acquisition ends and the detector returns to idle.
+
+The different timing modes, and which detectors support each one, are described in detail in :ref:`Timing Modes`.
+
 
 
 2.3 Actual Period: Reality May Run Longer
@@ -575,13 +578,13 @@ In a detector with several modules, one module can be the master and the others 
    * - Command
      - Description
    * - `master <commandline.html#term-master-0-1>`_
-     - Sets one module as master and all the others as slaves, or gets if a module is the master. For Eiger, it applies to half modules. For Mythen3, it can only be read.
+     - Sets one module as master and all the others as slaves, or returns true if a module is the master. For Eiger, it applies to half modules. For Mythen3, the master is detected automatically and cannot be changed. 
    * - `sync <commandline.html#term-sync-0-1>`_
      - [Jungfrau][Moench] Enables or disables synchronization between the modules.
 
 Both can only be changed when the detector is idle.
 
-For some detectors, the order in which the master and the slaves receive a command matters. The client takes care of this:
+For some detectors, the order in which the master and the slaves receive a command matters and this is internally handled by the client:
 
 * `start <commandline.html#term-start>`_ and software `trigger <commandline.html#term-trigger>`_: slaves first, then the master. The slaves are then already waiting when the master starts.
 * `stop <commandline.html#term-stop>`_: master first, then the slaves.
